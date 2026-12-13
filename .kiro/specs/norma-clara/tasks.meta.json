@@ -1,0 +1,41 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "14. Checkpoint: Fase 1 offline completa (pausa obligatoria antes de AWS)": [
+      {
+        "executionId": "ef24990c-d81a-4068-a16e-6e73941fc216",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797196269697
+      },
+      {
+        "executionId": "1e6edc47-8c44-435f-9156-4237d440a2fc",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797198231521
+      }
+    ],
+    "15.1 Preparar la cuenta": [
+      {
+        "executionId": "88ea625f-171c-41fa-a723-e75122ac4f43",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797198267635
+      },
+      {
+        "executionId": "b8c8a6c5-f9ff-4d2b-98f2-acef57d23546",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797198636185
+      }
+    ],
+    "15.2 Primer despliegue del backend": [
+      {
+        "executionId": "d3af9eb8-f34c-4130-ac13-c5b76200df58",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797199239535
+      },
+      {
+        "executionId": "c0232dad-bfe9-4e8c-8aa1-18f61aac23bb",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797199711164
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+# Fuentes de la demo pública (DeploymentProfile=demo).
+# Carga: python backend/scripts/seed.py --sources config/sources.demo.yaml --reset
+# owner_email se toma de --owner-email o de la variable OWNER_EMAIL.
+
+defaults:
+  team_profile:
+    company_role: Importador / Agente de aduanas
+    critical_focus: [plazos, certificados_origen, volumenes_importacion, registro]
+    target_deadline: "2027-03-15"
+
+sources:
+  - source_id: demo-case-1
+    name: Res. Exenta 98-2026-00393 — Fiscalización (sin cambios)
+    agency: Servicio Nacional de Aduanas
+    domain: ADUANA
+    connector_type: DEMO
+    source_url: demo://case_1_no_change
+
+  - source_id: demo-case-2
+    name: Res. Exenta 98-2026-01844 — Regímenes especiales (resubida cosmética)
+    agency: Servicio Nacional de Aduanas
+    domain: ADUANA
+    connector_type: DEMO
+    source_url: demo://case_2_cosmetic_noise
+
+  - source_id: demo-case-3
+    name: Res. Exenta 98-2026-00599 — Sustancias controladas (Protocolo de Montreal)
+    agency: Servicio Nacional de Aduanas
+    domain: ADUANA
+    connector_type: DEMO
+    source_url: demo://case_3_critical_change
+
+  - source_id: manual-upload
+    name: Carga manual de PDF (cualquier organismo)
+    agency: Carga manual
+    domain: LICITACION
+    connector_type: MANUAL
+    source_url: upload://manual-upload
+    team_profile:
+      company_role: Proveedor TI
+      critical_focus: [garantias, plazos_entrega, multas]
+      target_deadline: null

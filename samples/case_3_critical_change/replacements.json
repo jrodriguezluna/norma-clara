@@ -1,0 +1,37 @@
+{
+  "description": "Variante crítica derivada de la Resolución Exenta N° 98-2026-00599 (Servicio Nacional de Aduanas, 03-07-2026, Apéndice X del Capítulo III del Compendio de Normas Aduaneras). Simula una resolución modificatoria posterior que acorta el plazo para subsanar solicitudes, redistribuye los volúmenes máximos de importación y fija un nuevo período de postulación en 2027.",
+  "source_pdf": "v1_official.pdf",
+  "output_pdf": "v2_modified.pdf",
+  "replacements": [
+    {
+      "page": 12,
+      "clause": "Numeral 2.5",
+      "find": "se notificará esta circunstancia al interesado otorgándole un plazo de 5 días hábiles",
+      "replace": "se notificará esta circunstancia al interesado otorgándole un plazo de 2 días hábiles"
+    },
+    {
+      "page": 13,
+      "clause": "Numeral 3.1",
+      "find": "El volumen máximo total de importación anual se distribuirá en un 80% entre los",
+      "replace": "El volumen máximo total de importación anual se distribuirá en un 70% entre los"
+    },
+    {
+      "page": 13,
+      "clause": "Numeral 3.1",
+      "find": "importadores históricos y un 17% entre los importadores nuevos. El 3% restante se",
+      "replace": "importadores históricos y un 27% entre los importadores nuevos. El 3% restante se"
+    },
+    {
+      "page": 13,
+      "clause": "Numeral 3.3",
+      "find": "importación de sustancias controladas, en el período comprendido entre el 1 de agosto",
+      "replace": "importación de sustancias controladas, en el período comprendido entre el 1 de febrero"
+    },
+    {
+      "page": 13,
+      "clause": "Numeral 3.3",
+      "find": "y el 30 de septiembre, siempre y cuando cumplan las siguientes condiciones:",
+      "replace": "y el 15 de marzo de 2027, siempre y cuando cumplan las siguientes condiciones:"
+    }
+  ]
+}

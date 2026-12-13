@@ -1,0 +1,372 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Norma Clara - agente de compliance que vigila documentos oficiales en PDF,
+  descarta ruido cosmetico, verifica citas y ejecuta acciones con aprobacion humana.
+  El frontend se despliega aparte en AWS Amplify Hosting.
+
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: https://main.example.amplifyapp.com
+    Description: Dominio del frontend en Amplify (CORS). Provisorio en el primer despliegue.
+  DeploymentProfile:
+    Type: String
+    Default: demo
+    AllowedValues: [demo, produccion]
+    Description: demo = demo publica (reinicio habilitado); produccion = instalacion propia de una empresa.
+  SesSender:
+    Type: String
+    Description: Direccion remitente de los correos (ej. alertas@normaclara.tudominio.cl).
+  SesIdentity:
+    Type: String
+    Default: ""
+    Description: Identidad SES verificada del remitente si es un dominio (ej. normaclara.tudominio.cl). Vacio = SesSender.
+  OwnerEmail:
+    Type: String
+    Description: owner_email de las fuentes (identidad verificada mientras SES este en sandbox).
+  BudgetEmail:
+    Type: String
+    Description: Correo que recibe la alarma de AWS Budgets.
+  BedrockModelId:
+    Type: String
+    Default: us.anthropic.claude-sonnet-4-6
+    Description: Inference profile de Bedrock.
+  BedrockBaseModelId:
+    Type: String
+    Default: anthropic.claude-sonnet-4-6
+    Description: Modelo base del inference profile (para los ARN por region de destino).
+  DailyEmailCap:
+    Type: Number
+    Default: 20
+    MinValue: 0
+
+Conditions:
+  HasSesIdentity: !Not [!Equals [!Ref SesIdentity, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [x86_64]
+    MemorySize: 1024
+    CodeUri: .build/lambda/
+    Environment:
+      Variables:
+        APP_MODE: aws
+        DEPLOYMENT_PROFILE: !Ref DeploymentProfile
+        BEDROCK_MODE: aws
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        BUCKET_NAME: !Ref DocumentsBucket
+        TABLE_SOURCES: !Ref WatchSourcesTable
+        TABLE_VERSIONS: !Ref DocumentVersionsTable
+        TABLE_EVENTS: !Ref ComplianceEventsTable
+        SAMPLES_DIR: /var/task/samples
+        DAILY_EMAIL_CAP: !Ref DailyEmailCap
+        SES_SENDER: !Ref SesSender
+        SCHEDULE_GROUP: !Ref ActionScheduleGroup
+        SCHEDULER_ROLE_ARN: !GetAtt SchedulerSesRole.Arn
+        ALLOWED_ORIGINS: !Sub "${AllowedOrigin},http://localhost:5173"
+
+Resources:
+  # ------------------------------------------------------------------ Datos
+  DocumentsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireOldVersions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+
+  DocumentsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DocumentsBucket
+      PolicyDocument:
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt DocumentsBucket.Arn
+              - !Sub "${DocumentsBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  WatchSourcesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-WatchSources"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: source_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: source_id
+          KeyType: HASH
+
+  DocumentVersionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-DocumentVersions"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: source_id
+          AttributeType: S
+        - AttributeName: version_ts
+          AttributeType: S
+      KeySchema:
+        - AttributeName: source_id
+          KeyType: HASH
+        - AttributeName: version_ts
+          KeyType: RANGE
+
+  ComplianceEventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-ComplianceEvents"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: source_id
+          AttributeType: S
+        - AttributeName: event_id
+          AttributeType: S
+        - AttributeName: event_type
+          AttributeType: S
+        - AttributeName: created_at
+          AttributeType: S
+      KeySchema:
+        - AttributeName: source_id
+          KeyType: HASH
+        - AttributeName: event_id
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: StatusIndex
+          KeySchema:
+            - AttributeName: event_type
+              KeyType: HASH
+            - AttributeName: created_at
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # ------------------------------------------------- Acciones (Scheduler + SES)
+  ActionScheduleGroup:
+    Type: AWS::Scheduler::ScheduleGroup
+    Properties:
+      Name: !Sub "${AWS::StackName}-actions"
+
+  SchedulerSesRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: SendReminderEmail
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource:
+                  - !Sub
+                    - "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${Identity}"
+                    - Identity: !If [HasSesIdentity, !Ref SesIdentity, !Ref SesSender]
+                  - !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${OwnerEmail}"
+
+  # ------------------------------------------------------------------- API
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 5
+        ThrottlingBurstLimit: 10
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+          - http://localhost:5173
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    # El builder python_pip de SAM descarta los *.so (pydantic_core, PyMuPDF, rapidfuzz);
+    # el Makefile que genera package_lambda.py copia .build/lambda/ tal cual.
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      Description: FastAPI (Mangum) - Radar, Inspector, acciones y demo
+      Handler: handlers.api_handler.handler
+      Timeout: 29
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /api/{proxy+}
+            Method: ANY
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WatchSourcesTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DocumentVersionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ComplianceEventsTable
+        - S3CrudPolicy:
+            BucketName: !Ref DocumentsBucket
+        - Statement:
+            - Sid: BedrockInvoke
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${BedrockModelId}"
+                - !Sub "arn:aws:bedrock:us-east-1::foundation-model/${BedrockBaseModelId}*"
+                - !Sub "arn:aws:bedrock:us-east-2::foundation-model/${BedrockBaseModelId}*"
+                - !Sub "arn:aws:bedrock:us-west-2::foundation-model/${BedrockBaseModelId}*"
+            - Sid: TextractOcr
+              Effect: Allow
+              Action: textract:DetectDocumentText
+              Resource: "*"
+            - Sid: SesSend
+              Effect: Allow
+              Action: ses:SendEmail
+              Resource:
+                - !Sub
+                  - "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${Identity}"
+                  - Identity: !If [HasSesIdentity, !Ref SesIdentity, !Ref SesSender]
+                - !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${OwnerEmail}"
+            - Sid: CreateReminderSchedules
+              Effect: Allow
+              Action: scheduler:CreateSchedule
+              Resource: !Sub "arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/${ActionScheduleGroup}/*"
+            - Sid: PassSchedulerRole
+              Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt SchedulerSesRole.Arn
+              Condition:
+                StringEquals:
+                  iam:PassedToService: scheduler.amazonaws.com
+
+  # ------------------------------------------------------- Vigilancia programada
+  IngestDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      Description: Ciclo de vigilancia sobre todas las fuentes cada 6 horas
+      Handler: handlers.ingest_handler.handler
+      Timeout: 600
+      Events:
+        EverySixHours:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(6 hours)
+            RetryPolicy:
+              MaximumRetryAttempts: 2
+              MaximumEventAgeInSeconds: 3600
+            DeadLetterConfig:
+              Arn: !GetAtt IngestDeadLetterQueue.Arn
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WatchSourcesTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DocumentVersionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ComplianceEventsTable
+        - S3CrudPolicy:
+            BucketName: !Ref DocumentsBucket
+        - Statement:
+            - Sid: BedrockInvoke
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${BedrockModelId}"
+                - !Sub "arn:aws:bedrock:us-east-1::foundation-model/${BedrockBaseModelId}*"
+                - !Sub "arn:aws:bedrock:us-east-2::foundation-model/${BedrockBaseModelId}*"
+                - !Sub "arn:aws:bedrock:us-west-2::foundation-model/${BedrockBaseModelId}*"
+            - Sid: TextractOcr
+              Effect: Allow
+              Action: textract:DetectDocumentText
+              Resource: "*"
+
+  # ------------------------------------------------------------- Costos
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-monthly"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: 10
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetEmail
+
+Outputs:
+  ApiUrl:
+    Description: URL base de la API (usar como VITE_API_URL en Amplify)
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  BucketName:
+    Value: !Ref DocumentsBucket
+  ApiFunctionName:
+    Value: !Ref ApiFunction
+  WatchSourcesTableName:
+    Value: !Ref WatchSourcesTable
+  DocumentVersionsTableName:
+    Value: !Ref DocumentVersionsTable
+  ComplianceEventsTableName:
+    Value: !Ref ComplianceEventsTable
+  ScheduleGroupName:
+    Value: !Ref ActionScheduleGroup
+  SchedulerRoleArn:
+    Value: !GetAtt SchedulerSesRole.Arn
+  IngestDeadLetterQueueUrl:
+    Value: !Ref IngestDeadLetterQueue

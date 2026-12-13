@@ -1,0 +1,27 @@
+# AWS Amplify Hosting (monorepo: el frontend vive en frontend/).
+# Variables de entorno de la app en Amplify:
+#   VITE_API_URL = salida ApiUrl del stack SAM (sin "/" final)
+#   AMPLIFY_MONOREPO_APP_ROOT = frontend
+# Regla de reescritura SPA (consola Amplify > Rewrites and redirects):
+#   source: </^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>
+#   target: /index.html   type: 200 (Rewrite)
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm use 22 || true
+            - npm ci
+        build:
+          commands:
+            - test -n "$VITE_API_URL" || (echo "Falta VITE_API_URL" && exit 1)
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*

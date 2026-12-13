@@ -1,0 +1,66 @@
+{
+  "is_substantive_change": true,
+  "noise_reason": null,
+  "severity": "HIGH",
+  "risk_category": "PLAZOS",
+  "summary_title": "Plazo para subsanar baja de 5 a 2 días hábiles y la postulación 2027 cierra el 15 de marzo",
+  "business_impact": "Si el importador mantiene su calendario actual, no alcanzará a subsanar observaciones del Registro en 2 días hábiles y su solicitud se tendrá por desistida; además, la ventana de postulación a volúmenes máximos se adelanta al 1 de febrero - 15 de marzo de 2027 y la cuota para importadores históricos baja del 80% al 70%, lo que reduce el volumen asignable.",
+  "changes": [
+    {
+      "clause_ref": "Numeral 2.5 - Subsanación de la solicitud de inscripción",
+      "page_v1": 12,
+      "page_v2": 12,
+      "verbatim_before": "otorgándole un plazo de 5 días hábiles desde su notificación para que subsane la falta",
+      "verbatim_after": "otorgándole un plazo de 2 días hábiles desde su notificación para que subsane la falta",
+      "delta_type": "DEADLINE_SHORTENED",
+      "action_required": "Tener listos los antecedentes de respaldo del Registro antes de presentar la solicitud para responder observaciones en 2 días hábiles."
+    },
+    {
+      "clause_ref": "Numeral 3.1 - Distribución de volúmenes máximos de importación",
+      "page_v1": 13,
+      "page_v2": 13,
+      "verbatim_before": "se distribuirá en un 80% entre los importadores históricos y un 17% entre los importadores nuevos",
+      "verbatim_after": "se distribuirá en un 70% entre los importadores históricos y un 27% entre los importadores nuevos",
+      "delta_type": "THRESHOLD_INCREASED",
+      "action_required": "Recalcular el volumen individual esperado como importador histórico con la nueva cuota del 70%."
+    },
+    {
+      "clause_ref": "Numeral 3.3 - Período de postulación",
+      "page_v1": 13,
+      "page_v2": 13,
+      "verbatim_before": "en el período comprendido entre el 1 de agosto y el 30 de septiembre",
+      "verbatim_after": "en el período comprendido entre el 1 de febrero y el 15 de marzo de 2027",
+      "delta_type": "DEADLINE_SHORTENED",
+      "action_required": "Preparar la postulación antes del 15 de marzo de 2027."
+    }
+  ],
+  "proposed_actions": [
+    {
+      "action_id": "act-1",
+      "type": "DRAFT_EMAIL",
+      "target_role": "Gerencia de Comercio Exterior",
+      "payload": {
+        "subject": "Aduanas acorta plazos del Registro de sustancias controladas y adelanta postulación 2027",
+        "body": "Equipo:\n\nLa nueva versión de la resolución sobre sustancias agotadoras de la capa de ozono (Apéndice X, Capítulo III del Compendio de Normas Aduaneras) cambia tres puntos que nos afectan:\n\n1. Numeral 2.5: el plazo para subsanar observaciones de la solicitud de inscripción baja de 5 a 2 días hábiles.\n2. Numeral 3.1: la cuota para importadores históricos baja del 80% al 70% y la de importadores nuevos sube del 17% al 27%.\n3. Numeral 3.3: la postulación a volúmenes máximos se realiza entre el 1 de febrero y el 15 de marzo de 2027.\n\nPor favor revisen el calendario de postulación y dejen listos los antecedentes del Registro antes de presentar.\n\nCitas verificadas contra el PDF oficial, páginas 12 y 13."
+      }
+    },
+    {
+      "action_id": "act-2",
+      "type": "CREATE_DEADLINE_EVENT",
+      "target_role": "Encargado de Importaciones",
+      "payload": {
+        "title": "Cierre postulación volúmenes máximos de importación 2027 (Aduanas)",
+        "due_date": "2027-03-15",
+        "body": "Último día para postular a volúmenes máximos individuales de importación de sustancias controladas (numeral 3.3)."
+      }
+    },
+    {
+      "action_id": "act-3",
+      "type": "UPDATE_CHECKLIST",
+      "target_role": "Analista de Cumplimiento",
+      "payload": {
+        "item_label": "Reunir antecedentes del Registro para responder observaciones en 2 días hábiles (numeral 2.5)"
+      }
+    }
+  ]
+}

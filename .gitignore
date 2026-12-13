@@ -1,0 +1,22 @@
+01_-_Arquitectura_AWS__Embudo_Anti-Ruido_y_Repositorio_GitHub.md
+02_-_Contratos_de_Datos__DynamoDB__Prompts_y_API_REST.md
+03_-_Especificacion_UX_UI_Legal_PR_Diff_y_Puntos_WOW.md
+04_-_Datos_Reales__Guion_de_Demo_y_Defensa_ante_el_Jurado.md
+05_-_Guia_Maestra_para_el_Agente__AGENTS.md_.md
+desafio_rubrica.MD
+
+# Herramientas privadas de destrucción total y datos locales (NUNCA subir a GitHub)
+local_ops/
+local_data/
+.env
+.aws-sam/
+
+# Entornos y artefactos de build
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+node_modules/
+frontend/dist/
+.build/

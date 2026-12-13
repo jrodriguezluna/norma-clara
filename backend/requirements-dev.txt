@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==8.*
+hypothesis==6.*
+moto[s3,dynamodb,ses,scheduler]==5.*
+uvicorn==0.34.*
+pyyaml==6.*

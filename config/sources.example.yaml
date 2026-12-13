@@ -1,0 +1,53 @@
+# Plantilla para una instalación propia (DeploymentProfile=produccion).
+# 1. Copia este archivo (p. ej. config/sources.miempresa.yaml) y edítalo.
+# 2. Carga: python backend/scripts/seed.py --sources config/sources.miempresa.yaml
+#
+# Campos de cada fuente:
+#   source_id       minúsculas, números, "-" o "_" (máx. 64). Es la clave: volver a
+#                   cargar el archivo actualiza la fuente sin perder su historial.
+#   name, agency    texto que se muestra en el Radar.
+#   domain          LICITACION | ADUANA
+#   connector_type  CHILE_ADUANA | CHILE_MP  -> descarga el PDF desde source_url
+#                   MANUAL                   -> el equipo sube el PDF desde el Radar
+#   source_url      URL directa al PDF oficial (https://...). Para MANUAL: upload://<source_id>
+#   team_profile    contexto que recibe el modelo para evaluar el impacto, y
+#                   owner_email: quién recibe correos y recordatorios.
+#
+# defaults.team_profile se aplica a todas las fuentes; cada fuente puede
+# sobrescribir cualquier campo.
+
+defaults:
+  team_profile:
+    company_role: Importador de insumos industriales
+    critical_focus: [plazos, garantias, certificados_origen, aranceles, multas]
+    owner_email: compliance@miempresa.cl
+
+sources:
+  # Resolución publicada por el Servicio Nacional de Aduanas (PDF directo).
+  - source_id: aduana-sustancias-controladas
+    name: Apéndice X Cap. III — Sustancias controladas
+    agency: Servicio Nacional de Aduanas
+    domain: ADUANA
+    connector_type: CHILE_ADUANA
+    source_url: https://www.aduana.cl/aduana/site/docs/20260108/20260108103441/res__599_2026.pdf
+
+  # Bases de una licitación en Mercado Público: usa la URL directa del PDF
+  # adjunto en la ficha de la licitación.
+  - source_id: mp-licitacion-ejemplo
+    name: Bases administrativas — Licitación 1234-56-LQ26
+    agency: Mercado Público
+    domain: LICITACION
+    connector_type: CHILE_MP
+    source_url: https://www.mercadopublico.cl/ruta/al/adjunto/bases.pdf
+    team_profile:
+      company_role: Proveedor TI
+      critical_focus: [garantias, plazos_entrega, multas, requisitos_tecnicos]
+      owner_email: licitaciones@miempresa.cl
+
+  # Para documentos de portales sin URL estable: el equipo sube el PDF.
+  - source_id: carga-manual
+    name: Carga manual de PDF
+    agency: Carga manual
+    domain: LICITACION
+    connector_type: MANUAL
+    source_url: upload://carga-manual
