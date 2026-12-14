@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { api, type DeploymentProfile } from "./api/client";
 import { DemoMenu } from "./components/DemoMenu";
+import { Footer } from "./components/Footer";
 import { longToday } from "./lib/dates";
 import { NavContext } from "./nav";
 import Activity from "./pages/Activity";
@@ -73,6 +74,7 @@ export default function App() {
             <Route path="*" element={<p className="text-grafito">Esta página no existe. Vuelve al Radar.</p>} />
           </Routes>
         </main>
+        <Footer />
       </div>
     </NavContext.Provider>
   );
