@@ -41,8 +41,9 @@ export default function App() {
       <div className="mx-auto max-w-[1180px] px-4 pb-20 sm:px-7">
         <header className="flex flex-col items-start justify-between gap-4 border-b-[3px] border-tinta pt-7 pb-[18px] md:flex-row md:items-end">
           <div>
-            <NavLink to="/" className="inline-block leading-none">
-              <img src="/norma-clara.svg" alt="Norma Clara" className="h-[76px] w-auto" />
+            <NavLink to="/" className="inline-flex items-center gap-3 font-ley text-[30px] leading-none font-bold tracking-[-0.01em]">
+              <img src="/norma-clara-anteojos.svg" alt="" className="h-[38px] w-auto" />
+              Norma Clara
             </NavLink>
             <p className="mt-1.5 text-[15px] text-grafito">Cambios silenciosos en normas chilenas, explicados</p>
           </div>
