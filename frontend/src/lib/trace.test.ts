@@ -1,6 +1,23 @@
 import { describe, expect, it } from "vitest";
 import type { TraceStep } from "../api/client";
-import { formatMs, markAnimated, revealSchedule, revealedCount, serviceParts, shouldAnimate, totalMs } from "./trace";
+import { formatMs, revealSchedule, revealedCount, serviceParts, totalMs, traceDetail } from "./trace";
+
+describe("evidencia del análisis", () => {
+  const semantic: TraceStep = { step: "semantic", status: "passed", service: "Amazon Bedrock", ms: 20, detail: null };
+
+  it("una etiqueta de servicio no confirma una consulta al modelo", () => {
+    const legacy = { ...semantic, detail: "2 de 2 bloque(s) enviados, 80% menos tokens" };
+    expect(traceDetail(legacy, false)).toContain("no confirma");
+    expect(traceDetail(legacy, true)).toContain("no se consultó al modelo");
+  });
+
+  it("conserva la evidencia y los errores registrados y no atribuye consultas a pasos omitidos", () => {
+    const detail = "Respuesta del modelo registrada: 2 de 2 bloques enviados (reducción estimada de tokens: 80%).";
+    expect(traceDetail({ ...semantic, detail }, false)).toBe(detail);
+    expect(traceDetail({ ...semantic, status: "failed", detail: "Análisis pendiente" }, false)).toBe("Análisis pendiente");
+    expect(traceDetail({ ...semantic, status: "skipped" }, false)).toBeNull();
+  });
+});
 
 describe("revealSchedule", () => {
   it("revela un paso cada 500 ms", () => {
@@ -30,18 +47,6 @@ describe("formato", () => {
   it("separa los servicios", () => {
     expect(serviceParts("PyMuPDF · AWS Lambda")).toEqual(["PyMuPDF", "AWS Lambda"]);
     expect(serviceParts(null)).toEqual([]);
-  });
-});
-
-describe("una vez por sesión", () => {
-  it("anima solo la primera vez", () => {
-    const store = new Map<string, string>();
-    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
-    expect(shouldAnimate("e1", storage)).toBe(true);
-    markAnimated("e1", storage);
-    expect(shouldAnimate("e1", storage)).toBe(false);
-    expect(shouldAnimate("e2", storage)).toBe(true);
-    expect(shouldAnimate("e1", null)).toBe(true);
   });
 });
 

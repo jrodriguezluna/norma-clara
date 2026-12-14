@@ -14,7 +14,17 @@ export const STEP_LABEL: Record<TraceStepKey, string> = {
 
 export const REVEAL_PAUSE_MS = 500;
 export const DEMO_NOTE =
-  "Animación con fines demostrativos: el proceso real es mucho más rápido. Los tiempos que ves son los reales de cada paso.";
+  "La revisión ya terminó. Esta animación muestra el recorrido registrado, no su progreso en vivo.";
+
+export function traceDetail(step: TraceStep, analysisCached: boolean): string | null {
+  if (step.step === "semantic" && (step.status === "passed" || step.status === "stopped")) {
+    if (analysisCached) return "Se reutilizó el análisis en caché; no se consultó al modelo en esta revisión.";
+    if (!step.detail || step.detail.includes("bloque(s) enviados")) {
+      return "Este registro no confirma si se consultó a un modelo externo.";
+    }
+  }
+  return step.detail === "Descargado por la Carga_Historica" ? "PDF obtenido durante la carga del historial" : step.detail;
+}
 
 /** Instantes (ms desde el inicio) en que aparece cada paso. Sin animación, todos en 0. */
 export function revealSchedule(n: number, reducedMotion: boolean, pause = REVEAL_PAUSE_MS): number[] {
@@ -41,26 +51,6 @@ export function totalMs(trace: TraceStep[]): number {
 
 export function serviceParts(service: string | null): string[] {
   return service ? service.split(" · ").filter(Boolean) : [];
-}
-
-const STORAGE_PREFIX = "nc-recorrido:";
-
-/** La animación corre una sola vez por Evento en la sesión (Req. 40.6). */
-export function shouldAnimate(key: string, storage: Pick<Storage, "getItem"> | null): boolean {
-  if (!storage) return true;
-  try {
-    return storage.getItem(STORAGE_PREFIX + key) == null;
-  } catch {
-    return true;
-  }
-}
-
-export function markAnimated(key: string, storage: Pick<Storage, "setItem"> | null): void {
-  try {
-    storage?.setItem(STORAGE_PREFIX + key, "1");
-  } catch {
-    /* almacenamiento no disponible */
-  }
 }
 
 export interface FallbackStage {

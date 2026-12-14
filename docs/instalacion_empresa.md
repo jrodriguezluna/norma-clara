@@ -7,7 +7,7 @@ Diferencias con la demo pública (perfil `demo`):
 | | Perfil `demo` | Perfil `produccion` |
 | :-- | :-- | :-- |
 | Fuentes | 6 fuentes oficiales reales con historial importado (`config/sources.demo.yaml` y `config/history.demo.yaml`) | Las que declares en tu archivo de fuentes |
-| Botón y endpoint "Reiniciar demo" | Activos | Desactivados (`POST /api/demo/reset` responde 404) |
+| Botón y endpoint "Reiniciar demo" | Solo en local; en la demo pública de AWS el botón no se muestra y `POST /api/demo/reset` responde 403 | Desactivados (`POST /api/demo/reset` responde 404) |
 | Aviso "Demo pública" en la consola de acciones | Visible | Oculto |
 | Tope diario de correos (`DailyEmailCap`) | 20 | El que configures |
 | Tope diario de Avisos por correo (`DailyNoticeCap`) | 10 | El que configures |
@@ -102,7 +102,7 @@ python3.13 -m venv .venv
    TABLE_EVENTS=<ComplianceEventsTableName> \
    ../.venv/bin/python scripts/seed.py --sources ../config/sources.miempresa.yaml
    ```
-5. **Verifica**: `../.venv/bin/python scripts/verify_deploy.py --stack-name norma-clara` comprueba PyMuPDF en Lambda, Bedrock y las identidades SES.
+5. **Verifica**: `../.venv/bin/python scripts/verify_deploy.py --stack-name norma-clara` comprueba PyMuPDF en Lambda, las lecturas del Radar en DynamoDB y las identidades SES. `--check-bedrock` prueba el modelo con las credenciales del operador; no comprueba el rol de Lambda y puede generar costo.
 
 El primer ciclo de cada fuente guarda la versión base (`v1`) sin alertar. Desde ahí, la vigilancia corre sola cada 6 horas, y desde el Radar puedes ejecutar un ciclo manual.
 

@@ -81,6 +81,21 @@ def test_local_notifier_writes_eml(tmp_path):
     assert "Subject: Norma Clara: cambio" in eml
 
 
+def test_notice_with_failed_copy_is_not_sent_again(tmp_path):
+    from unittest.mock import Mock
+
+    from norma.adapters.aws.notifier import SesNotifier
+
+    ses, store = Mock(), Mock()
+    ses.send_email.return_value = {"MessageId": "accepted"}
+    store.put.side_effect = OSError("S3 unavailable")
+    c, sid, res = _critical(tmp_path, notifier=SesNotifier(store, "alerts@example.com", ses_client=ses))
+    n = _notification(c, sid, res.event_id)
+    assert (n.status, n.message_id, n.artifact_key) == ("SENT", "accepted", None)
+    assert retry_pending_notices(c) == 0
+    ses.send_email.assert_called_once()
+
+
 def test_no_notice_for_noise_review_and_failed_cycles(tmp_path):
     review = HumanReview(decision="NOISE", reason="Regla interna.", reviewed_at="2026-12-14")
     cases = [

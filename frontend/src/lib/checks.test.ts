@@ -18,4 +18,8 @@ describe("checkMessage", () => {
   it("una falla de descarga no apunta a ninguna versión", () => {
     expect(checkMessage({ ...base, outcome: "FETCH_FAILED" } as CycleResult, {}).label).toBeNull();
   });
+  it("distingue formato de cambios de texto sin impacto", () => {
+    expect(checkMessage({ ...base, outcome: "NOISE", stage_stopped: "STAGE_1_DIFF" } as CycleResult, {}).text).toContain("formato");
+    expect(checkMessage({ ...base, outcome: "NOISE", stage_stopped: "STAGE_2_COSMETIC" } as CycleResult, {}).text).toContain("no requiere actuar");
+  });
 });

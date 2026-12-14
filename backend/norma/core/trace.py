@@ -9,6 +9,8 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import Any, Callable, Iterator
 
+from ..telemetry import pipeline_span
+
 TRACE_STEPS = ("fetch", "hash", "extract", "store", "diff", "semantic", "guardrail", "save")
 SEP = " · "
 
@@ -48,14 +50,17 @@ class Trace:
     def step(self, key: str, service: str) -> Iterator[StepHandle]:
         handle = StepHandle(service)
         start = self.clock()
-        try:
-            yield handle
-        except BaseException:
-            handle.status = "failed"
-            raise
-        finally:
-            ms = int((self.clock() - start) * 1000)
-            self.items[key].update(status=handle.status, service=handle.service, ms=max(0, ms), detail=handle.detail)
+        with pipeline_span(key) as span:
+            try:
+                yield handle
+            except BaseException:
+                handle.status = "failed"
+                raise
+            finally:
+                ms = int((self.clock() - start) * 1000)
+                self.items[key].update(status=handle.status, service=handle.service, ms=max(0, ms), detail=handle.detail)
+                if span is not None:
+                    span.set_attribute("norma.step.status", handle.status)
 
     def mark(self, key: str, status: str, service: str | None, detail: str | None) -> None:
         """Paso que el Pipeline no ejecutó ni midió (por ejemplo, la descarga de la Carga_Historica)."""

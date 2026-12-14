@@ -22,7 +22,12 @@ export function checkMessage(res: CycleResult, source: Pick<Source, "latest_publ
     case "CRITICAL":
       return { text: "Nueva versión: cambio crítico", tone: "critical", label: res.version_label };
     case "NOISE":
-      return { text: "Nueva versión: solo cambió el formato, sin alertas", tone: "ok", label: res.version_label };
+      return {
+        text: res.stage_stopped === "STAGE_1_DIFF"
+          ? "Nueva versión: solo cambió el formato, sin alertas"
+          : "Nueva versión: el cambio no requiere actuar, sin alertas",
+        tone: "ok", label: res.version_label,
+      };
     case "ANALYSIS_FAILED":
       return { text: "Nueva versión detectada: el análisis quedó pendiente y se reintentará", tone: "warning", label: res.version_label };
     case "DOCUMENT_REJECTED":

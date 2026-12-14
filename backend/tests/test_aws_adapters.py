@@ -291,6 +291,24 @@ def test_ses_notifier_sends_and_keeps_eml(aws):
         SesNotifier(store, "", ses_client=boto3.client("sesv2", region_name=REGION)).send_notice("a", "b", "c", ctx)
 
 
+def test_ses_success_survives_failed_eml_copy():
+    from unittest.mock import Mock
+
+    from norma.adapters.aws.notifier import SesNotifier
+
+    store = Mock()
+    store.put.side_effect = OSError("S3 unavailable")
+    ses = Mock()
+    ses.send_email.return_value = {"MessageId": "accepted-by-ses"}
+    ctx = {"source_id": "s1", "event_id": "evt-20261213T000000Z-abcdef", "action_id": "a1"}
+    for send in (SesNotifier(store, "alertas@norma.cl", ses_client=ses).send_notice,
+                 AwsActionAdapter(store, Mock(), "alertas@norma.cl", "", "", ses_client=ses).draft_email):
+        assert send("Asunto", "Cuerpo", "owner@example.com", ctx) == {
+            "external_id": "accepted-by-ses", "artifact_key": None,
+        }
+    assert ses.send_email.call_count == 2
+
+
 def test_aws_container_uses_ses_notifier(aws):
     from norma.config import Settings
     from norma.container import build_container

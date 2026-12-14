@@ -1,15 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { TraceStep } from "../api/client";
 import {
   DEMO_NOTE,
   REVEAL_PAUSE_MS,
   STEP_LABEL,
   formatMs,
-  markAnimated,
   revealSchedule,
   serviceParts,
-  shouldAnimate,
   stagesFromEvent,
+  traceDetail,
 } from "../lib/trace";
 
 const ICON: Record<string, { mark: string; cls: string; text: string }> = {
@@ -17,20 +16,8 @@ const ICON: Record<string, { mark: string; cls: string; text: string }> = {
   stopped: { mark: "■", cls: "text-tinta", text: "se detuvo aquí" },
   warning: { mark: "!", cls: "text-alerta", text: "con advertencia" },
   failed: { mark: "✕", cls: "text-falla", text: "falló" },
-  skipped: { mark: "·", cls: "text-grafito", text: "no hizo falta" },
+  skipped: { mark: "·", cls: "text-grafito", text: "omitido" },
 };
-
-const DETAIL_TEXT: Record<string, string> = {
-  "Descargado por la Carga_Historica": "Descargado por la carga del historial",
-};
-
-function session(): Storage | null {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
 
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -39,14 +26,13 @@ function prefersReducedMotion(): boolean {
 interface Props {
   trace: TraceStep[];
   latencyMs: number;
-  /** Identifica la animación: un Evento o una Revisión en vivo. */
-  animKey: string;
-  /** Verdadero cuando la sección está abierta y el Recorrido se ve. */
-  active: boolean;
+  analysisCached: boolean;
+  /** Solo el resultado de una revisión recién completada se reproduce. */
+  animate?: boolean;
 }
 
 /** Recorrido del Proceso (Req. 40.5 a 40.8). */
-export function ProcessTrace({ trace, latencyMs, animKey, active }: Props) {
+export function ProcessTrace({ trace, latencyMs, analysisCached, animate = false }: Props) {
   const n = trace.length;
   const [revealed, setRevealed] = useState(n);
   const [animating, setAnimating] = useState(false);
@@ -60,9 +46,10 @@ export function ProcessTrace({ trace, latencyMs, animKey, active }: Props) {
 
   // useLayoutEffect evita que los pasos aparezcan todos un instante antes de empezar.
   useLayoutEffect(() => {
-    if (!active || n === 0) return;
-    if (prefersReducedMotion() || !shouldAnimate(animKey, session())) {
+    if (!animate || n === 0 || prefersReducedMotion()) {
       setRevealed(n);
+      setAnimating(false);
+      setPlayed(false);
       return;
     }
     const schedule = revealSchedule(n, false);
@@ -73,21 +60,15 @@ export function ProcessTrace({ trace, latencyMs, animKey, active }: Props) {
       timers.current.push(window.setTimeout(() => setRevealed(i + 2), at));
     });
     timers.current.push(
-      window.setTimeout(() => {
-        setAnimating(false);
-        markAnimated(animKey, session());
-      }, schedule[n - 1] + REVEAL_PAUSE_MS),
+      window.setTimeout(() => setAnimating(false), schedule[n - 1] + REVEAL_PAUSE_MS),
     );
     return clear;
-  }, [active, animKey, n]);
-
-  useEffect(() => clear, []);
+  }, [animate, n]);
 
   const showAll = () => {
     clear();
     setRevealed(n);
     setAnimating(false);
-    markAnimated(animKey, session());
   };
 
   const done = revealed >= n;
@@ -95,7 +76,7 @@ export function ProcessTrace({ trace, latencyMs, animKey, active }: Props) {
     <div>
       {played && (
         <div className="mb-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-          <p className="max-w-[60ch] text-[13px] text-grafito">({DEMO_NOTE})</p>
+          <p className="max-w-[60ch] text-[13px] text-grafito">{DEMO_NOTE}</p>
           {animating && (
             <button type="button" className="boton-chico shrink-0" onClick={showAll}>
               Ver todo
@@ -103,17 +84,17 @@ export function ProcessTrace({ trace, latencyMs, animKey, active }: Props) {
           )}
         </div>
       )}
-      <ol className="divide-y divide-linea-suave border-y border-linea" aria-live={animating ? "polite" : undefined}>
+      <ol className="divide-y divide-linea-suave border-y border-linea">
         {trace.map((step, i) => {
           const icon = ICON[step.status] ?? ICON.skipped;
           const visible = i < revealed;
           const skipped = step.status === "skipped";
-          const detail = step.detail ? (DETAIL_TEXT[step.detail] ?? step.detail) : null;
+          const detail = traceDetail(step, analysisCached);
+          const components = skipped ? [] : serviceParts(step.service);
           return (
             <li
               key={step.step}
-              aria-hidden={!visible}
-              className={`grid grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-x-3 transition-opacity duration-300 ${
+              className={`grid grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-x-3 motion-safe:transition-opacity duration-300 ${
                 skipped ? "py-1.5" : "py-2.5"
               } ${
                 visible ? "opacity-100" : "opacity-0"
@@ -125,12 +106,12 @@ export function ProcessTrace({ trace, latencyMs, animKey, active }: Props) {
               <div className="min-w-0">
                 <div className={skipped ? "text-grafito" : "font-bold"}>
                   {STEP_LABEL[step.step] ?? step.step}
-                  {skipped ? <span className="text-[13px]">: no hizo falta</span> : <span className="sr-only">: {icon.text}</span>}
+                  <span className={`text-[13px] font-normal ${icon.cls}`}>: {icon.text}</span>
                 </div>
-                {detail && !skipped && <div className="text-[13px] text-grafito">{detail}</div>}
-                {serviceParts(step.service).length > 0 && (
-                  <ul className="mt-1 flex flex-wrap gap-1.5" aria-label="Servicios">
-                    {serviceParts(step.service).map((s) => (
+                {detail && <div className="text-[13px] text-grafito">{detail}</div>}
+                {components.length > 0 && (
+                  <ul className="mt-1 flex flex-wrap gap-1.5" aria-label="Componentes asociados">
+                    {components.map((s) => (
                       <li key={s} className="rounded-[2px] border border-linea px-1.5 text-[12px] leading-5">
                         {s}
                       </li>
@@ -145,8 +126,8 @@ export function ProcessTrace({ trace, latencyMs, animKey, active }: Props) {
           );
         })}
       </ol>
-      <p className={`mt-2 text-[13px] text-grafito transition-opacity ${done ? "opacity-100" : "opacity-0"}`} aria-hidden={!done}>
-        Tiempo total de la revisión: <b className="text-tinta">{formatMs(latencyMs)}</b>
+      <p className={`mt-2 text-[13px] text-grafito motion-safe:transition-opacity ${done ? "opacity-100" : "opacity-0"}`}>
+        Duración registrada: <b className="text-tinta">{formatMs(latencyMs)}</b>. Las etiquetas identifican componentes, no confirman llamadas externas.
       </p>
     </div>
   );
@@ -165,7 +146,7 @@ export function StageFallback({ stageStopped, allVerified }: { stageStopped: str
           </span>
           <span className={s.status === "skipped" ? "text-grafito" : "font-bold"}>
             {s.label}
-            <span className="sr-only">: {ICON[s.status].text}</span>
+            <span className={`text-[13px] font-normal ${ICON[s.status].cls}`}>: {ICON[s.status].text}</span>
           </span>
         </li>
       ))}

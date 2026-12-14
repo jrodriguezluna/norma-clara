@@ -14,7 +14,7 @@ Parameters:
     Type: String
     Default: demo
     AllowedValues: [demo, produccion]
-    Description: demo = demo publica (reinicio habilitado); produccion = instalacion propia de una empresa.
+    Description: demo = demo publica de solo lectura; produccion = instalacion de acceso restringido.
   SesSender:
     Type: String
     Description: Direccion remitente de los correos (ej. alertas@normaclara.tudominio.cl).
@@ -45,9 +45,14 @@ Parameters:
     Default: 10
     MinValue: 0
     Description: Avisos por correo de cambios criticos al dia (contador propio, aparte de DailyEmailCap).
+  AdotLayerArn:
+    Type: String
+    Default: ""
+    Description: ARN versionado de AWS Lambda Layer for OpenTelemetry para Python 3.13 x86_64 en esta region.
 
 Conditions:
   HasSesIdentity: !Not [!Equals [!Ref SesIdentity, ""]]
+  HasAdotLayer: !Not [!Equals [!Ref AdotLayerArn, ""]]
 
 Globals:
   Function:
@@ -55,8 +60,14 @@ Globals:
     Architectures: [x86_64]
     MemorySize: 1024
     CodeUri: .build/lambda/
+    Tracing: Active
     Environment:
       Variables:
+        AWS_LAMBDA_EXEC_WRAPPER: !If [HasAdotLayer, /opt/otel-instrument, !Ref 'AWS::NoValue']
+        OTEL_PYTHON_DISABLED_INSTRUMENTATIONS: botocore,httpx,urllib,urllib3,requests,fastapi,asgi,starlette
+        OTEL_AWS_APPLICATION_SIGNALS_ENABLED: 'false'
+        OTEL_METRICS_EXPORTER: none
+        OTEL_LOGS_EXPORTER: none
         APP_MODE: aws
         DEPLOYMENT_PROFILE: !Ref DeploymentProfile
         BEDROCK_MODE: aws
@@ -227,9 +238,17 @@ Resources:
                   - !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${OwnerEmail}"
 
   # ------------------------------------------------------------------- API
+  HttpApiAccessLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
   HttpApi:
     Type: AWS::Serverless::HttpApi
     Properties:
+      AccessLogSettings:
+        DestinationArn: !GetAtt HttpApiAccessLogs.Arn
+        Format: '{"request_id":"$context.requestId","lambda_request_id":"$context.integration.requestId","route":"$context.routeKey","status":"$context.status","integration_latency_ms":"$context.integration.latency"}'
       DefaultRouteSettings:
         ThrottlingRateLimit: 5
         ThrottlingBurstLimit: 10
@@ -250,6 +269,7 @@ Resources:
     Properties:
       Description: FastAPI (Mangum) - Radar, Inspector, acciones y demo
       Handler: handlers.api_handler.handler
+      Layers: !If [HasAdotLayer, [!Ref AdotLayerArn], !Ref 'AWS::NoValue']
       Timeout: 29
       Events:
         Api:
@@ -259,6 +279,7 @@ Resources:
             Path: /api/{proxy+}
             Method: ANY
       Policies:
+        - !If [HasAdotLayer, CloudWatchLambdaApplicationSignalsExecutionRolePolicy, !Ref 'AWS::NoValue']
         - DynamoDBCrudPolicy:
             TableName: !Ref WatchSourcesTable
         - DynamoDBCrudPolicy:
@@ -316,6 +337,7 @@ Resources:
     Properties:
       Description: Ciclo de vigilancia sobre todas las fuentes cada 6 horas
       Handler: handlers.ingest_handler.handler
+      Layers: !If [HasAdotLayer, [!Ref AdotLayerArn], !Ref 'AWS::NoValue']
       Timeout: 600
       Events:
         EverySixHours:
@@ -328,6 +350,7 @@ Resources:
             DeadLetterConfig:
               Arn: !GetAtt IngestDeadLetterQueue.Arn
       Policies:
+        - !If [HasAdotLayer, CloudWatchLambdaApplicationSignalsExecutionRolePolicy, !Ref 'AWS::NoValue']
         - DynamoDBCrudPolicy:
             TableName: !Ref WatchSourcesTable
         - DynamoDBCrudPolicy:

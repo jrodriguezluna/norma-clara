@@ -193,7 +193,9 @@ Repite este paso antes de cada `sam build`. El script deja en `.build/lambda/` u
    TABLE_CHECK_RUNS=<CheckRunsTableName> \
    ../.venv/bin/python scripts/backfill.py --replace
    ```
-5. **Verificación**: `../.venv/bin/python scripts/verify_deploy.py --stack-name norma-clara` comprueba `import fitz` en Lambda, la respuesta de Bedrock con el Tool Schema y las identidades SES.
+5. **Verificación**: `../.venv/bin/python scripts/verify_deploy.py --stack-name norma-clara` comprueba PyMuPDF en Lambda, el Radar con DynamoDB y las identidades SES. `--check-bedrock` hace una llamada con las credenciales del operador y puede generar costo; no prueba el acceso del rol de Lambda. Para comprobar Lambda → Bedrock, usa una reproducción controlada en un entorno aislado y verifica `Converse` en X-Ray. Una revisión sin cambios no debe ejecutar `Converse`.
+
+**Trazas**: ambas Lambda declaran trazado activo. API Gateway HTTP API no aporta un segmento nativo a X-Ray; correlaciona su log de acceso con el log `invocation` mediante `request_id` / `gateway_request_id`. Para incluir las etapas del pipeline y las operaciones AWS, pasa `AdotLayerArn` con el [ARN versionado de la capa OpenTelemetry](https://aws-otel.github.io/docs/getting-started/lambda#adot-lambda-layer-arns) compatible con Python 3.13 x86_64 en la región. Sin esa capa se conservan las trazas nativas muestreadas de Lambda, no los spans personalizados. Confirma la correlación con una ejecución real antes de grabar la demo.
 
 Para eliminar todo después de la hackathon existe un script local de destrucción (`local_ops/nuke_all.py`), excluido del repositorio.
 
@@ -202,7 +204,7 @@ Para eliminar todo después de la hackathon existe un script local de destrucci�
 - En reposo solo corre la ingesta cada 6 horas (milisegundos por fuente sin cambios).
 - El historial reutiliza el análisis de Bedrock guardado en `config/analysis_cache/` (mismo par de SHA-256, modelo, versión del prompt y mensaje). Importarlo de nuevo no gasta en Bedrock; la corrida original costó cerca de 1,7 a 1,9 USD.
 - Las fuentes `CHILE_BCN` consultan primero los metadatos de vigencia y descargan el PDF solo cuando aparece una vigencia nueva. Las `CHILE_HTTP`, `CHILE_ADUANA` y `CHILE_MP` descargan el PDF en cada revisión (con timeout de 10 s) y la Etapa 0 lo descarta si los bytes no cambiaron.
-- `POST /api/demo/reset` admite un reinicio por minuto; los correos tienen un tope diario (`DAILY_EMAIL_CAP`, 20 por defecto) y el destinatario no se puede editar desde la UI.
+- La demo pública en AWS es de solo lectura: no acepta revisiones manuales, cargas, reinicios ni aprobaciones desde Internet. El ciclo programado sigue activo. Prueba los controles en local o en un entorno aislado con acceso restringido. Los correos tienen un tope diario (`DAILY_EMAIL_CAP`, 20 por defecto) y el destinatario no se puede editar desde la UI.
 - El Aviso por correo de cada cambio crítico detectado en vivo va al `owner_email` de la fuente, con su propio tope diario (`DAILY_NOTICE_CAP`, parámetro `DailyNoticeCap`, 10 por defecto). Los eventos importados del historial no avisan. Costo: menos de 0,01 USD al mes en SES, sin llamadas a Bedrock.
 - Alarma de AWS Budgets a los 10 USD mensuales.
 

@@ -128,6 +128,7 @@ export interface Notification {
   claimed_at: string | null;
   sent_at: string | null;
   message_id: string | null;
+  accepted_by_ses?: boolean;
   artifact_key: string | null;
   reason: string | null;
   artifact_url: string | null;
@@ -313,6 +314,7 @@ export interface Health {
   app_mode: string;
   bedrock_mode: string;
   deployment_profile: DeploymentProfile;
+  read_only?: boolean;
 }
 
 export const api = {

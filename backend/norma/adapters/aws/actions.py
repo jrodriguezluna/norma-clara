@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any
@@ -87,7 +88,11 @@ class AwsActionAdapter:
         resp = self.ses.send_email(**_ses_input(self.sender, recipient, subject, body))
         message_id = resp["MessageId"]
         key = outbox_key(ctx, "eml")
-        self.store.put(key, build_eml(self.sender, recipient, subject, body, f"<{message_id}>"), "message/rfc822")
+        try:
+            self.store.put(key, build_eml(self.sender, recipient, subject, body, f"<{message_id}>"), "message/rfc822")
+        except Exception:
+            logging.getLogger(__name__).warning("action_email_copy_failed", extra={"external_id": message_id})
+            key = None
         return {"external_id": message_id, "artifact_key": key}
 
     def create_deadline_event(
