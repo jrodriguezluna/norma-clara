@@ -1,35 +1,74 @@
-# Fuentes de la demo pública (DeploymentProfile=demo).
-# Carga: python backend/scripts/seed.py --sources config/sources.demo.yaml --reset
+# Fuentes de la demo pública (DeploymentProfile=demo): documentos oficiales reales.
+# Carga:     python backend/scripts/seed.py --sources config/sources.demo.yaml
+# Historial: python backend/scripts/backfill.py --history config/history.demo.yaml
 # owner_email se toma de --owner-email o de la variable OWNER_EMAIL.
-
-defaults:
-  team_profile:
-    company_role: Importador / Agente de aduanas
-    critical_focus: [plazos, certificados_origen, volumenes_importacion, registro]
-    target_deadline: "2027-03-15"
-
 sources:
-  - source_id: demo-case-1
-    name: Res. Exenta 98-2026-00393 — Fiscalización (sin cambios)
+  # Texto refundido de la Ordenanza de Aduanas (DFL 30 de 2004), versión vigente en BCN.
+  - source_id: ordenanza-aduanas
+    name: Ordenanza de Aduanas (DFL 30)
+    agency: Ministerio de Hacienda · BCN Ley Chile
+    domain: ADUANA
+    connector_type: CHILE_BCN
+    source_url: bcn://238919
+    reference_url: https://www.bcn.cl/leychile/navegar?idNorma=238919
+    team_profile:
+      company_role: Importador / Agente de aduanas
+      critical_focus: [plazos, multas, notificaciones, valoracion_aduanera, derechos_del_contribuyente]
+  # Ley 19.886 de Bases sobre Contratos Administrativos (compras públicas).
+  - source_id: ley-compras-publicas
+    name: Ley 19.886 de Compras Públicas
+    agency: Ministerio de Hacienda · BCN Ley Chile
+    domain: LICITACION
+    connector_type: CHILE_BCN
+    source_url: bcn://213004
+    reference_url: https://www.bcn.cl/leychile/navegar?idNorma=213004
+    team_profile:
+      company_role: Proveedor del Estado (pyme)
+      critical_focus: [requisitos_de_participacion, garantias, inhabilidades, plazos, reclamos]
+  # Ley 21.131 que establece el pago a treinta días.
+  - source_id: ley-pago-30-dias
+    name: Ley 21.131 de Pago a 30 Días
+    agency: Ministerio de Economía · BCN Ley Chile
+    domain: LICITACION
+    connector_type: CHILE_BCN
+    source_url: bcn://1127890
+    reference_url: https://www.bcn.cl/leychile/navegar?idNorma=1127890
+    team_profile:
+      company_role: Proveedor pyme que factura a empresas y al Estado
+      critical_focus: [plazos_de_pago, intereses, excepciones]
+  # Código del Trabajo, edición actualizada que publica la Dirección del Trabajo (misma URL cada mes).
+  - source_id: codigo-trabajo-dt
+    name: Código del Trabajo (edición DT)
+    agency: Dirección del Trabajo
+    domain: LABORAL
+    connector_type: CHILE_HTTP
+    source_url: https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf
+    reference_url: https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf
+    team_profile:
+      company_role: Empleador pyme
+      critical_focus: [jornada, remuneraciones, contratos, fiscalizacion, multas]
+  # Bases Tipo de licitación para servicios de Ciencia de Datos (ChileCompra).
+  - source_id: bases-tipo-ciencia-datos
+    name: Bases Tipo "Ciencia de Datos"
+    agency: Dirección ChileCompra
+    domain: LICITACION
+    connector_type: CHILE_HTTP
+    source_url: https://www.chilecompra.gob.cl/wp-content/uploads/2023/01/Bases-Tipo-Ciencia-de-Datos.pdf
+    reference_url: https://www.chilecompra.gob.cl/wp-content/uploads/2023/01/Bases-Tipo-Ciencia-de-Datos.pdf
+    team_profile:
+      company_role: Proveedor TI
+      critical_focus: [garantias, plazos_entrega, multas, requisitos_tecnicos]
+  # Anexos 1, 2 y 3 del Apéndice X del Capítulo III del Compendio de Normas Aduaneras (sustancias controladas).
+  - source_id: aduana-apendice-x
+    name: Apéndice X del Compendio, anexos 1 a 3 (sustancias controladas)
     agency: Servicio Nacional de Aduanas
     domain: ADUANA
-    connector_type: DEMO
-    source_url: demo://case_1_no_change
-
-  - source_id: demo-case-2
-    name: Res. Exenta 98-2026-01844 — Regímenes especiales (resubida cosmética)
-    agency: Servicio Nacional de Aduanas
-    domain: ADUANA
-    connector_type: DEMO
-    source_url: demo://case_2_cosmetic_noise
-
-  - source_id: demo-case-3
-    name: Res. Exenta 98-2026-00599 — Sustancias controladas (Protocolo de Montreal)
-    agency: Servicio Nacional de Aduanas
-    domain: ADUANA
-    connector_type: DEMO
-    source_url: demo://case_3_critical_change
-
+    connector_type: CHILE_ADUANA
+    source_url: https://www.aduana.cl/aduana/site/docs/20070216/20070216135454/anexos_1_2_3_apendice_x_para_web.pdf
+    reference_url: https://www.aduana.cl/aduana/site/docs/20070216/20070216135454/anexos_1_2_3_apendice_x_para_web.pdf
+    team_profile:
+      company_role: Importador de sustancias controladas
+      critical_focus: [formularios, plazos, certificados]
   - source_id: manual-upload
     name: Carga manual de PDF (cualquier organismo)
     agency: Carga manual
@@ -37,6 +76,5 @@ sources:
     connector_type: MANUAL
     source_url: upload://manual-upload
     team_profile:
-      company_role: Proveedor TI
-      critical_focus: [garantias, plazos_entrega, multas]
-      target_deadline: null
+      company_role: Equipo de cumplimiento
+      critical_focus: [plazos, garantias, multas]

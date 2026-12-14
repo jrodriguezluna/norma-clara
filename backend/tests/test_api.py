@@ -29,6 +29,7 @@ def test_radar_metrics_and_critical_pending(client, critical):
     assert data["metrics"]["watched"] == 4 and data["metrics"]["critical_pending"] == 1
     src = next(s for s in data["sources"] if s["source_id"] == "demo-case-3")
     assert src["current_status"] == "CRITICAL_CHANGE" and src["latest_critical_event_id"] == critical
+    assert "latest_published_at" in src
 
 
 def test_check_response_shape_and_404(client):
@@ -183,3 +184,19 @@ def test_samples_are_official_and_long_enough():
     for case in ("case_1_no_change", "case_2_cosmetic_noise", "case_3_critical_change"):
         for pdf in (SAMPLES / case).glob("v*.pdf"):
             assert fitz.open(pdf).page_count >= 3
+
+
+def test_manual_check_is_limited_to_one_per_minute(seeded):
+    """Req. 32.4: dos revisiones manuales seguidas de la misma fuente → 429 sin consultar el portal."""
+    import dataclasses
+
+    seeded.settings = dataclasses.replace(seeded.settings, manual_check_cooldown_s=60)
+    client = TestClient(create_app(seeded))
+    assert client.post("/api/sources/demo-case-1/check").status_code == 200
+    r = client.post("/api/sources/demo-case-1/check")
+    assert r.status_code == 429 and r.json()["detail"] == "Esta fuente se revisó hace menos de un minuto"
+    # Otra fuente no se ve afectada, y la revisión manual quedó registrada.
+    assert client.post("/api/sources/demo-case-2/check").status_code == 200
+    runs = seeded.repo.list_check_runs()
+    assert [r.trigger for r in runs] == ["MANUAL", "MANUAL"]
+    assert client.post("/api/sources/no-existe/check").status_code == 404

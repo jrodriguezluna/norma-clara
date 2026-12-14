@@ -5,6 +5,7 @@ import boto3
 
 
 class TextractOcr:
+    service_label = "Amazon Textract"  # Recorrido (Req. 40.3)
     def __init__(self, region: str = "us-east-1", client=None) -> None:
         self._client = client
         self.region = region

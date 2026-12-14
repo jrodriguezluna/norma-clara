@@ -7,7 +7,8 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from .models import WatchSource
+from .analysis.base import due_date_is_past
+from .models import WatchSource, utcnow
 
 DEMO_PREFIXES = ("raw", "parsed", "diffs", "outbox")
 # Casos que el reinicio deja ya procesados como ruido (Req. 17.4).
@@ -21,7 +22,7 @@ class ResetTooSoon(Exception):
         self.retry_after_s = retry_after_s
 
 
-DESCRIPTIVE_FIELDS = ("name", "agency", "domain", "source_url", "connector_type", "team_profile")
+DESCRIPTIVE_FIELDS = ("name", "agency", "domain", "source_url", "connector_type", "team_profile", "reference_url")
 
 
 def upsert_sources(repo: Any, sources: list[WatchSource]) -> list[str]:
@@ -42,6 +43,39 @@ def _case_name(source: WatchSource) -> str:
     return source.source_url.removeprefix("demo://")
 
 
+REOPEN_FROM = ("DISPATCHED", "DISMISSED")
+CLEARED_ACTION_FIELDS = {"dispatched_at": None, "dismissed_at": None, "artifact_key": None, "external_id": None}
+
+
+def reopen_latest_actions(container: Any, source: WatchSource) -> int:
+    """Devuelve a PENDING_APPROVAL las acciones ya decididas del último crítico (Req. 38.3).
+
+    No borra Versiones, Eventos ni Revisiones: solo los artefactos y los ítems de
+    checklist que esas acciones crearon. Una fecha vencida queda marcada (Req. 38.4).
+    """
+    repo, store = container.repo, container.store
+    sid, eid = source.source_id, source.latest_critical_event_id
+    event = repo.get_event(sid, eid) if eid else None
+    if event is None:
+        return 0
+    today = utcnow().date()
+    reopened = 0
+    for action in event.proposed_actions:
+        if action.status not in REOPEN_FROM:
+            continue
+        patch = dict(CLEARED_ACTION_FIELDS)
+        if action.type == "CREATE_DEADLINE_EVENT":
+            patch["due_date_past"] = due_date_is_past(action.payload.due_date, today)
+        if repo.transition_action(sid, eid, action.action_id, "PENDING_APPROVAL", patch, expected_status=action.status):
+            reopened += 1
+    if reopened:
+        store.delete_prefix(f"outbox/{sid}/{eid}/")
+        current = repo.get_source(sid)
+        kept = [i.model_dump(mode="json") for i in current.checklist if i.event_id != eid]
+        repo.set_source_fields(sid, {"checklist": kept, "current_status": "CRITICAL_CHANGE"})
+    return reopened
+
+
 def reset_demo(container: Any, cooldown_s: int | None = None, now: float | None = None) -> dict[str, Any]:
     repo, store, pipeline = container.repo, container.store, container.pipeline
     cooldown = container.settings.demo_reset_cooldown_s if cooldown_s is None else cooldown_s
@@ -56,6 +90,9 @@ def reset_demo(container: Any, cooldown_s: int | None = None, now: float | None 
     results: dict[str, Any] = {}
     for source in repo.list_sources():
         if source.connector_type != "DEMO":
+            reopened = reopen_latest_actions(container, source)
+            if reopened:
+                results[source.source_id] = {"reopened_actions": reopened}
             continue
         sid = source.source_id
         repo.delete_source_data(sid)

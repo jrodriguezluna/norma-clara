@@ -1,0 +1,75 @@
+{
+ "is_substantive_change": true,
+ "severity": "HIGH",
+ "summary_title": "Ley 21850 endurece contrabando de tabaco: incautación de vehículos pasa de facultativa a obligatoria y se agrega pena máxima automática; nuevo Art. 178 bis fija plazo de 15 días hábiles para remate judicial",
+ "business_impact": "1) La incautación de vehículos durante la investigación por contrabando de mercancías con tributación especial/adicional ya no es discrecional del Ministerio Público (\"podrá solicitar\") sino obligatoria (\"deberá solicitar\"): cualquier vehículo de la empresa utilizado en el ilícito quedará retenido de pleno derecho durante toda la investigación, afectando la operación logística. 2) Para contrabando de tabaco (DL 828/1974), se aplica automáticamente el máximo de la pena aumentada en un grado, elevando significativamente la exposición penal y patrimonial de importadores y agentes que operen con esa mercancía. 3) El nuevo Art. 178 bis impone un plazo máximo de 15 días hábiles para llamar a remate de vehículos incautados, acelerando la pérdida definitiva del activo si no se actúa judicialmente a tiempo.",
+ "risk_category": "GARANTIA_Y_MULTAS",
+ "changes": [
+  {
+   "clause_ref": "Art. 178 — Incautación de vehículos durante investigación: de facultativa a obligatoria",
+   "page_v1": 58,
+   "page_v2": 58,
+   "verbatim_before": "el Ministerio Público podrá solicitar, por el período que dure la investigación, la incautación de los vehículos que hubiesen sido utilizados para perpetrar el ilícito.",
+   "verbatim_after": "el Ministerio Público deberá solicitar, por el período que dure la investigación, la incautación de los vehículos que hubiesen sido utilizados para perpetrar el ilícito.",
+   "delta_type": "PENALTY_MODIFIED",
+   "action_required": "Revisar la flota de vehículos utilizada en operaciones con mercancías de tributación especial o adicional. Evaluar con asesoría legal si corresponde constituir garantías alternativas o reasignar vehículos para minimizar el riesgo de inmovilización total de la flota ante cualquier investigación."
+  },
+  {
+   "clause_ref": "Art. 178 — Nuevo párrafo: pena máxima automática en contrabando de tabaco (DL 828/1974)",
+   "page_v1": 58,
+   "page_v2": 58,
+   "verbatim_before": "En los casos previstos en los numerales 2) y 3) del inciso primero, si la mercancía objeto del delito se encontrare afecta a tributación especial o adicional, o cuando existiere reincidencia, el responsable será castigado con la pena de presidio establecida en los respectivos numerales, aumentada en un grado, y multa de dos a cinco veces el valor de la mercancía objeto del delito. Asimismo, en caso de reincidencia,",
+   "verbatim_after": "En los casos previstos en los numerales 2) y 3) del inciso primero, si la mercancía objeto del delito se encontrare afecta a tributación especial o adicional, o cuando existiere reincidencia, el responsable será castigado con la pena de presidio establecida en los respectivos numerales, aumentada en un grado, y multa de dos a cinco veces el valor de la mercancía objeto del delito. Contodo, se aplicará el maximum de la pena que hubiese correspondido, aumentada en un grado de acuerdo a la regla dispuesta en el inciso anterior, cuando la mercancía objeto del delito de contrabando se trate de cualquiera de aquellas reguladas por el decreto ley N° 828, de 1974, del Ministerio de Hacienda, que establece normas para el cultivo, elaboración, comercialización e impuestos que afectan al tabaco. Asimismo, en caso de reincidencia,",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Actualizar los protocolos de compliance para operaciones con tabaco y derivados (DL 828/1974): incluir alerta de riesgo penal agravado en los procedimientos de verificación documental y declaración aduanera. Informar a la dirección legal y al área de operaciones sobre la nueva regla de pena máxima automática."
+  },
+  {
+   "clause_ref": "Art. 178 bis (nuevo) — Plazo máximo de 15 días hábiles para remate de vehículos incautados",
+   "page_v1": 58,
+   "page_v2": 58,
+   "verbatim_before": "",
+   "verbatim_after": "Artículo 178 bis.- En la enajenación temprana de vehículos incautados en virtud del artículo 178, regulada en el artículo 187 bis del Código Procesal Penal, o en la enajenación para cumplir en conformidad al inciso final del artículo 468 del Código Procesal Penal, con una pena de comiso de ellos impuesta en una sentencia condenatoria ejecutoriada por contrabando, el llamado a remate por la Dirección de Crédito Prendario deberá efectuarse en el plazo máximo de 15 días hábiles contados desde la recepción de la orden judicial de remate.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Incorporar en el checklist de gestión de contingencias legales un ítem de monitoreo: ante cualquier orden judicial de remate de vehículos incautados, el equipo legal debe activar acciones cautelares (recursos, sustitución de medida) dentro de los 15 días hábiles que tiene la Dirección de Crédito Prendario para llamar a remate, so pena de pérdida definitiva del activo."
+  },
+  {
+   "clause_ref": "Encabezado del documento — Nueva versión vigente y ley modificatoria (Ley 21850)",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Tipo Versión: Intermedio De : 17-SEP-2025 Inicio Vigencia: 17-SEP-2025 Fin Vigencia: 31-OCT-2026 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 17-SEP-2025 Ley 21761 Url Corta: https://bcn.cl/7tLHMm",
+   "verbatim_after": "Versión: Última Versión De : 01-NOV-2026 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 17-OCT-2026 Ley 21850 Url Corta: https://bcn.cl/WDxfcw",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Actualizar en todos los sistemas internos y plantillas de compliance la referencia normativa de la Ordenanza de Aduanas a la versión vigente desde 01-NOV-2026, modificada por Ley 21850. Reemplazar la URL corta de consulta por https://bcn.cl/WDxfcw."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Director Legal / Asesor Jurídico Externo",
+   "payload": {
+    "subject": "[URGENTE] Ley 21850 — Incautación obligatoria de vehículos y pena máxima en contrabando de tabaco (Art. 178 y 178 bis DFL 30)",
+    "body": "Estimado/a,\n\nLes informamos que la versión vigente desde el 01-NOV-2026 de la Ordenanza de Aduanas (DFL 30), modificada por la Ley 21850, introduce tres cambios de alto impacto operativo y penal:\n\n1. INCAUTACIÓN OBLIGATORIA DE VEHÍCULOS (Art. 178): La expresión 'podrá solicitar' fue reemplazada por 'deberá solicitar'. Ante cualquier investigación por contrabando de mercancías con tributación especial o adicional, el Ministerio Público está ahora OBLIGADO a pedir la incautación de los vehículos utilizados. Se solicita evaluar urgentemente la exposición de nuestra flota y las medidas cautelares disponibles.\n\n2. PENA MÁXIMA AUTOMÁTICA PARA TABACO (Art. 178): Se incorporó un párrafo que impone el máximo de la pena aumentada en un grado cuando la mercancía sea tabaco regulado por DL 828/1974. Solicitar revisión de todos los contratos y operaciones vigentes que involucren dicha mercancía.\n\n3. NUEVO ART. 178 BIS — PLAZO DE REMATE: Se establece un plazo máximo de 15 días hábiles para que la Dirección de Crédito Prendario llame a remate de vehículos incautados. Es crítico activar acciones judiciales dentro de ese plazo.\n\nQuedamos a disposición para coordinar reunión de análisis.\n\nSaludos,"
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Jefe de Operaciones Aduaneras / Agente de Aduanas",
+   "payload": {
+    "title": "Checklist de Compliance — Actualización Ley 21850 (DFL 30 v8, vigente 01-NOV-2026)",
+    "item_label": "☐ 1. Verificar que ningún vehículo de la flota operativa sea utilizado en despachos de mercancías con tributación especial/adicional sin autorización expresa de la dirección legal.\n☐ 2. Incorporar alerta de riesgo penal agravado (pena máxima automática) en el protocolo de verificación documental para operaciones con tabaco (DL 828/1974).\n☐ 3. Actualizar referencia normativa interna: Ordenanza de Aduanas = DFL 30, Ley 21850, vigente desde 01-NOV-2026, URL: https://bcn.cl/WDxfcw.\n☐ 4. Ante notificación de orden judicial de remate de vehículo incautado, activar protocolo legal en un máximo de 5 días hábiles (para dejar margen antes del plazo legal de 15 días hábiles del Art. 178 bis).\n☐ 5. Revisar pólizas de seguro de flota para verificar cobertura ante incautación judicial obligatoria."
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Equipo Legal y Operaciones",
+   "payload": {
+    "title": "ALERTA CRÍTICA: Plazo Art. 178 bis — Remate de vehículos incautados (15 días hábiles desde orden judicial)",
+    "due_date": "A calcular desde la fecha de recepción de cada orden judicial de remate",
+    "body": "Conforme al nuevo Art. 178 bis de la Ordenanza de Aduanas (Ley 21850, vigente 01-NOV-2026), la Dirección de Crédito Prendario tiene un plazo máximo de 15 días hábiles desde la recepción de la orden judicial para llamar a remate de vehículos incautados por contrabando. Configurar alerta automática al recibir cualquier notificación judicial relacionada con incautación de vehículos, para activar acciones cautelares dentro de los primeros 5 días hábiles."
+   }
+  }
+ ]
+}

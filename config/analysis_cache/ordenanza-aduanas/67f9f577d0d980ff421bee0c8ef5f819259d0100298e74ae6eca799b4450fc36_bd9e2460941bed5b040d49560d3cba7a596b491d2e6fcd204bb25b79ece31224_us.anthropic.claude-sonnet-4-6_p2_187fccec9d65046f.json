@@ -1,0 +1,202 @@
+{
+ "business_impact": "El equipo enfrenta múltiples consecuencias operativas inmediatas: (1) El plazo para interponer reposición administrativa sube de 15 a 30 días y el silencio negativo de 50 a 90 días; confundir los plazos viejos con los nuevos puede provocar la pérdida del recurso o su rechazo por extemporáneo. (2) El recurso de reposición ahora SUSPENDE (antes no interrumpía) el plazo para reclamar judicialmente, lo que cambia radicalmente la estrategia procesal. (3) El art. 92 ter permite modificar el valor aduanero declarado hasta 18 meses desde la legalización, pero exige declarar expresamente en la DIN que el valor está sujeto a revisión; no hacerlo cierra esa ventana. (4) El art. 92 quáter aísla los ajustes de precios de transferencia del valor aduanero, evitando doble exposición, pero los APA que incluyan importaciones deben ser suscritos conjuntamente por SII y Aduanas. (5) El art. 176 incorpora dos nuevas infracciones (letras p y q) con multas de hasta 25% del valor aduanero por retiro indebido de mercancías o incumplimiento en regímenes suspensivos. (6) La multa por allanamiento en audiencia sube del 10% al 20% del máximo legal. (7) El art. 129 D ahora permite casación en la forma junto con la apelación contra sentencias de primera instancia (antes expresamente prohibido). (8) El art. 202 bis introduce prescripción disciplinaria de 3 años para despachadores, con interrupción por notificación. No actuar sobre estos cambios puede resultar en multas, pérdida de recursos, inadmisibilidad de reclamaciones y sanciones disciplinarias.",
+ "changes": [
+  {
+   "clause_ref": "Encabezado / Metadatos de versión",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Tipo Versión: Intermedio De : 24-OCT-2024 Inicio Vigencia: 24-OCT-2024 Fin Vigencia: 31-OCT-2024",
+   "verbatim_after": "Versión: Intermedio De : 01-NOV-2024 Inicio Vigencia: 01-NOV-2024 Fin Vigencia: 31-DIC-2024",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Actualizar en todos los sistemas internos la versión vigente de la Ordenanza de Aduanas: la v4 rige desde el 01-NOV-2024 hasta el 31-DIC-2024. Reemplazar cualquier referencia a la URL anterior (https://bcn.cl/zi25yt) por la nueva (https://bcn.cl/1pa6Gq)."
+  },
+  {
+   "clause_ref": "Artículo 8 bis (nuevo) — Derechos de las personas ante el Servicio Nacional de Aduanas",
+   "page_v1": 4,
+   "page_v2": 4,
+   "verbatim_before": "",
+   "verbatim_after": "Artículo 8 bis.- Sin perjuicio de los derechos garantizados por la Constitución Política de la República y las leyes, constituyen derechos de las personas señaladas en el artículo 71 de esta Ordenanza, los siguientes:\n\n1. El ser informado sobre el ejercicio de sus derechos, el que se facilite el cumplimiento de sus obligaciones tributarias y aduaneras, y a obtener información clara del sentido y alcance de todas las actuaciones en que tenga la calidad de interesado.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Incorporar al protocolo de atención al cliente y al manual de operaciones del agente de aduana la carta de derechos del art. 8 bis (10 numerales). Verificar que en cada dependencia propia y ante cada Aduana donde se opere se exhiba el cartel con los derechos. Activar el uso del recurso de resguardo (plazo: décimo día desde la ocurrencia) ante vulneraciones del Servicio."
+  },
+  {
+   "clause_ref": "Artículo 15 — Registro de personas por autoridades aduaneras",
+   "page_v1": 5,
+   "page_v2": 6,
+   "verbatim_before": "toda persona que entre al país o salga de él podrá ser registrada por las autoridades aduaneras, con arreglo a los reglamentos que dicte el Director Nacional de Aduanas con aprobación del Presidente de la República.",
+   "verbatim_after": "toda persona que entre al país o salga de él podrá ser registrada por las autoridades aduaneras, con arreglo a la regulación que dicte el Director Nacional de Aduanas.",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Tomar nota de que la habilitación reglamentaria para registros de personas ya no requiere aprobación presidencial; monitorear la emisión de nueva regulación del Director Nacional que pueda ampliar o modificar los procedimientos de registro en zona primaria."
+  },
+  {
+   "clause_ref": "Artículo 92 ter (nuevo) — Modificación del valor declarado en destinación de importación",
+   "page_v1": 24,
+   "page_v2": 25,
+   "verbatim_before": "",
+   "verbatim_after": "Artículo 92 ter.- El valor declarado en una destinación de importación podrá ser modificado a solicitud del importador, conforme lo dispuesto en el Acuerdo relativo a la Aplicación del Artículo VII del GATT de 1994, y en la ley Nº 18.525, que establece normas sobre importación de mercancías al país, cuyo texto refundido, coordinado y sistematizado fue fijado por el decreto con fuerza de ley N° 31, de 2004, del Ministerio de Hacienda, cuando se trate de variaciones al valor, cuyas condiciones sean conocidas al momento de la legalización de la declaración respectiva, pero no permitan determinar el monto específico del ajuste al valor en dicho momento, y sean susceptibles de ser acreditadas.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Para importaciones con valor variable (ej. royalties, comisiones post-venta, precios provisionales): (a) incluir en la DIN la declaración expresa de que el valor está sujeto a revisión; (b) monitorear la regulación del Director Nacional que fijará el plazo específico (máximo 18 meses desde legalización); (c) preparar procedimiento interno para solicitar la modificación del valor y los ajustes de derechos/impuestos dentro de ese plazo. No declarar la sujeción a revisión en la DIN cierra definitivamente la posibilidad de modificar el valor."
+  },
+  {
+   "clause_ref": "Artículo 92 quáter (nuevo) — Ajustes de precios de transferencia y valor aduanero",
+   "page_v1": 24,
+   "page_v2": 25,
+   "verbatim_before": "",
+   "verbatim_after": "Artículo 92 quáter.- Los ajustes o autoajustes en materia de precios de transferencia, regulados en el artículo 41 E de la Ley sobre Impuesto a la Renta, inclusive aquellos cuyo origen sea la celebración de un acuerdo anticipado de precios, no producirán efectos en los valores declarados en una destinación de importación o exportación, ni será necesaria su modificación. Cuando se celebre un Acuerdo Anticipado de Precios que incluya la importación de mercancías, el acuerdo deberá ser suscrito por el Servicio de Impuestos Internos y el Servicio Nacional de Aduanas.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Coordinar con el área de impuestos: los ajustes de precios de transferencia (art. 41 E LIR) ya no obligan a modificar las DIN de importación/exportación. Sin embargo, si existe o se negocia un APA que incluya importaciones, el acuerdo debe ser suscrito conjuntamente por SII y Aduanas; verificar que los APA vigentes o en negociación cumplan este requisito."
+  },
+  {
+   "clause_ref": "Artículo 117 letra b) — Competencia TTA: valoración de importaciones y denuncia por multa",
+   "page_v1": 33,
+   "page_v2": 35,
+   "verbatim_before": "b) Clasificación y/o valoración aduanera de las declaraciones de exportación,\n\npracticada por el Servicio de Aduanas. c) Actos o resoluciones que denieguen total o parcialmente las solicitudes efectuadas en conformidad al Título VII del Libro II.",
+   "verbatim_after": "b) Clasificación y/o valoración aduanera de las declaraciones de exportación e importación, practicada por el Servicio de Aduanas. Si como consecuencia de la aplicación de la referida clasificación y/o valoración el Servicio formula una denuncia, la reclamación sólo procederá en contra de la multa, de conformidad con el procedimiento dispuesto en los artículos 186 y siguientes. c) Actos o resoluciones que denieguen total o parcialmente las solicitudes efectuadas en conformidad al Título VII del Libro II.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Actualizar la estrategia de reclamación: (a) ahora es reclamable ante el TTA la clasificación/valoración de declaraciones de IMPORTACIÓN (antes solo exportación); (b) si la valoración/clasificación genera además una denuncia, el reclamo sobre la multa debe tramitarse por el procedimiento especial de los arts. 186 y ss., no por el procedimiento general. Revisar reclamaciones en curso para determinar si aplica la nueva vía."
+  },
+  {
+   "clause_ref": "Artículo 121 — Recurso de reposición administrativa: plazos y efecto suspensivo",
+   "page_v1": 34,
+   "page_v2": 36,
+   "verbatim_before": "Artículo 121.- Respecto de las actuaciones a que se refiere el artículo 117, será procedente el recurso de reposición administrativa, en conformidad a las normas del Capítulo IV de la ley Nº 19.880, con las siguientes modificaciones: a) El plazo para presentar la reposición será de quince días. b) La reposición se entenderá rechazada en caso de no encontrarse notificada la resolución que se pronuncia sobre ella dentro del plazo de cincuenta días contado desde su presentación. c) La presentación de la reposición no interrumpirá el plazo para la interposición de la reclamación judicial contemplada en el Párrafo siguiente.",
+   "verbatim_after": "Artículo 121.- Respecto de las actuaciones a que se refiere el artículo 117, excepto en los casos a que se refiere el párrafo segundo de la letra b), será procedente el recurso de reposición administrativa, en conformidad a las normas del Capítulo IV de la ley Nº 19.880, con las siguientes modificaciones: a) El plazo para presentar la reposición será de treinta días. b) La reposición se entenderá rechazada en caso de no encontrarse notificada la resolución que se pronuncia sobre ella dentro del plazo de noventa días contado desde su presentación. c) La presentación de la reposición suspenderá el plazo para la interposición de la reclamación judicial contemplada en el Párrafo siguiente.",
+   "delta_type": "DEADLINE_SHORTENED",
+   "action_required": "CRÍTICO — Actualizar el calendario de plazos procesales: (1) plazo para interponer reposición: 30 días (antes 15); (2) silencio negativo: 90 días (antes 50); (3) la reposición ahora SUSPENDE (no solo no interrumpe) el plazo judicial de 90 días del art. 122; (4) durante la reposición el Servicio debe dar audiencia al contribuyente — preparar antecedentes para esa audiencia. Revisar todos los expedientes con reposiciones en curso para recalcular plazos bajo el nuevo régimen."
+  },
+  {
+   "clause_ref": "Artículo 128 — Procedimiento de reclamación: allanamiento del Servicio y carga de la prueba",
+   "page_v1": 36,
+   "page_v2": 38,
+   "verbatim_before": "Vencido el plazo a que se refiere el inciso anterior, haya o no contestado el Servicio, el Tribunal Tributario y Aduanero deberá, de oficio o a petición de parte, llamar a las mismas a conciliación de conformidad al artículo 128 bis, citándolas para tales efectos a una audiencia oral.",
+   "verbatim_after": "Si con los argumentos y antecedentes presentados en el reclamo, el Servicio Nacional de Aduanas concluye que las alegaciones del reclamante desvirtúan el acto impugnado, en su contestación podrá aceptar llanamente la pretensión contraria en todo o parte, según corresponda. Si el allanamiento es total, el Tribunal Tributario y Aduanero citará a las partes a oír sentencia sin más trámite. En virtud de esta aceptación, el Servicio Nacional de Aduanas no podrá ser condenado en costas.",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Incorporar en la estrategia de reclamación la posibilidad de allanamiento total o parcial del Servicio (que acorta el juicio). Asimismo, tomar nota de que la v4 establece expresamente que 'El Servicio Nacional de Aduanas y el reclamante deberán acreditar sus respectivas pretensiones dentro del procedimiento', reforzando la carga probatoria bilateral; preparar prueba documental completa desde el inicio del reclamo."
+  },
+  {
+   "clause_ref": "Artículo 128 bis — Conciliación: cambio de autoridad aprobatoria (Director → abogado del Servicio)",
+   "page_v1": 36,
+   "page_v2": 38,
+   "verbatim_before": "Sobre las bases de arreglo y la conciliación efectuada conforme a los incisos anteriores, deberá pronunciarse el Director, quien podrá aceptarla o rechazarla. La decisión del Director, cuando consista en aceptar la conciliación, deberá contener los fundamentos de hecho y de derecho en que se basa y las condiciones de dicha aceptación. El Director deberá pronunciarse sobre la conciliación dentro de los treinta días siguientes al término de la audiencia, estando facultado para aceptarla o rechazarla total o parcialmente. En caso de no pronunciarse en dicho plazo, se entenderá que rechaza las bases de arreglo y la conciliación.",
+   "verbatim_after": "Sobre las bases de arreglo y la conciliación efectuada conforme a los incisos anteriores, deberá pronunciarse el abogado que represente al Servicio de Aduanas, quien podrá aceptarla o rechazarla. La decisión del abogado que represente al Servicio de Aduanas, cuando consista en aceptar la conciliación, deberá contener los fundamentos de hecho y de derecho en que se basa y las condiciones de dicha aceptación. El Director Nacional, mediante resolución fundada, establecerá los criterios generales para aceptar las bases de arreglo para una conciliación.",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "En procesos de conciliación en curso o futuros, dirigir las propuestas de arreglo al abogado representante del Servicio (no al Director). Verificar si el Director Nacional ya emitió la resolución con criterios generales para aceptar conciliaciones; si no existe, solicitarla formalmente para conocer el margen de negociación."
+  },
+  {
+   "clause_ref": "Artículo 129 D — Recursos contra sentencia de primera instancia: se habilita casación en la forma",
+   "page_v1": 39,
+   "page_v2": 41,
+   "verbatim_before": "Artículo 129 D.- Contra la sentencia que falle un reclamo sólo podrá interponerse el recurso de apelación, dentro del plazo de quince días contados desde la fecha de su notificación. Respecto de la resolución que declare inadmisible un reclamo o haga imposible su continuación, podrán interponerse los recursos de reposición y de apelación, en el plazo de quince días contado desde la respectiva notificación. De interponerse apelación, deberá hacerse siempre en subsidio de la reposición y procederá en el sólo efecto devolutivo. El recurso de apelación se tramitará en\n\ncuenta y en forma preferente. El término para apelar no se suspende por la solicitud de aclaración, agregación o rectificación que se deduzca de acuerdo con el artículo anterior.\n\nArtículo 129 E.- En contra de la sentencia de primera instancia no procederá el recurso de casación en la forma ni su anulación de oficio. Los vicios en que se hubiere incurrido deberán ser corregidos por la Corte de Apelaciones que corresponda.",
+   "verbatim_after": "Artículo 129 D.- Contra la sentencia que falle un reclamo podrán interponerse los recursos de apelación y casación en la forma, dentro del plazo de quince días contados desde la fecha de su notificación. En caso de que se deduzcan ambos recursos, éstos se interpondrán conjuntamente y en un mismo escrito.\n\nEl término para interponer el recurso de apelación y casación en la forma no se suspende por la solicitud de aclaración, agregación o rectificación que se deduzca de acuerdo con el artículo 129 C.\n\nArtículo 129 E.- Derogado.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Actualizar el protocolo de recursos: ahora es posible interponer casación en la forma junto con la apelación contra sentencias del TTA (plazo: 15 días desde notificación, en un mismo escrito). Revisar sentencias de primera instancia notificadas desde el 01-NOV-2024 para evaluar si procede deducir casación en la forma que antes estaba vedada."
+  },
+  {
+   "clause_ref": "Artículo 140 letras a) y b) — Presunción de abandono: precisión sobre pago de derechos",
+   "page_v1": 45,
+   "page_v2": 46,
+   "verbatim_before": "a) Las mercancías respecto de las cuales no se ha solicitado su desaduanamiento; b) Las mercancías respecto de las que se ha solicitado su desaduanamiento, pero no se han cancelado los derechos de Aduana;",
+   "verbatim_after": "a) Las mercancías respecto de las cuales no se ha solicitado su\n\ndesaduanamiento, aun cuando se encuentren pagados los derechos, impuestos y gravámenes; b) Las mercancías respecto de las que se ha solicitado su desaduanamiento, pero no se han pagado los derechos, impuestos y gravámenes;",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Alertar a los clientes importadores: el pago de derechos NO evita la presunción de abandono si no se solicita el desaduanamiento dentro del plazo de depósito. Revisar mercancías con derechos pagados pero sin retiro para evitar que caigan en presunción de abandono y sean incluidas en subasta."
+  },
+  {
+   "clause_ref": "Artículo 152 / 152 bis (nuevo) — Destrucción de mercancías: cambio de autoridad y nuevo artículo para mercancías en investigación penal",
+   "page_v1": 47,
+   "page_v2": 48,
+   "verbatim_before": "Los Directores Regionales o Administradores de Aduana, tratándose de\n\ncombustibles o productos alimenticios perecibles que pudieren ser destruidos de acuerdo a la letra a) de este artículo, podrán entregar los a los Intendentes o Gobernadores para que éstos, con los resguardos sanitarios o de seguridad del caso, procedan a donarlos a un establecimiento público.",
+   "verbatim_after": "Los Directores Regionales o Administradores de Aduana, tratándose de combustibles o productos alimenticios perecibles que pudieren ser destruidos de acuerdo a la letra a) de este artículo, podrán entregar los a los Delegados Presidenciales o Gobernadores para que éstos, con los resguardos sanitarios o de seguridad del caso, procedan a donarlos a un establecimiento público.",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Tomar nota del nuevo art. 152 bis: si una mercancía del cliente está sujeta a investigación penal por más de un año, Aduanas puede declararla susceptible de destrucción con solo 5 días hábiles de plazo para que el Ministerio Público se oponga. Monitorear activamente el estado de mercancías retenidas en causas penales y coordinar con abogados penalistas para ejercer oposición oportuna."
+  },
+  {
+   "clause_ref": "Artículo 153 — Destrucción de mercancías: nuevo derecho del operador de comercio exterior",
+   "page_v1": 47,
+   "page_v2": 48,
+   "verbatim_before": "Artículo 153.- Los gastos de la destrucción de mercancías se cancelarán con cargo al producido de la subasta. Será obligación de los Administradores de Aduana incluir en las deducciones de los gastos a que se refiere el artículo 165, las sumas requeridas para estas operaciones.\n\nArtículo 154.-",
+   "verbatim_after": "Artículo 153.- Los gastos de la destrucción de mercancías se cancelarán con cargo al producido de la subasta. Será obligación de los Administradores de Aduana incluir en las deducciones de los gastos a que se refiere el artículo 165, las sumas requeridas para estas operaciones. Sin perjuicio de lo dispuesto en el inciso anterior, el operador de comercio exterior podrá destruir, a su costa, las mercancías que se encuentren almacenadas en sus recintos, previa autorización del Director Nacional y en presencia de Aduanas, debiendo levantarse acta del procedimiento, dejando constancia de las mercancías destruidas.\n\nArtículo 154.-",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Los operadores de comercio exterior (depósitos, almacenes) pueden ahora solicitar autorización al Director Nacional para destruir mercancías almacenadas en sus recintos a su propio costo, con presencia de Aduanas y levantamiento de acta. Evaluar si esta opción es conveniente para reducir costos de almacenamiento de mercancías sin salida comercial."
+  },
+  {
+   "clause_ref": "Artículo 174 — Tolerancias en declaraciones erróneas: de reglamentos a regulación del Director Nacional",
+   "page_v1": 53,
+   "page_v2": 55,
+   "verbatim_before": "Las diferencias que se establezcan en virtud de lo dispuesto en el presente artículo admitirán las tolerancias de peso, capacidad o medida y de valor, que fijen los reglamentos.",
+   "verbatim_after": "Las diferencias que se establezcan en virtud de lo dispuesto en el presente artículo admitirán las tolerancias de peso, capacidad o medida y de valor, que fije el Director Nacional.",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Monitorear la emisión de la resolución del Director Nacional que fije las nuevas tolerancias de peso, capacidad, medida y valor para declaraciones erróneas (art. 174). Hasta que se emita, aplicar las tolerancias reglamentarias vigentes. Actualizar el manual de despacho cuando se publique la nueva regulación."
+  },
+  {
+   "clause_ref": "Artículo 176 letras m), p) y q) (nuevas) — Nuevas infracciones y modificación del control de doble circuito",
+   "page_v1": 54,
+   "page_v2": 55,
+   "verbatim_before": "m) La no presentación a la Aduana, al momento de pasar el control aduanero de doble circuito (luz roja - luz verde), de mercancías afectas a derechos que porten los viajeros, con una multa de hasta el 80% del valor aduanero de las mercancías. Para fijar la multa se deberá atender al monto de los derechos e impuestos involucrados, al número de mercancías no declaradas, al valor de éstas, y además, si se trata de infractores reincidentes;",
+   "verbatim_after": "m) La no presentación a la Aduana, al momento de pasar el control aduanero, de mercancías afectas a derechos que porten los viajeros, con una multa de hasta el 80% del valor aduanero de las mercancías. Para fijar la multa se deberá atender al monto de los derechos e impuestos involucrados, al número de mercancías no declaradas, al valor de éstas, y además, si se trata de infractores reincidentes; n) El no cumplimiento, dentro de los plazos, de las reexpediciones, tránsito, trasbordo y redestinaciones, con una multa de hasta el valor aduanero de las mercancías; ñ) Las infracciones de cualquiera disposición de la presente Ordenanza, reglamento o instrucciones dictadas por la Dirección Nacional de Aduanas, que tengan por objeto una medida de orden, fiscalización o policía de Aduana, con una multa de hasta 5 Unidades Tributarias Mensuales. Las normas a que alude la presente disposición deberán publicarse en el Diario Oficial, sin perjuicio de la publicación en extracto que disponga el Director Nacional, conforme al N° 29, del artículo 4, del decreto con fuerza de ley N° 329, de 1979, del Ministerio de Hacienda, sobre ley orgánica del Servicio Nacional de Aduanas. o) La no presentación o la presentación extemporánea a la Aduana del documento que da cuenta del valor definitivo de la exportación, de conformidad al plazo establecido según lo dispuesto en el artículo 70 bis de esta Ordenanza, con una multa de hasta el 2% del valor aduanero de la mercancías. En caso de reincidencia, se podrá aplicar una multa de hasta el 10% de dicho valor. p) Retirar o permitir el retiro de mercancías desde los recintos de depósito aduanero, o entregarlas, sin que se hayan cumplido todas las obligaciones legales, reglamentarias y administrativas, exigidas para dicho retiro, con multa de hasta el 25% del valor aduanero de dichas mercancías. q) En los regímenes suspensivos de derechos de admisión temporal, almacén particular y depósito, se sancionará con multa de hasta el 25% del valor aduanero de las mercancías, el almacenar o depositar las mercancías en un lugar distinto al declarado, la no cancelación o cancelación extemporánea de los citados regímenes.",
+   "delta_type": "PENALTY_MODIFIED",
+   "action_required": "CRÍTICO — Incorporar al checklist de despacho las nuevas infracciones: (p) verificar que TODAS las obligaciones legales, reglamentarias y administrativas estén cumplidas ANTES de autorizar el retiro de mercancías (multa hasta 25% del valor aduanero); (q) en regímenes suspensivos (admisión temporal, almacén particular, depósito), controlar que las mercancías estén en el lugar declarado y que los regímenes se cancelen en plazo (multa hasta 25% del valor aduanero). Actualizar el checklist de cierre de regímenes suspensivos."
+  },
+  {
+   "clause_ref": "Artículo 185 — Multa por allanamiento en audiencia: sube de 10% a 20% del máximo legal",
+   "page_v1": 58,
+   "page_v2": 60,
+   "verbatim_before": "Si acepta la existencia de la infracción, se aplicará una multa no superior al 10% de la máxima legal y se emitirá el giro comprobante de pago o el documento que haga sus veces. De lo obrado se levantará acta en la que se hará constar el allanamiento, la multa aplicada y la declaración de que el infractor renuncia a todo recurso o reclamo posterior.",
+   "verbatim_after": "Si acepta la existencia de la infracción, se aplicará una multa no superior al 20% de la máxima legal y se emitirá el giro comprobante de pago o el documento que haga sus veces. De lo obrado se levantará acta en la que se hará constar el allanamiento, la multa aplicada y la declaración de que el infractor renuncia a todo recurso o reclamo posterior.",
+   "delta_type": "PENALTY_MODIFIED",
+   "action_required": "Actualizar la política de gestión de infracciones: el beneficio de allanamiento en audiencia ahora implica una multa de hasta el 20% del máximo legal (antes 10%). Recalcular el análisis costo-beneficio entre allanarse en audiencia versus rechazar la infracción y reclamar ante el TTA, especialmente en infracciones de alto valor aduanero."
+  },
+  {
+   "clause_ref": "Artículo 202 — Jurisdicción disciplinaria: ampliación de sujetos y nueva regla de competencia territorial",
+   "page_v1": 67,
+   "page_v2": 69,
+   "verbatim_before": "Los despachadores, los apoderados especiales y los auxiliares que tengan registrados o hayan debido registrar ante la Aduana estarán sujetos a la jurisdicción disciplinaria del Director Nacional para sancionar el incumplimiento de las obligaciones inherentes a sus cargos",
+   "verbatim_after": "Los despachadores, los apoderados especiales, los auxiliares que tengan registrados o hayan debido registrar ante la Aduana y los demás que estén considerados por esta Ordenanza, estarán sujetos a la jurisdicción disciplinaria del Director Nacional para sancionar el incumplimiento de las obligaciones inherentes a sus cargos",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Verificar si la empresa o sus colaboradores quedan comprendidos en la categoría 'los demás que estén considerados por esta Ordenanza' (ampliación de sujetos disciplinados). Tomar nota de la nueva regla de competencia territorial: si la resolución disciplinaria emana de la Dirección Nacional, el reclamo se presenta ante el TTA del domicilio del usuario al momento de la notificación de la fiscalización o acta que inició el procedimiento."
+  },
+  {
+   "clause_ref": "Artículo 202 bis (nuevo) — Prescripción de la responsabilidad disciplinaria: 3 años",
+   "page_v1": 67,
+   "page_v2": 69,
+   "verbatim_before": "",
+   "verbatim_after": "Artículo 202 bis.- La responsabilidad disciplinaria prescribe en el plazo de 3 años contados desde el incumplimiento de la obligación y se interrumpe con la notificación del inicio del procedimiento al afectado. La comisión de un nuevo incumplimiento, dentro del mismo ejercicio comercial, hará perder el tiempo de prescripción transcurrido.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Incorporar al calendario de compliance el plazo de prescripción disciplinaria de 3 años (art. 202 bis). Advertir a despachadores y auxiliares que un nuevo incumplimiento dentro del mismo ejercicio comercial reinicia el plazo de prescripción. Revisar si existen incumplimientos anteriores cuya prescripción podría verse interrumpida por actuaciones recientes del Servicio."
+  }
+ ],
+ "is_substantive_change": true,
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Jefe de Operaciones / Agente de Aduana",
+   "payload": {
+    "title": "Checklist de adaptación urgente a Ordenanza de Aduanas v4 (vigente 01-NOV-2024)",
+    "item_label": "Actualizar procedimientos operativos por cambios sustantivos en 18 artículos",
+    "body": "1. PLAZOS PROCESALES (art. 121): reposición administrativa = 30 días (antes 15); silencio negativo = 90 días (antes 50); reposición SUSPENDE plazo judicial. Actualizar agenda de vencimientos en todos los expedientes activos.\n2. VALORACIÓN ADUANERA (art. 92 ter): en DIN con valor variable, incluir declaración expresa 'valor sujeto a revisión'; plazo máximo para solicitar modificación = 18 meses desde legalización. Crear campo obligatorio en sistema de despacho.\n3. NUEVAS INFRACCIONES (art. 176 p y q): multa hasta 25% del valor aduanero por retiro sin cumplir obligaciones o por incumplimiento en regímenes suspensivos. Agregar verificación de cierre de régimen al checklist de retiro.\n4. MULTA POR ALLANAMIENTO (art. 185): sube de 10% a 20% del máximo legal. Recalcular análisis costo-beneficio en infracciones en curso.\n5. RECURSOS (art. 129 D): ahora procede casación en la forma junto con apelación (mismo escrito, 15 días). Informar a abogados externos.\n6. PRESCRIPCIÓN DISCIPLINARIA (art. 202 bis): 3 años desde el incumplimiento; se interrumpe con notificación del procedimiento; nuevo incumplimiento en el mismo ejercicio reinicia el plazo.\n7. ABANDONO (art. 140 a): el pago de derechos NO evita presunción de abandono si no se solicita desaduanamiento. Alertar a clientes con mercancías pagadas sin retiro.\n8. DERECHOS DEL CONTRIBUYENTE (art. 8 bis): activar uso del recurso de resguardo (plazo: 10 días desde la ocurrencia de la vulneración).\n9. PRECIOS DE TRANSFERENCIA (art. 92 quáter): ajustes de PT no modifican DIN; APA con importaciones requiere firma conjunta SII + Aduanas.\n10. VALORACIÓN IMPORTACIONES (art. 117 b): nueva vía de reclamo ante TTA para clasificación/valoración de importaciones."
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerente Legal / Abogados de Comercio Exterior",
+   "payload": {
+    "subject": "URGENTE: Cambios procesales críticos en Ordenanza de Aduanas v4 — vigencia 01-NOV-2024",
+    "body": "Estimado equipo legal,\n\nLa versión 4 de la Ordenanza de Aduanas (DFL 30), vigente desde el 01-NOV-2024 hasta el 31-DIC-2024, introduce los siguientes cambios procesales que requieren acción inmediata:\n\n1. ART. 117 b): La reclamación ante el TTA ahora cubre clasificación/valoración de importaciones (antes solo exportaciones). Si la valoración genera denuncia, el reclamo sobre la multa va por arts. 186 y ss. Revisar reclamaciones en curso.\n\n2. ART. 121: Reposición administrativa: plazo sube a 30 días; silencio negativo a 90 días; la reposición SUSPENDE (no solo no interrumpe) el plazo judicial de 90 días. Recalcular todos los vencimientos en expedientes activos.\n\n3. ART. 128 bis: La conciliación ya no la aprueba el Director sino el abogado representante del Servicio. Redirigir propuestas de arreglo. Verificar si existe resolución del Director Nacional con criterios generales de conciliación.\n\n4. ART. 129 D: Se habilita casación en la forma junto con apelación contra sentencias del TTA (mismo escrito, 15 días). El art. 129 E queda derogado. Evaluar sentencias notificadas desde el 01-NOV-2024.\n\n5. ART. 92 ter/quáter: Nuevo régimen de modificación de valor aduanero (máx. 18 meses) y aislamiento de ajustes de precios de transferencia. Coordinar con área tributaria.\n\n6. ART. 185: Multa por allanamiento sube de 10% a 20% del máximo legal. Recalcular estrategia en infracciones pendientes de audiencia.\n\nSolicito confirmar recepción y programar reunión de revisión de expedientes a la brevedad.\n\nSaludos,"
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Responsable de Compliance / Coordinador de Operaciones",
+   "payload": {
+    "title": "Vencimiento versión v4 Ordenanza de Aduanas — revisar v5 al 31-DIC-2024",
+    "due_date": "2024-12-24",
+    "body": "La versión 4 de la Ordenanza de Aduanas (DFL 30) tiene vigencia hasta el 31-DIC-2024. Programar con 7 días de anticipación (24-DIC-2024) la revisión de la versión 5 en BCN (https://bcn.cl/1pa6Gq) para detectar nuevos cambios sustantivos antes de que entren en vigor. Verificar especialmente: (a) si el Director Nacional emitió la regulación del art. 92 ter sobre plazos de modificación de valor aduanero; (b) si se publicaron los criterios generales de conciliación del art. 128 bis; (c) si se emitió la resolución del Director Nacional sobre tolerancias del art. 174."
+   }
+  }
+ ],
+ "risk_category": "PLAZOS",
+ "severity": "HIGH",
+ "summary_title": "Ley 21713 v4 (01-NOV-2024): plazos de reposición duplicados, nuevas multas 25% valor aduanero, valoración modificable 18 meses y casación habilitada"
+}

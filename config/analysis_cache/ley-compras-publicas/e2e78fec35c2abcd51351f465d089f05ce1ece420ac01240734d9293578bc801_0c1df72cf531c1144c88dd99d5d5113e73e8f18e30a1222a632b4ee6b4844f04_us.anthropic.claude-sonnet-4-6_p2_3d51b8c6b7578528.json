@@ -1,0 +1,58 @@
+{
+ "is_substantive_change": true,
+ "severity": "MEDIUM",
+ "summary_title": "Ley 21850 amplía exclusiones aplicables a concesiones de obra pública: se agrega art. 35 ter como norma inaplicable (Ley 19.886 v4)",
+ "business_impact": "El cambio operativo clave está en el Art. 3 bis N°3 (contratos de concesión de obra pública): en v4 se añade el artículo 35 ter a la lista de disposiciones expresamente excluidas de aplicación. Si tu empresa participa como proveedor/subcontratista en procesos vinculados a concesiones de obra pública, debes verificar que los derechos y obligaciones que el art. 35 ter pudiera conferirte ya no son exigibles en ese ámbito. No actuar implica presentar reclamos o invocar garantías basadas en una norma que la ley declara inaplicable, lo que puede derivar en inadmisibilidad de recursos ante el Tribunal de Contratación Pública. Adicionalmente, el cambio de versión (Ley 21806 → Ley 21850, vigencia desde 01-NOV-2026) implica que toda documentación interna, plantillas de bases y checklists de participación deben actualizarse para reflejar la nueva versión vigente.",
+ "risk_category": "REQUISITO_TECNICO",
+ "changes": [
+  {
+   "clause_ref": "Encabezado / Metadatos de versión – Página 1",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Versión: Intermedio De : 05-FEB-2026 Inicio Vigencia: 05-FEB-2026 Fin Vigencia: 31-OCT-2026 Ultima Modificación: 05-FEB-2026 Ley 21806 Url Corta: https://bcn.cl/C713d1",
+   "verbatim_after": "Tipo Versión: Última Versión De : 01-NOV-2026 Ultima Modificación: 17-OCT-2026 Ley 21850 Url Corta: https://bcn.cl/ryk15t",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Actualizar en todos los documentos internos, plantillas de bases y registros de compliance la referencia normativa de 'Ley 21806 (versión intermedia, vigente hasta 31-OCT-2026)' por 'Ley 21850 (última versión, vigente desde 01-NOV-2026)'. Cualquier oferta o recurso presentado después del 01-NOV-2026 debe citar la versión v4 (Ley 21850)."
+  },
+  {
+   "clause_ref": "Art. 3 bis N°3 – Contratos de concesión de obra pública – Página 2",
+   "page_v1": 2,
+   "page_v2": 2,
+   "verbatim_before": "el inciso séptimo del artículo 25 bis y los artículos 35 bis y 35 sexies, sin perjuicio de las sanciones que sean procedentes. El artículo 35 octies sólo les será aplicable en la forma en él indicada.",
+   "verbatim_after": "el inciso séptimo del artículo 25 bis, los artículos 35 bis, 35 ter y 35 sexies, sin perjuicio de las sanciones que sean procedentes. El artículo 35 octies sólo les será aplicable en la forma en él indicada.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Identificar si la empresa participa o planea participar en licitaciones de concesiones de obra pública. Si es así, revisar el contenido del art. 35 ter de la Ley 19.886 y confirmar con asesoría legal que ningún derecho, garantía o mecanismo de reclamo que la empresa invoque en esos procesos se sustente exclusivamente en dicho artículo, ya que ha sido declarado inaplicable a concesiones de obra pública a partir del 01-NOV-2026."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Responsable de Compliance / Licitaciones",
+   "payload": {
+    "title": "⚠️ Entrada en vigor Ley 21850 – Actualizar base normativa interna",
+    "due_date": "2026-11-01",
+    "body": "A partir del 01-NOV-2026 la versión vigente de la Ley 19.886 es la modificada por Ley 21850. Todas las plantillas de ofertas, checklists de participación y documentos de garantía deben citar esta versión. La versión anterior (Ley 21806) pierde vigencia el 31-OCT-2026."
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Equipo Legal / Asesor Externo",
+   "payload": {
+    "title": "Checklist: Impacto del art. 35 ter excluido en concesiones de obra pública (Art. 3 bis N°3)",
+    "item_label": "Verificar inaplicabilidad de art. 35 ter en procesos de concesión de obra pública",
+    "body": "1. Identificar todos los procesos licitatorios activos o proyectados bajo la modalidad de concesión de obra pública. 2. Revisar el contenido íntegro del art. 35 ter de la Ley 19.886. 3. Confirmar que ninguna estrategia de reclamo, garantía o requisito de participación de la empresa se apoya exclusivamente en dicho artículo para esos contratos. 4. Documentar la revisión con firma del asesor legal antes del 01-NOV-2026."
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerencia General / Dirección de la Pyme",
+   "payload": {
+    "subject": "ALERTA COMPLIANCE – Nueva versión Ley 19.886 (Ley 21850) vigente desde 01-NOV-2026",
+    "body": "Estimada Gerencia,\n\nSe ha detectado una modificación sustantiva en la Ley 19.886 de Compras Públicas mediante la Ley 21850, con vigencia a partir del 01 de noviembre de 2026.\n\nCambio crítico identificado:\n• Art. 3 bis N°3: Se agrega el artículo 35 ter a la lista de disposiciones expresamente inaplicables a los contratos de concesión de obra pública. Esto restringe los mecanismos legales disponibles para proveedores en ese tipo de contratos.\n\nAcciones requeridas antes del 01-NOV-2026:\n1. Actualizar toda la documentación interna que cite la Ley 21806 por la Ley 21850.\n2. Revisar con asesoría legal el alcance del art. 35 ter y su impacto en nuestra estrategia de participación en concesiones.\n3. Aprobar el checklist de compliance adjunto (ACT-002).\n\nSolicito autorización para proceder con las acciones indicadas.\n\nSaludos,"
+   }
+  }
+ ]
+}

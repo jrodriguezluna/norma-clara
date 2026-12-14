@@ -1,10 +1,174 @@
 @import "tailwindcss";
+@import "@fontsource-variable/literata/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 
+/* Tema de la lámina docs/diseno/lamina.html: hoja de papel sobre una mesa gris,
+   tinta negra y resaltador amarillo para lo que cambió. */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --color-papel: #ffffff;
+  --color-mesa: #e6e6e4;
+  --color-tinta: #000000;
+  --color-grafito: #575757;
+  --color-linea: #cfcfcc;
+  --color-linea-suave: #ececea;
+  --color-resaltador: #ffe500;
+  --color-alerta: #8a4b00;
+  --color-alerta-fondo: #fff3d6;
+  --color-falla: #a1121b;
+  --font-ley: "Literata Variable", Georgia, serif;
+  --font-app: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
 }
 
 html {
+  background: var(--color-mesa);
   -webkit-font-smoothing: antialiased;
+}
+body {
+  font-family: var(--font-app);
+  color: var(--color-tinta);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+:focus-visible {
+  outline: 3px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* Hoja de papel: blanca, borde fino; `pila` agrega dos hojas apiladas detrás. */
+  .hoja {
+    position: relative;
+    background: var(--color-papel);
+    border: 1px solid var(--color-linea);
+    border-radius: 2px;
+  }
+  .hoja.pila::before,
+  .hoja.pila::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: var(--color-papel);
+    border: 1px solid var(--color-linea);
+    border-radius: 2px;
+    z-index: -1;
+  }
+  .hoja.pila::before {
+    transform: translate(5px, 5px);
+  }
+  .hoja.pila::after {
+    transform: translate(10px, 10px);
+    z-index: -2;
+  }
+
+  /* Resaltador con bordes irregulares, como un marcador real. */
+  .marca {
+    background: linear-gradient(
+      104deg,
+      transparent 0.4em,
+      var(--color-resaltador) 0.5em,
+      var(--color-resaltador) calc(100% - 0.5em),
+      transparent calc(100% - 0.4em)
+    );
+    background-size: 100% 78%;
+    background-position: 0 70%;
+    background-repeat: no-repeat;
+    padding: 0 0.32em;
+    margin: 0 -0.12em;
+    border-radius: 0.2em 0.5em 0.3em 0.6em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    text-decoration: none;
+  }
+  .tachado {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    color: var(--color-grafito);
+  }
+
+  .sello {
+    display: inline-block;
+    background: var(--color-tinta);
+    color: var(--color-resaltador);
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 3px 9px;
+    border-radius: 2px;
+  }
+  .sello-suave {
+    display: inline-block;
+    border: 1.5px solid var(--color-tinta);
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+  .etiqueta-importado {
+    display: inline-block;
+    font-size: 12px;
+    line-height: 1.5;
+    border: 1px solid var(--color-grafito);
+    color: var(--color-grafito);
+    border-radius: 99px;
+    padding: 0 7px;
+  }
+
+  .boton-primario {
+    font-weight: 700;
+    font-size: 14px;
+    background: var(--color-resaltador);
+    color: var(--color-tinta);
+    border: 1.5px solid var(--color-tinta);
+    border-radius: 2px;
+    padding: 7px 14px;
+  }
+  .boton-secundario {
+    font-weight: 600;
+    font-size: 14px;
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    border: 1.5px solid var(--color-tinta);
+    border-radius: 2px;
+    padding: 7px 14px;
+  }
+  .boton-chico {
+    font-weight: 600;
+    font-size: 13px;
+    background: var(--color-papel);
+    border: 1.5px solid var(--color-tinta);
+    border-radius: 2px;
+    padding: 3px 10px;
+  }
+  .boton-primario:disabled,
+  .boton-secundario:disabled,
+  .boton-chico:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .boton-primario:not(:disabled):hover,
+  .boton-secundario:not(:disabled):hover,
+  .boton-chico:not(:disabled):hover {
+    box-shadow: 2px 2px 0 var(--color-tinta);
+  }
+
+  .enlace {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .enlace:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }

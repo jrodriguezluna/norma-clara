@@ -31,6 +31,7 @@ class Settings:
     table_sources: str = "WatchSources"
     table_versions: str = "DocumentVersions"
     table_events: str = "ComplianceEvents"
+    table_check_runs: str = "CheckRuns"
     daily_email_cap: int = 20
     ses_sender: str = ""
     scheduler_role_arn: str = ""
@@ -38,7 +39,9 @@ class Settings:
     allowed_origins: tuple[str, ...] = ("http://localhost:5173",)
     manual_budget_s: float = 25.0
     scheduled_budget_s: float = 120.0
+    backfill_budget_s: float = 600.0
     demo_reset_cooldown_s: int = 60
+    manual_check_cooldown_s: int = 60
     deployment_profile: str = "demo"
 
     @property
@@ -70,6 +73,7 @@ class Settings:
             table_sources=env("TABLE_SOURCES", "WatchSources"),
             table_versions=env("TABLE_VERSIONS", "DocumentVersions"),
             table_events=env("TABLE_EVENTS", "ComplianceEvents"),
+            table_check_runs=env("TABLE_CHECK_RUNS", "CheckRuns"),
             daily_email_cap=int(env("DAILY_EMAIL_CAP", "20")),
             ses_sender=env("SES_SENDER", ""),
             scheduler_role_arn=env("SCHEDULER_ROLE_ARN", ""),
@@ -77,7 +81,9 @@ class Settings:
             allowed_origins=origins,
             manual_budget_s=float(env("MANUAL_BUDGET_S", "25")),
             scheduled_budget_s=float(env("SCHEDULED_BUDGET_S", "120")),
+            backfill_budget_s=float(env("BACKFILL_BUDGET_S", "600")),
             demo_reset_cooldown_s=int(env("DEMO_RESET_COOLDOWN_S", "60")),
+            manual_check_cooldown_s=int(env("MANUAL_CHECK_COOLDOWN_S", "60")),
             deployment_profile=profile,
         )
 

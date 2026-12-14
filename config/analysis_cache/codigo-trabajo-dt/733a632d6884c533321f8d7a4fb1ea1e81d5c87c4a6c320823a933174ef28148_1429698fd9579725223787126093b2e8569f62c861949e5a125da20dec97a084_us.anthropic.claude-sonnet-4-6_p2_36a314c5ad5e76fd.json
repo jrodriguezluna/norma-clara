@@ -1,0 +1,10 @@
+{
+ "is_substantive_change": false,
+ "severity": "NONE",
+ "summary_title": "Actualización editorial sin cambios normativos: nueva fecha de edición, ISBN y rotación de comité editorial",
+ "business_impact": "Ninguno. Los cuatro bloques modificados corresponden exclusivamente a elementos de portada y página legal de la publicación: (1) mes de edición de \"Octubre 2026\" a \"Noviembre 2026\", (2) actualización del ISBN, (3) cambio de la fecha de corte normativo de \"7 de octubre de 2026\" a \"2 de noviembre de 2026\", y (4) rotación de integrantes del Comité Editorial. Ninguno de estos cambios altera obligaciones laborales, plazos, montos, garantías, requisitos técnicos ni criterios de admisibilidad aplicables al empleador pyme.",
+ "noise_reason": "Los cuatro hunks son puramente editoriales y administrativos: (1) cambio de mes en portada; (2) y (3) sustitución de nombres en el Comité Editorial por rotación de cargos; (4) actualización de ISBN (978-956-6098-95-9 → 978-956-6098-96-6), fecha de corte de la edición y eliminación del texto de homenaje a Carlos Hernán Ramírez Guerra. Ningún artículo, inciso, tabla de multas, plazo legal ni requisito técnico del Código del Trabajo fue modificado.",
+ "changes": [],
+ "proposed_actions": [],
+ "risk_category": "OTRO"
+}

@@ -5,6 +5,8 @@ import json
 
 from .base import AnalysisRequest
 
+# Subir cuando cambie SYSTEM_PROMPT, el Tool Schema o la forma del mensaje (invalida la cache).
+PROMPT_VERSION = "p2"
 DOC_OPEN = "<<<DOCUMENTO_OFICIAL_INICIO>>>"
 DOC_CLOSE = "<<<DOCUMENTO_OFICIAL_FIN>>>"
 

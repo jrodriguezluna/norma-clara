@@ -36,6 +36,73 @@
         "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
         "timestamp": 1797199711164
       }
+    ],
+    "15.3 Desplegar el Frontend en Amplify": [
+      {
+        "executionId": "58cc808b-4316-4f05-9882-c1c80e0369fd",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797200237718
+      },
+      {
+        "executionId": "5b87b2ef-ecef-4d7f-9447-2ca056b73fb8",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797200554347
+      }
+    ],
+    "15.4 Cerrar CORS, cargar datos y verificar": [
+      {
+        "executionId": "64f827dc-5b3c-4f0b-b061-7c1c55be07ba",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797200602096
+      },
+      {
+        "executionId": "64f827dc-5b3c-4f0b-b061-7c1c55be07ba",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797200864831
+      }
+    ],
+    "15. Despliegue en AWS (con autorización del usuario)": [
+      {
+        "executionId": "64f827dc-5b3c-4f0b-b061-7c1c55be07ba",
+        "chatSessionId": "sess_f991d474-6b40-4099-ab3f-99d79b48473f",
+        "timestamp": 1797200864865
+      }
+    ],
+    "23. Checkpoint: demo local completa (pausa obligatoria antes de usar Bedrock y AWS)": [
+      {
+        "executionId": "84c40d76-c395-43fe-98d2-82a1b8494e49",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797216636625
+      },
+      {
+        "executionId": "84c40d76-c395-43fe-98d2-82a1b8494e49",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797217493011
+      }
+    ],
+    "24.1 Ejecutar la Carga_Historica con Bedrock real en Modo_Local": [
+      {
+        "executionId": "b2fd8c24-fb43-43e3-9f68-e30c59270dff",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797217732543
+      },
+      {
+        "executionId": "5a6cb0d7-fec7-403d-ba2b-fddf0db98b4e",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797220666800
+      }
+    ],
+    "24.2 Escribir `docs/evaluacion_historial.md` y revisarlo con el usuario": [
+      {
+        "executionId": "8c1fcf55-4994-4e51-b1f5-9b6d21c64589",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797220795018
+      },
+      {
+        "executionId": "6f9e1689-8cd8-45a7-adf8-f3039e7e4983",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797223305027
+      }
     ]
   }
 }

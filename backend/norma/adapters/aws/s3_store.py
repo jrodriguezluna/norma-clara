@@ -19,6 +19,7 @@ def _content_type(key: str) -> str:
 
 
 class S3ObjectStore:
+    service_label = "Amazon S3"  # Recorrido (Req. 40.3)
     def __init__(self, bucket: str, region: str = "us-east-1", client=None) -> None:
         if not bucket:
             raise ValueError("BUCKET_NAME es obligatorio en Modo_AWS")

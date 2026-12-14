@@ -1,0 +1,66 @@
+{
+ "business_impact": "Dos cambios operativos directos: (1) Los plazos de 10 días para interponer el recurso de resguardo y de 5 días para resolverlo ahora son días HÁBILES (excluyen sábados, domingos y festivos), lo que amplía el tiempo real disponible para actuar pero también obliga a recalcular todos los vencimientos ya agendados bajo la versión anterior. Si el equipo sigue contando días corridos, podría presentar recursos fuera del plazo real o asumir que el Servicio tiene más tiempo del que corresponde para resolver. (2) La referencia supletoria de notificaciones cuando no se declara correo electrónico cambia de \"art. 92 ter\" a \"art. 92 bis\"; si los sistemas internos o plantillas de despacho apuntan al artículo incorrecto, las impugnaciones basadas en vicios de notificación podrían ser rechazadas por citar norma derogada o inexistente en la versión vigente.",
+ "changes": [
+  {
+   "action_required": "Recalcular y actualizar en el sistema de gestión de plazos todos los vencimientos asociados al recurso de resguardo (10 días para interponerlo, 5 días para que el Servicio lo resuelva) usando exclusivamente días hábiles (lunes a viernes, excluyendo festivos). Revisar alertas automáticas ya programadas bajo la versión anterior.",
+   "clause_ref": "Art. 5 inc. final (derechos del contribuyente – recurso de resguardo) – Ley 21755",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "page_v1": 5,
+   "page_v2": 5,
+   "verbatim_after": "Asimismo, deberán exhibirse en un lugar visible en el sitio web del Servicio. Los plazos a que se refiere el inciso segundo serán de días hábiles. Se entiende que son inhábiles los días sábado, domingo y festivos.",
+   "verbatim_before": "Asimismo, deberán exhibirse en un lugar visible en el sitio web del Servicio."
+  },
+  {
+   "action_required": "Actualizar todas las plantillas de despacho, escritos de impugnación y manuales internos que citen 'art. 92 ter' como norma supletoria de notificación, reemplazándola por 'art. 92 bis'. Verificar que los sistemas de transmisión electrónica de datos (TED) registren la referencia correcta para evitar nulidades procesales.",
+   "clause_ref": "Art. 25 bis inc. 5 (notificaciones – referencia supletoria) – Ley 21755",
+   "delta_type": "OTHER_OPERATIONAL",
+   "page_v1": 8,
+   "page_v2": 8,
+   "verbatim_after": "no declare una dirección de correo electrónico las actuaciones del Servicio serán notificadas de acuerdo con las normas de los artículos 69, 92 bis, 93, 94 y 185 de esta Ordenanza, según el tipo de acto de que se trate.",
+   "verbatim_before": "no declare una dirección de correo electrónico las actuaciones del Servicio serán notificadas de acuerdo con las normas de los artículos 69, 92 ter, 93, 94 y 185 de\n\nesta Ordenanza, según el tipo de acto de que se trate."
+  },
+  {
+   "action_required": "Registrar en el sistema de control normativo que la versión vigente es la modificada por Ley 21755 con vigencia desde 11-JUL-2025 hasta 16-SEP-2025. Programar alerta para revisar la siguiente versión antes del 16-SEP-2025, fecha en que esta versión intermedia expira.",
+   "clause_ref": "Encabezado de versión – Metadatos de vigencia y última modificación",
+   "delta_type": "OTHER_OPERATIONAL",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_after": "Tipo Versión: Intermedio De : 11-JUL-2025 Inicio Vigencia: 11-JUL-2025 Fin Vigencia: 16-SEP-2025 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 11-JUL-2025 Ley 21755 Url Corta: https://bcn.cl/8I0e15",
+   "verbatim_before": "Tipo Versión: Intermedio De : 01-ENE-2025 Inicio Vigencia: 01-ENE-2025 Fin Vigencia: 10-JUL-2025 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 24-OCT-2024 Ley 21713 Url Corta: https://bcn.cl/UzwUV2"
+  }
+ ],
+ "is_substantive_change": true,
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "payload": {
+    "item_label": "Recalcular plazos del recurso de resguardo en días HÁBILES (excluir sábados, domingos y festivos). Actualizar reglas en sistema de gestión de vencimientos. Verificar alertas ya programadas bajo días corridos y corregirlas antes del 11-JUL-2025.",
+    "title": "Actualización de cómputo de plazos – Recurso de Resguardo (Ley 21755)"
+   },
+   "target_role": "Agente de Aduanas / Jefe de Operaciones",
+   "type": "UPDATE_CHECKLIST"
+  },
+  {
+   "action_id": "ACT-002",
+   "payload": {
+    "item_label": "Revisar y actualizar todas las plantillas de despacho, escritos de impugnación, manuales de procedimiento y configuraciones de sistemas TED que citen 'art. 92 ter' como norma supletoria de notificación. Reemplazar por 'art. 92 bis' conforme a la versión vigente desde 11-JUL-2025 (Ley 21755).",
+    "title": "Corrección de referencia normativa en plantillas de notificación – art. 92 ter → art. 92 bis"
+   },
+   "target_role": "Agente de Aduanas / Área Legal",
+   "type": "UPDATE_CHECKLIST"
+  },
+  {
+   "action_id": "ACT-003",
+   "payload": {
+    "body": "La versión v6 de la Ordenanza de Aduanas (Ley 21755) tiene vigencia hasta el 16-SEP-2025. Revisar BCN Ley Chile (https://bcn.cl/8I0e15) con al menos 7 días de anticipación para identificar la siguiente versión y evaluar nuevos cambios operativos antes de su entrada en vigor.",
+    "due_date": "2025-09-09",
+    "subject": "Alerta de expiración de versión intermedia – DFL 30 Ordenanza de Aduanas"
+   },
+   "target_role": "Compliance / Control Normativo",
+   "type": "CREATE_DEADLINE_EVENT"
+  }
+ ],
+ "risk_category": "PLAZOS",
+ "severity": "MEDIUM",
+ "summary_title": "Ley 21755 (11-JUL-2025): plazos del recurso de resguardo pasan a días hábiles y referencia de notificaciones cambia a art. 92 bis"
+}

@@ -23,6 +23,11 @@ log = logging.getLogger("norma.bedrock")
 MAX_THROTTLE_ATTEMPTS = 3
 CONNECT_TIMEOUT_S = 3
 MAX_TOKENS = 4096
+BACKFILL_MAX_TOKENS = 16000  # Carga_Historica: pares grandes; Sonnet 4.6 admite hasta 64k de salida
+
+
+def max_tokens_for(mode: str) -> int:
+    return BACKFILL_MAX_TOKENS if mode == "backfill" else MAX_TOKENS
 
 
 def default_client_factory(region: str) -> Callable[[float], Any]:
@@ -41,11 +46,14 @@ def default_client_factory(region: str) -> Callable[[float], Any]:
 
 
 def _is_throttling(exc: Exception) -> bool:
-    code = getattr(exc, "response", {}).get("Error", {}).get("Code") if hasattr(exc, "response") else None
+    response = getattr(exc, "response", None)  # ReadTimeoutError y otros no traen `response`, o la traen en None
+    error = response.get("Error") if isinstance(response, dict) else None
+    code = error.get("Code") if isinstance(error, dict) else None
     return code == "ThrottlingException" or exc.__class__.__name__ == "ThrottlingException"
 
 
 class BedrockAnalyzer:
+    service_label = "Amazon Bedrock"  # Recorrido (Req. 40.3)
     cacheable = True
 
     def __init__(
@@ -61,7 +69,9 @@ class BedrockAnalyzer:
         self.calls = 0
 
     # -------------------------------------------------------------- llamadas
-    def _converse(self, messages: list[dict], deadline: Deadline, min_budget: float) -> dict:
+    def _converse(
+        self, messages: list[dict], deadline: Deadline, min_budget: float, max_tokens: int = MAX_TOKENS
+    ) -> dict:
         for attempt in range(MAX_THROTTLE_ATTEMPTS):
             remaining = deadline.remaining()
             if remaining < min_budget:
@@ -69,13 +79,26 @@ class BedrockAnalyzer:
             client = self.client_factory(remaining)
             self.calls += 1
             try:
-                return client.converse(
+                response = client.converse(
                     modelId=self.model_id,
                     system=[{"text": SYSTEM_PROMPT}],
                     messages=messages,
-                    inferenceConfig={"temperature": 0.0, "maxTokens": MAX_TOKENS},
+                    inferenceConfig={"temperature": 0.0, "maxTokens": max_tokens},
                     toolConfig={"tools": [TOOL_SPEC], "toolChoice": {"tool": {"name": TOOL_NAME}}},
                 )
+                stop_reason = response.get("stopReason")
+                usage = response.get("usage") or {}
+                log.info(
+                    "Bedrock stopReason=%s maxTokens=%s outputTokens=%s",
+                    stop_reason,
+                    max_tokens,
+                    usage.get("outputTokens"),
+                )
+                if stop_reason == "max_tokens":
+                    raise AnalysisError("respuesta truncada por max_tokens")
+                return response
+            except AnalysisError:
+                raise
             except Exception as exc:  # botocore.ClientError, timeouts, etc.
                 if _is_throttling(exc) and attempt < MAX_THROTTLE_ATTEMPTS - 1:
                     delay = min(4.0, (2**attempt) * 0.5 + random.random() * 0.25)
@@ -86,6 +109,8 @@ class BedrockAnalyzer:
                     continue
                 if _is_throttling(exc):
                     raise AnalysisError("Reintentos por ThrottlingException agotados") from exc
+                if exc.__class__.__name__ in ("ReadTimeoutError", "ConnectTimeoutError") or isinstance(exc, TimeoutError):
+                    raise AnalysisError(f"Timeout de lectura de Bedrock ({exc.__class__.__name__})") from exc
                 raise AnalysisError(f"Error de Bedrock: {exc.__class__.__name__}") from exc
         raise AnalysisError("Reintentos por ThrottlingException agotados")
 
@@ -101,7 +126,7 @@ class BedrockAnalyzer:
     # ----------------------------------------------------------------- API
     def analyze(self, req: AnalysisRequest, deadline: Deadline) -> AnalysisResult:
         messages = [{"role": "user", "content": [{"text": build_user_prompt(req)}]}]
-        response = self._converse(messages, deadline, MIN_ATTEMPT_BUDGET_S)
+        response = self._converse(messages, deadline, MIN_ATTEMPT_BUDGET_S, max_tokens_for(req.mode))
         message, tool_use = self._tool_use(response)
         data = tool_use.get("input")
         return AnalysisResult(
@@ -130,7 +155,7 @@ class BedrockAnalyzer:
                 ],
             }
         ]
-        response = self._converse(messages, deadline, MIN_RETRY_BUDGET_S)
+        response = self._converse(messages, deadline, MIN_RETRY_BUDGET_S, max_tokens_for(req.mode))
         message, tool_use = self._tool_use(response)
         data = tool_use.get("input")
         return AnalysisResult(

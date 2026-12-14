@@ -28,13 +28,14 @@ def _http(responses):
 
 def test_http_downloads_pdf():
     conn, calls = _http([(200, PDF)])
-    data, url = conn.fetch(simple_source(connector_type="CHILE_ADUANA", url="https://www.aduana.cl/a.pdf"))
+    res = conn.fetch(simple_source(connector_type="CHILE_ADUANA", url="https://www.aduana.cl/a.pdf"))
+    data, url = res.pdf, res.origin_url
     assert data == PDF and url == "https://www.aduana.cl/a.pdf" and len(calls) == 1
 
 
 def test_http_retries_on_5xx_then_succeeds():
     conn, calls = _http([(503, b""), (502, b""), (200, PDF)])
-    data, _ = conn.fetch(simple_source(connector_type="CHILE_MP", url="https://x.cl/a.pdf"))
+    data = conn.fetch(simple_source(connector_type="CHILE_MP", url="https://x.cl/a.pdf")).pdf
     assert data == PDF and len(calls) == 3
 
 
@@ -76,10 +77,10 @@ def test_demo_connector_reads_samples(tmp_path):
     src = simple_source("demo-x", "DEMO", "demo://case_3_critical_change")
     repo.put_source(src)
     conn = DemoConnector(SAMPLES, repo)
-    v1, u1 = conn.fetch(src)
-    v2, u2 = conn.fetch(src)
-    v3, _ = conn.fetch(src)
-    same, _ = conn.fetch(src, advance=False)
+    r1, r2 = conn.fetch(src), conn.fetch(src)
+    v1, u1, v2, u2 = r1.pdf, r1.origin_url, r2.pdf, r2.origin_url
+    v3 = conn.fetch(src).pdf
+    same = conn.fetch(src, advance=False).pdf
     assert u1.endswith("v1_official.pdf") and u2.endswith("v2_modified.pdf")
     assert v1 != v2 and v3 == v2 and same == v2
     assert repo.get_source("demo-x").demo_cursor == 2
@@ -98,4 +99,19 @@ def test_manual_connector(tmp_path):
     with pytest.raises(ConnectorError):
         conn.fetch(src)
     store.put("uploads/manual-1/pending.pdf", PDF, "application/pdf")
-    assert conn.fetch(src)[0] == PDF
+    assert conn.fetch(src).pdf == PDF
+
+
+def test_http_reads_last_modified():
+    def handler(request):
+        return httpx.Response(200, content=PDF, headers={"Last-Modified": "Fri, 13 Nov 2026 20:45:17 GMT"})
+
+    conn = HttpConnector(transport=httpx.MockTransport(handler), sleep=lambda s: None)
+    res = conn.fetch(simple_source(connector_type="CHILE_HTTP", url="https://www.dt.gob.cl/a.pdf"))
+    assert res.published_at == "2026-11-13"
+
+
+def test_last_modified_invalid_is_none():
+    from norma.connectors.http_connector import last_modified_date
+
+    assert last_modified_date(None) is None and last_modified_date("no es fecha") is None

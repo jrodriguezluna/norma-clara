@@ -1,12 +1,14 @@
 """Composición de dependencias según APP_MODE y BEDROCK_MODE (Req. 18.2, 18.6)."""
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from .config import Settings
 from .connectors import ConnectorRegistry
+from .connectors.bcn import BcnConnector
 from .connectors.demo_connector import DemoConnector
 from .connectors.http_connector import HttpConnector
 from .connectors.manual import ManualConnector
@@ -28,17 +30,24 @@ class Container:
 
 
 def build_analyzer(settings: Settings, store: ObjectStore) -> Any:
+    from .analysis.cached import CachedAnalyzer
+
     if settings.bedrock_mode == "aws":
         from .analysis.bedrock_client import BedrockAnalyzer
-        from .analysis.cached import CachedAnalyzer
 
         inner = BedrockAnalyzer(settings.bedrock_model_id, region=settings.aws_region)
         return CachedAnalyzer(inner, store, settings.bedrock_model_id)
     if settings.bedrock_mode == "mock":
         from .analysis.mock_client import MockAnalyzer
 
-        return MockAnalyzer()
+        # Modo mock: usa la cache si existe (Req. 31.4) y nunca guarda la respuesta fija.
+        return CachedAnalyzer(MockAnalyzer(), store, settings.bedrock_model_id, write=False)
     raise ValueError(f"BEDROCK_MODE no soportado: {settings.bedrock_mode}")
+
+
+def compute_label() -> str:
+    """Entorno de cómputo del Recorrido: "AWS Lambda" solo si de verdad corre en Lambda (Req. 40.3)."""
+    return "AWS Lambda" if os.environ.get("AWS_LAMBDA_FUNCTION_NAME") else "Equipo local"
 
 
 def build_container(settings: Settings | None = None, **overrides: Any) -> Container:
@@ -63,7 +72,11 @@ def build_container(settings: Settings | None = None, **overrides: Any) -> Conta
 
         store = overrides.get("store") or S3ObjectStore(settings.bucket_name, region=settings.aws_region)
         repo = overrides.get("repo") or DynamoRepository(
-            settings.table_sources, settings.table_versions, settings.table_events, region=settings.aws_region
+            settings.table_sources,
+            settings.table_versions,
+            settings.table_events,
+            region=settings.aws_region,
+            check_runs_table=settings.table_check_runs,
         )
         ocr = overrides.get("ocr") or TextractOcr(region=settings.aws_region)
         adapter = overrides.get("adapter") or AwsActionAdapter(
@@ -82,6 +95,7 @@ def build_container(settings: Settings | None = None, **overrides: Any) -> Conta
         http=HttpConnector(),
         demo=DemoConnector(settings.samples_dir, repo),
         manual=ManualConnector(store),
+        bcn=BcnConnector(repo, store),
     )
     pipeline = Pipeline(
         repo=repo,
@@ -91,6 +105,8 @@ def build_container(settings: Settings | None = None, **overrides: Any) -> Conta
         ocr=ocr,
         manual_budget_s=settings.manual_budget_s,
         scheduled_budget_s=settings.scheduled_budget_s,
+        backfill_budget_s=settings.backfill_budget_s,
+        compute_label=overrides.get("compute_label") or compute_label(),
     )
     from .actions.dispatcher import ActionDispatcher
 

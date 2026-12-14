@@ -1,0 +1,58 @@
+{
+ "is_substantive_change": true,
+ "severity": "MEDIUM",
+ "summary_title": "Nueva versión vigente desde 11-JUL-2025 (Ley 21755) y nueva regla de feriados/permisos para jueces del TCP",
+ "business_impact": "El equipo debe operar bajo la versión actualizada de la Ley 19.886 (Ley 21755, vigente 11-JUL-2025 a 04-FEB-2026). Cualquier presentación, reclamo o recurso ante el Tribunal de Contratación Pública (TCP) que cite la versión anterior (Ley 21634, vigente hasta 10-JUL-2025) podría ser considerado extemporáneo o fundado en normativa derogada, afectando la admisibilidad del recurso. Adicionalmente, la nueva regla de feriados y permisos de los jueces titulares del TCP (art. 22 septies) puede impactar los plazos efectivos de resolución de causas en curso: si un juez titular hace uso de feriado o comisión de servicio, el tribunal puede operar con suplentes, lo que podría extender los tiempos de fallo. La pyme debe verificar que sus plazos de reclamo activos no queden afectados por eventuales suspensiones de actividad del tribunal.",
+ "risk_category": "PLAZOS",
+ "changes": [
+  {
+   "clause_ref": "Encabezado de versión / Metadatos de vigencia",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Versión: Intermedio De : 12-DIC-2024 Inicio Vigencia: 12-DIC-2024 Fin Vigencia: 10-JUL-2025 Ultima Modificación: 11-DIC-2023 Ley 21634 Url Corta: https://bcn.cl/3h0bi",
+   "verbatim_after": "Versión: Intermedio De : 11-JUL-2025 Inicio Vigencia: 11-JUL-2025 Fin Vigencia: 04-FEB-2026 Ultima Modificación: 11-JUL-2025 Ley 21755 Url Corta: https://bcn.cl/UaFY6R",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Actualizar inmediatamente la referencia normativa en todos los documentos internos, contratos, recursos y presentaciones ante el TCP o entidades licitantes: reemplazar 'Ley 21634 / vigencia 12-DIC-2024' por 'Ley 21755 / vigencia 11-JUL-2025'. Descargar y archivar el texto consolidado desde https://bcn.cl/UaFY6R como versión oficial de trabajo."
+  },
+  {
+   "clause_ref": "Artículo 22 septies – Funcionamiento del Tribunal de Contratación Pública (nuevo inciso final)",
+   "page_v1": 25,
+   "page_v2": 25,
+   "verbatim_before": "El tribunal dictará las normas necesarias para su adecuado funcionamiento administrativo interno, y velará por la eficaz expedición de los asuntos que conozca.",
+   "verbatim_after": "El tribunal dictará las normas necesarias para su adecuado funcionamiento administrativo interno, y velará por la eficaz expedición de los asuntos que conozca. Sin perjuicio de ello, el uso del feriado, cometidos, comisiones de servicio y de permisos por parte de los jueces y las juezas titulares del tribunal, serán autorizadas por el Presidente del tribunal, y deberán aplicar para tales efectos, y en lo que resulte pertinente a la naturaleza del cargo, lo dispuesto en el artículo 72 y en los párrafos 3°, 4° y 5° del Título IV de la ley Nº 18.834, que aprueba el Estatuto Administrativo, cuyo texto refundido, coordinado y sistematizado fue fijado por el decreto con fuerza de ley Nº 29, de 2005, del Ministerio de Hacienda.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Monitorear el estado operativo del TCP (disponibilidad de salas y jueces titulares) durante la tramitación de cualquier reclamo activo o futuro, especialmente en períodos de feriado legal o vacaciones. Si la pyme tiene causas en curso, consultar con el abogado patrocinante si los nuevos permisos de jueces titulares pueden generar suspensiones o retrasos en los plazos de resolución y si corresponde solicitar medidas cautelares con mayor anticipación."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerente Legal / Abogado Externo",
+   "payload": {
+    "subject": "URGENTE: Nueva versión vigente Ley 19.886 desde 11-JUL-2025 – Actualizar referencias normativas",
+    "body": "Estimado/a,\n\nSe informa que la Ley 19.886 de Compras Públicas ha sido actualizada por la Ley 21755, con vigencia desde el 11 de julio de 2025 hasta el 4 de febrero de 2026 (URL oficial: https://bcn.cl/UaFY6R).\n\nAcción requerida:\n1. Reemplazar en todos los documentos activos (contratos, recursos, presentaciones ante el TCP) la referencia a la versión anterior (Ley 21634, vigente hasta 10-JUL-2025).\n2. Descargar y archivar el texto consolidado de la nueva versión como documento de trabajo oficial.\n3. Revisar si los cambios introducidos por la Ley 21755 afectan causas, licitaciones o contratos en curso.\n\nPor favor confirmar recepción y plazo estimado de actualización.\n\nSaludos."
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Responsable de Licitaciones / Coordinador Legal",
+   "payload": {
+    "title": "Fin de vigencia Ley 21755 (Ley 19.886): 04-FEB-2026",
+    "body": "La versión actualmente vigente de la Ley 19.886 (modificada por Ley 21755) expira el 04-FEB-2026. Programar revisión normativa 30 días antes (05-ENE-2026) para verificar si existe una nueva versión publicada en BCN y actualizar referencias en documentos internos y presentaciones ante el TCP.",
+    "due_date": "2026-01-05"
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Equipo de Licitaciones (Pyme)",
+   "payload": {
+    "title": "Checklist: Impacto Ley 21755 sobre operaciones ante el TCP",
+    "item_label": "Verificaciones obligatorias tras entrada en vigor Ley 21755 (11-JUL-2025)",
+    "body": "☐ 1. Confirmar que todos los escritos y recursos ante el TCP citan 'Ley 21755' como versión vigente.\n☐ 2. Descargar texto consolidado desde https://bcn.cl/UaFY6R y reemplazar versión anterior en carpeta normativa.\n☐ 3. Revisar causas activas ante el TCP: consultar al abogado patrocinante si el nuevo régimen de feriados/permisos de jueces titulares (art. 22 septies) puede afectar plazos de resolución.\n☐ 4. Agendar alerta de vencimiento de vigencia para el 04-FEB-2026.\n☐ 5. Comunicar al área comercial que las bases de licitación emitidas a partir del 11-JUL-2025 se rigen por la nueva versión."
+   }
+  }
+ ]
+}

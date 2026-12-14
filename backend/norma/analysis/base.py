@@ -1,6 +1,7 @@
 """Tipos comunes del Analizador_Semantico."""
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Protocol
@@ -10,6 +11,8 @@ from pydantic import ValidationError
 from ..core.deadline import Deadline
 from ..core.diff_engine import Hunk
 from ..models import ToolAnalysis, WatchSource
+
+log = logging.getLogger("norma.analysis")
 
 MIN_ATTEMPT_BUDGET_S = 5.0
 MIN_RETRY_BUDGET_S = 8.0
@@ -29,6 +32,7 @@ class AnalysisRequest:
     hunks: list[Hunk]
     sha_v1: str
     sha_v2: str
+    mode: str = "manual"  # manual | scheduled | backfill (define maxTokens)
 
 
 @dataclass
@@ -57,6 +61,10 @@ def validate_tool_input(data: Any) -> ToolAnalysis:
     try:
         return ToolAnalysis.model_validate(data)
     except ValidationError as exc:
+        # Solo ubicación y tipo de cada error: no se vuelca el documento ni el valor.
+        for err in exc.errors():
+            loc = ".".join(str(x) for x in err.get("loc", ()))
+            log.warning("Tool Schema inválido: loc=%s tipo=%s", loc, err.get("type"))
         raise AnalysisError(f"Respuesta fuera del Tool Schema: {exc.error_count()} errores") from exc
 
 

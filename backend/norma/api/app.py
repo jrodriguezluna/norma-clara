@@ -6,25 +6,33 @@ from __future__ import annotations
 
 import logging
 import mimetypes
+from datetime import timedelta
 from typing import Annotated, Any
 
-from fastapi import FastAPI, File, Path, Request, UploadFile
+import json
+
+from fastapi import FastAPI, File, Path, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
 from ..actions.artifacts import build_ics, parse_due_date
+from ..activity import ACTIVITY_TYPES, MAX_LIMIT, build_activity, next_check_at, review_summary, timeline_versions
 from ..actions.dispatcher import DispatchError
 from ..connectors.manual import upload_key
 from ..container import Container, build_container
 from ..core.extractor import is_pdf
 from ..core.pipeline import SourceNotFound
 from ..demo import ResetTooSoon, reset_demo
-from ..models import DispatchRequest, Event, WatchSource
+from ..ingest import record_check_run
+from ..models import CheckResult, CheckRun, DispatchRequest, Event, WatchSource, iso_now, utcnow
 
 log = logging.getLogger("norma.api")
 
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 URL_TTL_S = 900
+MAX_RUNS = 400  # Revisiones leídas para la actividad (90 días × 4 al día)
+MAX_NOISE_HUNKS = 5
+MAX_HUNK_TEXT = 4_000
 
 SourceId = Annotated[str, Path(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")]
 EventId = Annotated[str, Path(pattern=r"^evt-\d{8}T\d{6}Z-[0-9a-f]{6}$")]
@@ -80,9 +88,26 @@ def create_app(container: Container | None = None) -> FastAPI:
 
     def _run_cycle(source_id: str) -> dict[str, Any]:
         try:
-            return c.pipeline.run(source_id, mode="manual", advance=True).to_dict()
+            res = c.pipeline.run(source_id, mode="manual", advance=True)
         except SourceNotFound as exc:
             raise ApiError(404, "Fuente no encontrada") from exc
+        record_check_run(c.repo, "MANUAL", [res])
+        return res.to_dict()
+
+    def _noise_hunks(event: Event) -> list[dict[str, Any]]:
+        """Hasta 5 bloques de un Evento de ruido, para mostrar qué cambió (Req. 36.2)."""
+        if event.event_type != "NOISE" or not event.s3_diff_key or not c.store.exists(event.s3_diff_key):
+            return []
+        hunks = json.loads(c.store.get(event.s3_diff_key)).get("hunks", [])[:MAX_NOISE_HUNKS]
+        return [
+            {
+                "removed_text": (h.get("removed_text") or "")[:MAX_HUNK_TEXT],
+                "added_text": (h.get("added_text") or "")[:MAX_HUNK_TEXT],
+                "page_v1": h.get("page_v1"),
+                "page_v2": h.get("page_v2"),
+            }
+            for h in hunks
+        ]
 
     def _action_view(a: Any, source_id: str, event_id: str) -> dict[str, Any]:
         data = a.model_dump(mode="json")
@@ -104,6 +129,13 @@ def create_app(container: Container | None = None) -> FastAPI:
             "pymupdf": fitz.VersionBind,
         }
 
+    def _radar_row(s: WatchSource) -> dict[str, Any]:
+        """Fila del Radar con la Fecha_del_Documento de la versión vigente (Req. 36.6)."""
+        data = _source_view(s)
+        base = c.repo.get_version(s.source_id, s.latest_version_ts) if s.latest_version_ts else None
+        data["latest_published_at"] = base.published_at if base else None
+        return data
+
     @app.get("/api/radar")
     def radar() -> dict[str, Any]:
         sources = c.repo.list_sources()
@@ -116,12 +148,45 @@ def create_app(container: Container | None = None) -> FastAPI:
                 "critical_pending": sum(1 for e in critical if e.has_pending_actions()),
                 "noise_events": len(noise),
             },
-            "sources": [_source_view(s) for s in sources],
+            "sources": [_radar_row(s) for s in sources],
         }
 
     @app.post("/api/sources/{source_id}/check")
     def check(source_id: SourceId) -> dict[str, Any]:
+        _source_or_404(source_id)
+        cooldown = c.settings.manual_check_cooldown_s
+        now = utcnow()
+        not_after = (now - timedelta(seconds=cooldown)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if cooldown > 0 and not c.repo.claim_manual_check(source_id, iso_now(), not_after):
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Esta fuente se revisó hace menos de un minuto"},
+                headers={"Retry-After": str(cooldown)},
+            )
         return _run_cycle(source_id)
+
+    @app.get("/api/sources/{source_id}/timeline")
+    def timeline(source_id: SourceId) -> dict[str, Any]:
+        source = _source_or_404(source_id)
+        versions = c.repo.list_versions(source_id)
+        events = c.repo.list_events_for_source(source_id)
+        return {
+            "source": _source_view(source),
+            "versions": timeline_versions(versions, events, lambda key: c.store.presigned_url(key, URL_TTL_S)),
+            "next_check_at": next_check_at(source, c.repo.list_check_runs(limit=MAX_RUNS)),
+        }
+
+    @app.get("/api/activity")
+    def activity(
+        limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 10,
+        before: Annotated[str | None, Query(max_length=120, pattern=r"^[0-9T:.\-Z]+\|[A-Za-z0-9_-]+$")] = None,
+        type: Annotated[str | None, Query()] = None,  # noqa: A002 - nombre del contrato
+    ) -> dict[str, Any]:
+        if type is not None and type not in ACTIVITY_TYPES:
+            raise ApiError(422, f"type debe ser uno de: {', '.join(sorted(ACTIVITY_TYPES))}")
+        names = {s.source_id: s.name for s in c.repo.list_sources()}
+        events = c.repo.list_events_by_type("CRITICAL") + c.repo.list_events_by_type("NOISE")
+        return build_activity(events, c.repo.list_check_runs(limit=MAX_RUNS), names, type, before, limit)
 
     @app.post("/api/sources/{source_id}/upload")
     async def upload(source_id: SourceId, file: UploadFile = File(...)) -> dict[str, Any]:
@@ -150,6 +215,11 @@ def create_app(container: Container | None = None) -> FastAPI:
         data["v2_page_count"] = v2.page_count if v2 else None
         data["v1_sha256"] = v1.sha256 if v1 else None
         data["v2_sha256"] = v2.sha256 if v2 else None
+        for side, v in (("v1", v1), ("v2", v2)):
+            data[f"{side}_published_at"] = v.published_at if v else None
+            data[f"{side}_origin_note"] = v.origin_note if v else None
+            data[f"{side}_processed_at"] = v.created_at if v else None
+        data["noise_hunks"] = _noise_hunks(event)
         data["source"] = (
             {
                 "source_id": source.source_id,
@@ -181,6 +251,7 @@ def create_app(container: Container | None = None) -> FastAPI:
                     "noise_reason": e.noise_reason,
                     "token_reduction_pct": e.token_reduction_pct,
                     "alerts_sent": 0,
+                    "human_review": review_summary(e),
                 }
                 for e in events
             ],

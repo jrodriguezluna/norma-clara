@@ -24,7 +24,16 @@ from .config import REPO_ROOT
 from .models import WatchSource
 
 DEFAULT_SOURCES_FILE = REPO_ROOT / "config" / "sources.demo.yaml"
-DESCRIPTIVE_KEYS = {"source_id", "name", "agency", "domain", "source_url", "connector_type", "team_profile"}
+DESCRIPTIVE_KEYS = {
+    "source_id",
+    "name",
+    "agency",
+    "domain",
+    "source_url",
+    "connector_type",
+    "team_profile",
+    "reference_url",
+}
 
 
 class SourcesFileError(ValueError):

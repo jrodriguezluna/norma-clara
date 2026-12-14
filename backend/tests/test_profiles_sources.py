@@ -12,6 +12,8 @@ from norma.container import build_container
 from norma.demo import upsert_sources
 from norma.sources_file import SourcesFileError, load_sources_file, parse_sources
 
+from .helpers import SAMPLE_SOURCES
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 DEMO_IDS = ["demo-case-1", "demo-case-2", "demo-case-3", "manual-upload"]
@@ -33,7 +35,7 @@ def test_invalid_profile_fails_at_startup(monkeypatch):
 
 def _client(settings, profile):
     c = build_container(dataclasses.replace(settings, deployment_profile=profile))
-    upsert_sources(c.repo, load_sources_file(owner_email="owner@example.com"))
+    upsert_sources(c.repo, load_sources_file(SAMPLE_SOURCES, owner_email="owner@example.com"))
     return c, TestClient(create_app(c))
 
 
@@ -68,8 +70,8 @@ def test_email_cap_applies_in_produccion(settings):
 
 
 # --------------------------------------------------------- archivo de fuentes
-def test_demo_sources_file_matches_expected_sources():
-    sources = load_sources_file(owner_email="owner@example.com")
+def test_sample_sources_file_matches_expected_sources():
+    sources = load_sources_file(SAMPLE_SOURCES, owner_email="owner@example.com")
     assert [s.source_id for s in sources] == DEMO_IDS
     assert [s.connector_type for s in sources] == ["DEMO", "DEMO", "DEMO", "MANUAL"]
     assert sources[2].source_url == "demo://case_3_critical_change"
@@ -77,6 +79,14 @@ def test_demo_sources_file_matches_expected_sources():
     # defaults.team_profile se aplica y la entrada puede sobrescribirlo
     assert sources[0].team_profile.target_deadline == "2027-03-15"
     assert sources[3].team_profile.company_role == "Proveedor TI"
+
+
+def test_public_demo_uses_only_real_sources():
+    """Req. 26.1, 26.4: la demo pública no registra fuentes DEMO y cada fuente enlaza a su página oficial."""
+    sources = load_sources_file(owner_email="owner@example.com")
+    assert sources and all(s.connector_type != "DEMO" for s in sources)
+    assert all(s.reference_url for s in sources if s.connector_type != "MANUAL")
+    assert {s.domain for s in sources} >= {"ADUANA", "LICITACION", "LABORAL"}
 
 
 def test_example_sources_file_is_valid():
@@ -139,11 +149,11 @@ def test_seed_loads_file_and_is_idempotent(monkeypatch, settings):
     monkeypatch.setenv("APP_MODE", "local")
     monkeypatch.setenv("LOCAL_DATA_DIR", settings.local_data_dir)
     monkeypatch.setenv("DEPLOYMENT_PROFILE", "demo")
-    assert seed.main(["--owner-email", "a@b.cl", "--reset"]) == 0
+    assert seed.main(["--sources", str(SAMPLE_SOURCES), "--owner-email", "a@b.cl", "--reset"]) == 0
     repo = build_container(settings).repo
     state = repo.get_source("demo-case-2")
     assert state.noise_discarded_count == 1
-    assert seed.main(["--owner-email", "otro@b.cl"]) == 0
+    assert seed.main(["--sources", str(SAMPLE_SOURCES), "--owner-email", "otro@b.cl"]) == 0
     again = repo.get_source("demo-case-2")
     assert [s.source_id for s in repo.list_sources()] == DEMO_IDS
     assert again.team_profile.owner_email == "otro@b.cl"

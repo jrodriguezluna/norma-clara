@@ -12,6 +12,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "case_3.json"
 
 
 class MockAnalyzer:
+    service_label = "Modelo simulado"  # Recorrido (Req. 40.3)
     cacheable = False
 
     def __init__(self, response: dict[str, Any] | None = None) -> None:

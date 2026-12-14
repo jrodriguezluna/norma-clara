@@ -12,7 +12,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
-from ...models import Event, Version, WatchSource, iso_now
+from datetime import timedelta
+
+from ...models import CHECK_RUN_TTL_DAYS, CheckRun, Event, Version, WatchSource, iso_now, utcnow
 
 META_ID = "__meta__"
 
@@ -36,10 +38,17 @@ CREATE TABLE IF NOT EXISTS compliance_events (
     PRIMARY KEY (source_id, event_id)
 );
 CREATE INDEX IF NOT EXISTS status_index ON compliance_events (event_type, created_at);
+CREATE TABLE IF NOT EXISTS check_runs (
+    run_id TEXT PRIMARY KEY,
+    started_at TEXT NOT NULL,
+    data TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS check_runs_started ON check_runs (started_at);
 """
 
 
 class SqliteRepository:
+    service_label = "SQLite"  # Recorrido (Req. 40.3)
     def __init__(self, path: str | Path) -> None:
         self.path = str(path)
         if self.path != ":memory:":
@@ -126,6 +135,19 @@ class SqliteRepository:
                 return
             data.update(patch)
             self._write_source(con, source_id, data)
+
+    def claim_manual_check(self, source_id: str, now: str, not_after: str) -> bool:
+        """Marca `last_manual_check_at = now` solo si la revisión anterior fue antes de `not_after`."""
+        with self._tx() as con:
+            data = self._read_source(con, source_id)
+            if data is None:
+                return True
+            last = data.get("last_manual_check_at")
+            if last and last >= not_after:
+                return False
+            data["last_manual_check_at"] = now
+            self._write_source(con, source_id, data)
+            return True
 
     def incr_noise(self, source_id: str) -> None:
         with self._tx() as con:
@@ -243,6 +265,14 @@ class SqliteRepository:
             ).fetchall()
         return [Event.model_validate_json(r[0]) for r in rows]
 
+    def list_events_for_source(self, source_id: str) -> list[Event]:
+        with self._tx() as con:
+            rows = con.execute(
+                "SELECT data FROM compliance_events WHERE source_id = ? ORDER BY created_at, event_id",
+                (source_id,),
+            ).fetchall()
+        return [Event.model_validate_json(r[0]) for r in rows]
+
     def transition_action(
         self,
         source_id: str,
@@ -272,6 +302,26 @@ class SqliteRepository:
                     )
                     return True
             return False
+
+    # --------------------------------------------------------------- revisiones
+    def put_check_run(self, run: CheckRun) -> None:
+        """Guarda la Revision y borra las de más de 90 días (equivale al TTL de DynamoDB)."""
+        cutoff = (utcnow() - timedelta(days=CHECK_RUN_TTL_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with self._tx() as con:
+            con.execute(
+                "INSERT INTO check_runs (run_id, started_at, data) VALUES (?, ?, ?)",
+                (run.run_id, run.started_at, run.model_dump_json()),
+            )
+            con.execute("DELETE FROM check_runs WHERE started_at < ?", (cutoff,))
+
+    def list_check_runs(self, before: str | None = None, limit: int = 200) -> list[CheckRun]:
+        """Revisiones de la más reciente a la más antigua, con `started_at` < `before`."""
+        with self._tx() as con:
+            rows = con.execute(
+                "SELECT data FROM check_runs WHERE started_at < ? ORDER BY started_at DESC, run_id DESC LIMIT ?",
+                (before or "9999", limit),
+            ).fetchall()
+        return [CheckRun.model_validate_json(r[0]) for r in rows]
 
     # ------------------------------------------------------------ reinicio demo
     def delete_source_data(self, source_id: str) -> None:

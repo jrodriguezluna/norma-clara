@@ -1,34 +1,35 @@
 import { diffWords } from "diff";
 
-// Diff a nivel de palabra. Además del color, antepone "-" y "+" para que la
-// diferencia no dependa solo del color (Req. 13.4, 13.5).
-export function WordDiff({ before, after, side }: { before: string; after: string; side: "before" | "after" }) {
+// Diff por palabra en un solo párrafo: lo eliminado tachado con "−" y lo agregado
+// resaltado con "+". El signo hace que la diferencia no dependa solo del color (Req. 13.4, 13.5).
+export function WordDiff({ before, after, className = "" }: { before: string; after: string; className?: string }) {
   const parts = diffWords(before, after);
   return (
-    <p className="whitespace-pre-wrap leading-relaxed">
+    <p className={`font-ley text-[17px] leading-[1.7] whitespace-pre-wrap ${className}`}>
       {parts.map((part, i) => {
         if (part.added) {
-          if (side === "before") return null;
           return (
-            <ins key={i} className="rounded bg-green-200 px-0.5 font-medium text-green-900 no-underline">
-              <span aria-hidden className="font-mono text-green-700">
+            <ins key={i} className="marca">
+              <span aria-hidden className="mr-0.5 font-app text-[13px] font-extrabold">
                 +
               </span>
-              <span className="sr-only">insertado: </span>
+              <span className="sr-only">agregado: </span>
               {part.value}
             </ins>
           );
         }
         if (part.removed) {
-          if (side === "after") return null;
+          // El signo va fuera del tachado para que no quede rayado.
           return (
-            <del key={i} className="rounded bg-red-200 px-0.5 font-medium text-red-900 no-underline">
-              <span aria-hidden className="font-mono text-red-700">
-                -
+            <span key={i}>
+              <span aria-hidden className="mr-0.5 font-app text-[13px] font-extrabold text-grafito">
+                −
               </span>
-              <span className="sr-only">eliminado: </span>
-              {part.value}
-            </del>
+              <del className="tachado">
+                <span className="sr-only">eliminado: </span>
+                {part.value}
+              </del>
+            </span>
           );
         }
         return <span key={i}>{part.value}</span>;

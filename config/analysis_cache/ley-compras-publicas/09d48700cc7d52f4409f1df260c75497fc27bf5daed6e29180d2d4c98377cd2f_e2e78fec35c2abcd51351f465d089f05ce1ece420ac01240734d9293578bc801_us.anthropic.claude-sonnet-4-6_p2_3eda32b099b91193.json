@@ -1,0 +1,58 @@
+{
+ "is_substantive_change": true,
+ "severity": "MEDIUM",
+ "summary_title": "Art. 4° Ley 19.886: inhabilidad por condenas laborales ahora remite expresamente al Art. 35 septies — nueva obligación de verificación cruzada",
+ "business_impact": "La inhabilidad por condenas por prácticas antisindicales, infracción a derechos fundamentales del trabajador o delitos concursales (Art. 4°, inciso 2°) ya no opera como regla autónoma: la v3 la subordina expresamente \"de conformidad con lo establecido en el artículo 35 septies\". Esto significa que el procedimiento, los registros y los plazos de verificación de esa inhabilidad quedan regulados por dicho artículo. Si la pyme no revisa el contenido del Art. 35 septies (introducido por Ley 21806, vigente desde 05-FEB-2026) y no adapta su declaración jurada de habilidad, corre el riesgo de presentar una declaración incompleta o incorrecta que derive en inadmisibilidad de la oferta o, si ya adjudicó, en terminación anticipada del contrato.",
+ "risk_category": "REQUISITO_TECNICO",
+ "changes": [
+  {
+   "clause_ref": "Encabezado / Metadatos de versión — Ley 19.886",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Versión: Intermedio De : 11-JUL-2025 Inicio Vigencia: 11-JUL-2025 Fin Vigencia: 04-FEB-2026 Ultima Modificación: 11-JUL-2025 Ley 21755 Url Corta: https://bcn.cl/UaFY6R",
+   "verbatim_after": "Versión: Intermedio De : 05-FEB-2026 Inicio Vigencia: 05-FEB-2026 Fin Vigencia: 31-OCT-2026 Ultima Modificación: 05-FEB-2026 Ley 21806 Url Corta: https://bcn.cl/C713d1",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Registrar que la versión vigente aplicable a procesos licitatorios desde el 05-FEB-2026 es la modificada por Ley 21806 (vigente hasta 31-OCT-2026). Actualizar el control de versiones interno del equipo legal/compliance y archivar la URL corta https://bcn.cl/C713d1 como referencia oficial."
+  },
+  {
+   "clause_ref": "Artículo 4°, inciso 2° — Inhabilidades por condenas laborales y concursales",
+   "page_v1": 5,
+   "page_v2": 5,
+   "verbatim_before": "hayan sido condenados por prácticas antisindicales o infracción a los derechos fundamentales del trabajador, o por delitos concursales establecidos en el Código Penal.",
+   "verbatim_after": "hayan sido condenados por prácticas antisindicales o infracción a los derechos fundamentales del trabajador, o por delitos concursales establecidos en el Código Penal, de conformidad con lo establecido en el artículo 35 septies.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "1) Localizar y leer íntegramente el Art. 35 septies incorporado por Ley 21806 para identificar el procedimiento exacto de acreditación de la inhabilidad. 2) Actualizar la plantilla de Declaración Jurada de Habilidad para Contratar con el Estado incluyendo la referencia expresa al Art. 35 septies. 3) Verificar que el Registro de Proveedores (ChileProveedores) refleje el estado de la empresa conforme a los nuevos criterios antes de presentar cualquier oferta con fecha posterior al 05-FEB-2026."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "PA-001",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Asesor Legal / Abogado de la pyme",
+   "payload": {
+    "subject": "URGENTE: Ley 21806 modifica Art. 4° Ley 19.886 — revisar Art. 35 septies antes de próxima licitación",
+    "body": "Estimado/a,\n\nA partir del 05-FEB-2026 rige la versión de la Ley 19.886 modificada por Ley 21806. El Art. 4°, inciso 2°, ahora condiciona la inhabilidad por condenas laborales y concursales a lo dispuesto en el nuevo Art. 35 septies.\n\nSolicito con carácter urgente:\n1. Revisar el texto íntegro del Art. 35 septies (Ley 21806, URL oficial: https://bcn.cl/C713d1).\n2. Determinar si nuestra Declaración Jurada de Habilidad vigente debe ser actualizada.\n3. Confirmar si el perfil en ChileProveedores requiere alguna acción antes de la próxima presentación de oferta.\n\nQuedo a disposición para coordinar.\n\nSaludos,"
+   }
+  },
+  {
+   "action_id": "PA-002",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Responsable de Licitaciones / Jefe de Operaciones",
+   "payload": {
+    "title": "Checklist de Habilidad para Contratar — actualización Ley 21806 (vigente desde 05-FEB-2026)",
+    "item_label": "☐ Verificar Art. 35 septies: confirmar que la empresa no registra condenas por prácticas antisindicales, infracción a derechos fundamentales del trabajador ni delitos concursales, conforme al procedimiento específico del Art. 35 septies. ☐ Actualizar Declaración Jurada de Habilidad incluyendo referencia expresa al Art. 35 septies. ☐ Validar estado en Registro de Proveedores (ChileProveedores) antes de cada oferta presentada bajo la versión Ley 21806. ☐ Archivar URL oficial de la versión vigente: https://bcn.cl/C713d1 (vigencia hasta 31-OCT-2026)."
+   }
+  },
+  {
+   "action_id": "PA-003",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Gerente General / Dirección de la pyme",
+   "payload": {
+    "title": "Vencimiento versión Ley 21806 (Ley 19.886) — preparar revisión de nueva versión",
+    "due_date": "2026-10-31",
+    "body": "La versión de la Ley 19.886 modificada por Ley 21806 pierde vigencia el 31-OCT-2026. Programar revisión legal de la siguiente versión con al menos 30 días de anticipación para actualizar declaraciones juradas, checklists y plantillas de oferta antes de esa fecha."
+   }
+  }
+ ],
+ "noise_reason": null
+}

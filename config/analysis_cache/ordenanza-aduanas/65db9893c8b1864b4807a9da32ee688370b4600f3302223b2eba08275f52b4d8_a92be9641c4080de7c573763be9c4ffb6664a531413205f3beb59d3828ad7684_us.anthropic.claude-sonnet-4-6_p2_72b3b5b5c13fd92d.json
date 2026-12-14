@@ -1,0 +1,139 @@
+{
+ "is_substantive_change": true,
+ "severity": "HIGH",
+ "summary_title": "Ley 21632 (vigente desde 23-NOV-2023): nuevos delitos, multas mínimas duplicadas y restricciones ampliadas a convenios extintivos de acción penal",
+ "business_impact": "El equipo opera bajo una versión derogada (v1, Ley 21582, vigente hasta 22-NOV-2023). Desde el 23-NOV-2023 rige la Ley 21632 con cuatro impactos directos: (1) el contrabando de dinero en efectivo o instrumentos negociables al portador superior a USD 10.000 sin declarar es ahora delito autónomo (art. 168 bis), con retención inmediata de fondos y obligación de ejercer acción penal de inmediato; (2) las multas mínimas por contrabando/fraude suben de 1× a 2× el valor de la mercancía y los umbrales de UTM se elevan (10→20 UTM y 25→125 UTM), lo que incrementa la exposición económica en caso de fiscalización; (3) el art. 169 agrava las penas por declaración falsa en exportaciones y añade un tramo agravado cuando el valor supera 150 UTM; (4) el art. 189 amplía de 3 a 8 causales de improcedencia del convenio extintivo de acción penal, incluyendo lavado de activos, armas, propiedad intelectual y participación de funcionario público. No actualizar los protocolos internos expone al importador/agente a multas más altas, imposibilidad de negociar convenios y retención de fondos en tránsito.",
+ "risk_category": "GARANTIA_Y_MULTAS",
+ "changes": [
+  {
+   "clause_ref": "Encabezado del documento – Versión, Vigencia y Ley modificatoria",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Tipo Versión: Intermedio De : 07-JUL-2023 Inicio Vigencia: 07-JUL-2023 Fin Vigencia: 22-NOV-2023 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 07-JUL-2023 Ley 21582 Url Corta: https://bcn.cl/3mg2d",
+   "verbatim_after": "Tipo Versión: Intermedio De : 23-NOV-2023 Inicio Vigencia: 23-NOV-2023 Fin Vigencia: 23-OCT-2024 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 23-NOV-2023 Ley 21632 Url Corta: https://bcn.cl/3ka3t",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Actualizar en todos los sistemas internos, contratos y comunicaciones la referencia normativa de Ley 21582 a Ley 21632, con vigencia desde 23-NOV-2023. Verificar que los procedimientos operativos vigentes correspondan a esta versión y no a la anterior."
+  },
+  {
+   "clause_ref": "Art. 168 – Definición ampliada de contrabando (mercancía de procedencia ilícita)",
+   "page_v1": 51,
+   "page_v2": 51,
+   "verbatim_before": "Incurrirá en el delito de contrabando el que introduzca al territorio nacional, o extraiga de él, mercancías cuya importación o exportación, respectivamente, se encuentren prohibidas. Comete también el delito de contrabando el que, al introducir al territorio de la República, o al extraer de él, mercancías de lícito comercio, defraude la hacienda pública mediante la evasión del pago de los tributos que pudieren corresponderle o mediante la no presentación de las mismas a la Aduana.",
+   "verbatim_after": "Incurrirá en el delito de contrabando el que introduzca al territorio nacional, o extraiga de él, mercancías cuya importación o exportación, respectivamente, se encuentren prohibidas. Será siempre mercancía de importación o exportación prohibida aquella de procedencia ilícita, ya sea porque fue obtenida o generada a través de la perpetración de un delito, o porque fue utilizada como instrumento en su perpetración, siempre que los hechos sean constitutivos de delito en Chile, independientemente de haber sido cometido el delito en territorio nacional o en el extranjero. Comete también el delito de contrabando el que, al introducir al territorio de la República, o al extraer de él, mercancías de lícito comercio, defraude la hacienda pública mediante la evasión del pago de los tributos que pudieren corresponderle o mediante la no presentación de las mismas a la Aduana.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Incorporar en el protocolo de due diligence de proveedores y clientes la verificación de origen lícito de las mercancías. Actualizar el checklist de admisibilidad de importaciones/exportaciones para incluir declaración de origen lícito, especialmente en operaciones con contrapartes extranjeras."
+  },
+  {
+   "clause_ref": "Art. 168 bis (NUEVO) – Contrabando de dinero en efectivo e instrumentos negociables al portador",
+   "page_v1": 51,
+   "page_v2": 51,
+   "verbatim_before": "",
+   "verbatim_after": "Artículo 168 bis.- Incurre también en el delito de contrabando el que introduzca en el territorio nacional o extraiga de él dinero de cualquier denominación, en efectivo o en instrumentos negociables al portador, por cualquier lugar o paso no habilitado; o sin informar de ello, o falseando dicha información, al Servicio de Aduanas, de conformidad a lo dispuesto en el artículo 4° de la ley N° 19.913, por un monto que exceda los 10.000 dólares de Estados Unidos de América o su equivalente en otras monedas. A la conducta señalada en el inciso anterior se aplicará la pena en su grado máximo, si el dinero, de cualquier denominación, en efectivo o en instrumentos\n\nnegociables al portador, fue obtenido o generado a través de la perpetración de un delito. Al momento de la detección del delito, el Servicio Nacional de Aduanas deberá retener la totalidad del dinero en efectivo o los instrumentos negociables al portador, debiendo ejercer la acción penal de inmediato.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Emitir alerta interna inmediata a todos los agentes y clientes que transporten o gestionen traslados de efectivo o instrumentos negociables al portador superiores a USD 10.000. Verificar cumplimiento del art. 4° de la Ley 19.913 (declaración UAF) en cada operación. Incluir este supuesto en el manual de compliance AML/aduanero."
+  },
+  {
+   "clause_ref": "Art. 169 – Agravación de penas por declaración falsa en exportaciones",
+   "page_v1": 51,
+   "page_v2": 51,
+   "verbatim_before": "La declaración maliciosamente falsa del origen, peso, cantidad o contenido de las mercancías de exportación, será castigada con la pena de presidio menor en su grado mínimo a medio y multa de hasta cinco veces el valor aduanero de las mercancías. Con la misma pena señalada en el inciso anterior serán castigados quienes falsifiquen material o ideológicamente certificaciones o análisis exigidos para establecer el origen, peso, cantidad o contenido de las mercancías de exportación. Se castigará, asimismo, con la misma pena indicada en los incisos anteriores, a aquellos consignantes de mercancías que salen del país, que presenten documentos falsos, adulterados o parcializados, para servir de base a la confección de las declaraciones, determinándose a través de ellos la clasificación o valor de las mercancías.",
+   "verbatim_after": "Artículo 169.- La declaración maliciosamente falsa del origen, peso, cantidad o contenido de las mercancías de exportación, será castigada con la pena de presidio menor en su grado medio a máximo y multa de dos a cinco veces el valor aduanero de las mercancías. La pena será de presidio menor en su grado máximo a presidio mayor en su grado mínimo cuando el valor aduanero de las mercancías supere las 150 unidades tributarias mensuales. Con las mismas penas señaladas en el inciso anterior serán castigados quienes falsifiquen material o ideológicamente certificaciones o análisis exigidos para establecer el origen, peso, cantidad o contenido de las mercancías de exportación. Se castigará, asimismo, con las mismas penas indicadas en los incisos anteriores, a aquellos consignantes de mercancías que salen del país, que presenten documentos falsos, adulterados o parcializados, para servir de base a la confección de las declaraciones, determinándose a través de ellos la clasificación o valor de las mercancías.",
+   "delta_type": "PENALTY_MODIFIED",
+   "action_required": "Actualizar el manual de riesgos de exportación: la multa mínima sube de 0 a 2× el valor aduanero y se agrega un tramo agravado para mercancías con valor aduanero superior a 150 UTM. Revisar las pólizas de seguro de responsabilidad y garantías vigentes para verificar que cubren el nuevo rango de multas."
+  },
+  {
+   "clause_ref": "Art. 170 – Prescripción: separación entre responsabilidad infraccional y penal",
+   "page_v1": 51,
+   "page_v2": 51,
+   "verbatim_before": "Artículo 170.- La responsabilidad por los actos u omisiones penados por esta Ordenanza, prescribe en el plazo de tres años, con excepción de la de los funcionarios o empleados de Aduana que prescribirá en cinco años.",
+   "verbatim_after": "Artículo 170.- La responsabilidad por los actos u omisiones infraccionales sancionados con multa por esta Ordenanza, prescribe en el plazo de tres años. La responsabilidad penal por los delitos sancionados en esta Ordenanza prescribe según las normas del Código Penal.",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Actualizar el registro de contingencias legales: los delitos penales aduaneros ya no prescriben en 3 años (ni en 5 para funcionarios), sino conforme al Código Penal (plazos más largos según gravedad). Revisar expedientes de operaciones con posibles irregularidades anteriores a 23-NOV-2023 con asesoría legal."
+  },
+  {
+   "clause_ref": "Art. 172 – Eliminación del tope de 206 UTM para multa cuando no se acredita valor; nueva regla para contrabando art. 168 bis",
+   "page_v1": 52,
+   "page_v2": 52,
+   "verbatim_before": "Si ni aún así pudiere determinarse el valor, se aplicará una multa de hasta 206 Unidades Tributarias Mensuales, destinándose, el producido de ellas, al fin dispuesto en el inciso final del artículo 174.",
+   "verbatim_after": "Cuando se trate del contrabando previsto en el artículo 168 bis, se tendrá por valor de la mercancía objeto del ilícito el valor nominal del dinero o de los instrumentos, o su equivalente en moneda de curso legal a la fecha de la comisión del delito, en todo lo que exceda del valor equivalente a 10.000 dólares de los Estados Unidos de América.",
+   "delta_type": "PENALTY_MODIFIED",
+   "action_required": "Tomar nota de que el tope de 206 UTM para multa cuando no se acredita valor ha sido eliminado, lo que aumenta la exposición en casos de mercancía sin documentación de valor. Para operaciones con efectivo, el valor base de la multa será el monto nominal que exceda USD 10.000. Actualizar la matriz de riesgos financieros del área de compliance."
+  },
+  {
+   "clause_ref": "Art. 178 Nº 1 – Multa mínima aumentada de 1× a 2× y umbral UTM duplicado (10→20 UTM)",
+   "page_v1": 55,
+   "page_v2": 55,
+   "verbatim_before": "1) Con una multa de una a cinco veces el valor de la mercancía objeto del ilícito, si ese valor no excede las 10 unidades tributarias mensuales. En caso de reincidencia del contrabando de tabaco y sus derivados y del contrabando de bebidas alcohólicas, fuegos artificiales, productos farmacéuticos y juguetes, se aplicará, además, la pena de presidio menor en su grado mínimo.",
+   "verbatim_after": "1) Con una multa de dos a cinco veces el valor de la mercancía objeto del ilícito, si ese valor no excede las 20 unidades tributarias mensuales.\n\nEn caso de reincidencia del contrabando previsto en el artículo 168 bis, del contrabando de tabaco y sus derivados y del contrabando de bebidas alcohólicas, fuegos artificiales, productos farmacéuticos y juguetes, se aplicará, además, la pena de presidio menor en su grado medio.",
+   "delta_type": "THRESHOLD_INCREASED",
+   "action_required": "Actualizar la matriz de exposición económica: la multa mínima del tramo 1 sube de 1× a 2× el valor de la mercancía y el umbral pasa de 10 a 20 UTM. Revisar las garantías y seguros de responsabilidad para que cubran el nuevo mínimo. Incluir el contrabando de efectivo (art. 168 bis) en la lista de reincidencias agravadas."
+  },
+  {
+   "clause_ref": "Art. 178 Nº 2 y Nº 3 – Umbrales UTM elevados (25→125 UTM) y penas de presidio agravadas",
+   "page_v1": 55,
+   "page_v2": 55,
+   "verbatim_before": "2) Con multa de una a cinco veces el valor de la mercancía objeto del delito y presidio menor en su grado medio, si ese valor fuere superior a las 10 unidades tributarias mensuales y no excediere las 25 unidades tributarias mensuales. 3) Con multa de una a cinco veces el valor de la mercancía objeto del delito y presidio menor en sus grados medio a máximo, si ese valor excediere de 25 unidades tributarias mensuales.",
+   "verbatim_after": "2) Con multa de dos a cinco veces el valor de la mercancía objeto del delito y presidio menor en su grado máximo, si ese valor fuere superior a las 20 unidades tributarias mensuales y no excediere las 125 unidades tributarias mensuales. 3) Con multa de dos a cinco veces el valor de la mercancía objeto del delito y presidio menor en su grado máximo a presidio mayor en su grado mínimo, si ese valor excediere de 125 unidades tributarias mensuales.",
+   "delta_type": "THRESHOLD_INCREASED",
+   "action_required": "Recalibrar la clasificación interna de riesgo de operaciones: el tramo intermedio ahora abarca hasta 125 UTM (antes 25 UTM) con penas más graves. Actualizar los contratos de agencia de aduana para reflejar la nueva escala de responsabilidad y revisar coberturas de seguros de responsabilidad civil profesional."
+  },
+  {
+   "clause_ref": "Art. 178 – Multa mínima en reincidencia aumentada de 2× a 3× (primer reincidente)",
+   "page_v1": 55,
+   "page_v2": 55,
+   "verbatim_before": "la multa mínima será de dos veces el valor de la mercancía para el que hubiere reincidido una vez; de tres para el que hubiere reincidido dos y así sucesivamente, hasta llegar a cinco veces el valor de la mercancía como monto de la multa para el que hubiere reincidido cuatro veces o más.",
+   "verbatim_after": "la multa mínima será de tres veces el valor de la mercancía para el que hubiere reincidido una vez; de cuatro para el que hubiere reincidido dos y así sucesivamente, hasta llegar a cinco veces el valor de la mercancía como monto de la multa para el que hubiere reincidido cuatro veces o más.",
+   "delta_type": "PENALTY_MODIFIED",
+   "action_required": "Actualizar la escala de multas por reincidencia en el manual de compliance: el primer reincidente pasa de 2× a 3× el valor de la mercancía. Verificar el historial de infracciones de clientes representados para identificar posibles reincidentes y advertirles del incremento de exposición."
+  },
+  {
+   "clause_ref": "Art. 189 – Nuevos plazos para que el Ministerio Público comunique hechos a Aduanas (30 días / 5 días hábiles urgente)",
+   "page_v1": 60,
+   "page_v2": 60,
+   "verbatim_before": "La representación y defensa del Fisco en las investigaciones penales relativas a ese delito y en los procesos que se incoen corresponderán sólo al Director Nacional, por sí o por medio de mandatario, cuando la denuncia o querella fuere presentada por el Servicio, o sólo al Consejo de Defensa del Estado, en su caso.",
+   "verbatim_after": "La representación y defensa del Fisco en las investigaciones penales relativas a ese delito y en los procesos que se incoen corresponderá sólo al Director Nacional, por sí o por medio de mandatario, cuando la denuncia o querella fuere presentada por el Servicio, o sólo al Consejo de Defensa del Estado, en su caso. En los casos en que el Ministerio Público tome conocimiento de hechos que revistan carácter del delito de contrabando lo comunicará sin más trámite al Servicio Nacional de Aduanas, para que éste último presente denuncia o querella o manifieste fundadamente su decisión en contrario, dentro del plazo de 30 días corridos, contado desde la recepción de la comunicación. El Ministerio Público podrá reducir el plazo a 5 días hábiles cuando considere que la demora pone en riesgo el éxito de la investigación.",
+   "delta_type": "DEADLINE_SHORTENED",
+   "action_required": "Establecer un protocolo interno de respuesta urgente: si Aduanas recibe comunicación del Ministerio Público sobre hechos de contrabando, el plazo para decidir denuncia/querella es de 30 días corridos (reducible a 5 días hábiles). Designar un responsable de guardia legal para gestionar estas comunicaciones y evitar que el silencio habilite al MP a actuar de oficio."
+  },
+  {
+   "clause_ref": "Art. 189 – Ampliación de causales de improcedencia del convenio extintivo de acción penal (de 1 a 8 causales)",
+   "page_v1": 60,
+   "page_v2": 60,
+   "verbatim_before": "La facultad de Aduanas de celebrar los convenios a que se refiere el inciso anterior no procederá tratándose de contrabando de mercancía afecta a tributación especial o adicional si su valor excede de 25 unidades tributarias mensuales, y se extinguirá una vez que el Ministerio Público formalice la investigación de conformidad al Párrafo 5º, del Título I, del Libro Segundo del Código Procesal Penal. Todo lo cual se entiende sin perjuicio de la procedencia de los acuerdos reparatorios a que se refiere el artículo 241 del mismo Código.",
+   "verbatim_after": "La facultad de Aduanas de celebrar los convenios a que se refiere el inciso anterior no procederá tratándose de los siguientes casos: 1. Contrabando de mercancía afecta a tributación especial o adicional, si su valor excede de 25 unidades tributarias mensuales. 2. Cuando el Ministerio Público haya puesto en conocimiento de los hechos, según el inciso cuarto, a menos que medie una autorización expresa de dicho organismo. 3. Respecto de los delitos en contra de la propiedad intelectual e industrial, cuando el titular del derecho ejerza acciones penales. 4. Contrabando de armas, cuando se trate de cualquiera de los artefactos señalados por los artículos 2, 3 y 3 A de la ley N° 17.798, sobre control de armas, cuando su importación se realice en contravención a lo señalado en las disposiciones pertinentes. 5. Cuando se trate del delito de contrabando, como delito base de lavado de activos. 6. Cuando se trate del delito establecido en el artículo 168 bis de esta Ordenanza. 7. Cuando un funcionario público hubiere tenido participación en el delito de contrabando. 8. Cuando por la entidad de los hechos, sus características y/o la reincidencia del infractor se estime pertinente o conveniente iniciar la persecución penal o persistir en la ya iniciada, o cuando el Ministerio Público así lo requiera.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Actualizar el protocolo de gestión de contingencias penales: la vía del convenio extintivo ya no está disponible en 7 nuevas causales adicionales (lavado de activos, armas, propiedad intelectual, art. 168 bis, funcionario público, entidad de los hechos, reincidencia). Informar a clientes con operaciones en estas categorías que la negociación extrajudicial ya no es una opción disponible."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerente de Compliance / Asesor Legal",
+   "payload": {
+    "subject": "URGENTE: Entrada en vigor Ley 21632 (23-NOV-2023) – Actualización obligatoria de protocolos aduaneros",
+    "body": "Estimado/a,\n\nLes informamos que desde el 23 de noviembre de 2023 rige la Ley 21632, que modifica sustancialmente la Ordenanza de Aduanas (DFL 30). Los cambios críticos que requieren acción inmediata son:\n\n1. NUEVO DELITO (Art. 168 bis): El transporte de efectivo o instrumentos negociables al portador superior a USD 10.000 sin declarar a Aduanas constituye delito de contrabando con retención inmediata de fondos y acción penal obligatoria. Alertar a todos los clientes que realicen este tipo de operaciones.\n\n2. MULTAS AUMENTADAS (Art. 178): La multa mínima por contrabando/fraude sube de 1× a 2× el valor de la mercancía. Los umbrales de UTM se elevan: tramo 1 pasa de 10 a 20 UTM; tramo 2 pasa de 25 a 125 UTM. En reincidencia, el primer reincidente pasa de 2× a 3× el valor.\n\n3. CONVENIO EXTINTIVO RESTRINGIDO (Art. 189): Se agregan 7 nuevas causales de improcedencia del convenio extintivo de acción penal, incluyendo lavado de activos, armas, propiedad intelectual y contrabando de efectivo (art. 168 bis).\n\n4. PLAZO DE RESPUESTA AL MP (Art. 189): Si el Ministerio Público comunica hechos de contrabando, Aduanas tiene 30 días corridos para decidir (reducible a 5 días hábiles en casos urgentes). El silencio habilita al MP a actuar de oficio.\n\nSe requiere actualización urgente de manuales, matrices de riesgo y contratos de agencia. Favor confirmar recepción y plan de acción.\n\nSaludos,"
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Agente de Aduanas / Operador de Comercio Exterior",
+   "payload": {
+    "title": "Checklist de compliance Ley 21632 – Actualización operativa urgente",
+    "item_label": "Ítems a verificar y actualizar por la entrada en vigor de la Ley 21632 (desde 23-NOV-2023)",
+    "body": "☐ 1. Actualizar referencia normativa en todos los documentos internos: reemplazar 'Ley 21582' por 'Ley 21632' (vigente desde 23-NOV-2023).\n☐ 2. Incorporar en el protocolo de due diligence la verificación de origen lícito de mercancías (art. 168 nuevo inciso).\n☐ 3. Emitir alerta a clientes que transporten efectivo o instrumentos negociables al portador: declarar obligatoriamente montos superiores a USD 10.000 (art. 168 bis + Ley 19.913 art. 4°).\n☐ 4. Actualizar matriz de exposición económica con nuevas multas mínimas: 2× (antes 1×) y nuevos umbrales 20 UTM / 125 UTM (antes 10 UTM / 25 UTM).\n☐ 5. Revisar pólizas de seguro de responsabilidad civil profesional para verificar cobertura del nuevo rango de multas.\n☐ 6. Actualizar escala de reincidencia: primer reincidente ahora paga mínimo 3× (antes 2×) el valor de la mercancía.\n☐ 7. Designar responsable legal de guardia para gestionar comunicaciones del Ministerio Público (plazo 30 días corridos / 5 días hábiles urgente).\n☐ 8. Revisar cartera de clientes con operaciones en categorías excluidas del convenio extintivo: lavado de activos, armas (Ley 17.798 arts. 2, 3 y 3A), propiedad intelectual/industrial, efectivo >USD 10.000, funcionarios públicos.\n☐ 9. Actualizar manual de exportaciones: nueva multa mínima de 2× valor aduanero por declaración falsa; tramo agravado para mercancías >150 UTM.\n☐ 10. Eliminar referencia al tope de 206 UTM para multa cuando no se acredita valor de mercancía (suprimido en art. 172)."
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Gerente de Compliance / Director de Operaciones",
+   "payload": {
+    "title": "VENCIMIENTO: Fin de vigencia versión Ley 21632 – Verificar nueva versión vigente",
+    "due_date": "2024-10-23",
+    "body": "La versión analizada de la Ordenanza de Aduanas (Ley 21632) tiene Fin de Vigencia el 23-OCT-2024. A partir de esa fecha puede entrar en vigor una nueva modificación. Programar revisión comparativa de la siguiente versión del DFL 30 con al menos 30 días de anticipación (fecha sugerida de revisión: 23-SEP-2024) para identificar nuevos cambios operativos antes de su entrada en vigor."
+   }
+  }
+ ]
+}

@@ -6,8 +6,10 @@ from pathlib import Path
 import fitz
 
 from norma.models import TeamProfile, WatchSource
+from norma.ports import FetchResult
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples"
+SAMPLE_SOURCES = Path(__file__).resolve().parent / "fixtures" / "sources.samples.yaml"
 
 
 def make_pdf(pages: list[list[str]], footer: str | None = None) -> bytes:
@@ -51,7 +53,7 @@ class QueueConnector:
         self.calls += 1
         if self.on_fetch:
             self.on_fetch(source)
-        return self.items[idx], f"fake://{idx}"
+        return FetchResult(self.items[idx], f"fake://{idx}")
 
 
 class FixedRegistry:

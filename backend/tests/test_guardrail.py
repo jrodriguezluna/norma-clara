@@ -114,3 +114,81 @@ def test_empty_side_rule(a, b, q, q_in_a):
                "delta_type": "REQUIREMENT_REMOVED"}
     v2 = verify(removed, {1: a}, {1: b}, a, b)
     assert (v2.score_after == 100) == (flatten(quote) not in flatten(b))
+
+
+# --- Página contigua (Req. 8.12) ------------------------------------------------
+
+WORDS_A = st.text(alphabet="abcdefghij", min_size=2, max_size=8)
+WORDS_B = st.text(alphabet="qrstuvwxyz", min_size=2, max_size=8)
+ALTERED = "987654321"  # nunca aparece en las páginas generadas
+
+
+def _change(quote: str, page: int = 1) -> dict:
+    return {
+        "verbatim_before": quote,
+        "verbatim_after": quote,
+        "page_v1": page,
+        "page_v2": page,
+        "delta_type": "OTHER_OPERATIONAL",
+    }
+
+
+# Feature: norma-clara, Property 10: Puntaje de cita exacta y rango (página contigua)
+@settings(max_examples=100)
+@given(st.lists(WORDS_A, min_size=4, max_size=30), st.data())
+def test_quote_in_next_or_crossing_page_scores_100(words, data):
+    """Una cita dentro de la página p+1, o que cruza el salto p|p+1, obtiene 100."""
+    k = data.draw(st.integers(min_value=1, max_value=len(words) - 1))
+    page1, page2 = " ".join(words[:k]), " ".join(words[k:])
+    assume(page1 != page2)
+    # dentro de p+1
+    i = data.draw(st.integers(min_value=0, max_value=len(words) - k - 1))
+    j = data.draw(st.integers(min_value=i + 1, max_value=len(words) - k))
+    inside = " ".join(words[k + i : k + j])
+    assume(score(inside, page1).score < 92)
+    s = score(inside, page1, page2)
+    assert s.score == 100 and s.page_offset == 1
+    # cruza el salto
+    a = data.draw(st.integers(min_value=0, max_value=k - 1))
+    b = data.draw(st.integers(min_value=k + 1, max_value=len(words)))
+    crossing = " ".join(words[a:b])
+    assert score(crossing, page1, page2).score == 100
+    pages = {1: page1, 2: page2}
+    assert verify(_change(crossing), pages, pages, page1 + page2, page1 + page2).citation_verified
+
+
+# Feature: norma-clara, Property 11: Verificación exige ambas citas sobre el umbral (página contigua)
+@settings(max_examples=100)
+@given(st.lists(WORDS_A, min_size=6, max_size=30), st.integers(min_value=0, max_value=25))
+def test_altered_number_in_contiguous_page_does_not_verify(words, pos):
+    """Un número alterado sigue sin verificar aunque el resto de la cita esté en la página contigua."""
+    k = len(words) // 2
+    page1, page2 = " ".join(words[:k]), " ".join(words[k:] + ["Plazo", "30"])
+    original = " ".join(words[k:] + ["Plazo", "30"])
+    altered = original.replace("30", ALTERED)
+    s = score(altered, page1, page2)
+    assert s.score <= 91 and s.numeric_mismatch
+    pages = {1: page1, 2: page2}
+    assert not verify(_change(altered), pages, pages, page1 + page2, page1 + page2).citation_verified
+
+
+# Feature: norma-clara, Property 10: Puntaje de cita exacta y rango (páginas lejanas)
+@settings(max_examples=100)
+@given(
+    st.lists(WORDS_A, min_size=3, max_size=15),
+    st.lists(WORDS_A, min_size=3, max_size=15),
+    st.lists(WORDS_B, min_size=4, max_size=15),
+)
+def test_quote_two_pages_away_does_not_verify(w1, w2, w3):
+    """Una cita de la página p+2 no verifica cuando se cita la página p."""
+    page1, page2, page3 = " ".join(w1), " ".join(w2), " ".join(w3)
+    pages = {1: page1, 2: page2, 3: page3}
+    assert score(page3, page1, page2).score < 92
+    assert not verify(_change(page3, 1), pages, pages, " ".join(pages.values()), " ".join(pages.values())).citation_verified
+    # la misma cita sí verifica si el modelo cita su página real
+    assert verify(_change(page3, 3), pages, pages, "", "").citation_verified
+
+
+def test_last_page_has_no_contiguous_page():
+    assert score("hola mundo", "otra cosa", None).score < 92
+    assert score("hola mundo", None, "hola mundo").score == 0

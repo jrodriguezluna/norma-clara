@@ -1,4 +1,6 @@
-# Casos de muestra
+# Casos de muestra (solo pruebas automáticas)
+
+> Estos casos **no se cargan en la demo pública**. La `v2` de los casos 2 y 3 es una variante generada por script a partir del PDF oficial, útil para probar el embudo, pero no es una versión publicada. La demo pública vigila fuentes oficiales reales (`config/sources.demo.yaml`) con su historial real (`config/history.demo.yaml`, PDFs en `history/`).
 
 Todos los PDFs base son documentos oficiales del **Servicio Nacional de Aduanas de Chile**, descargados el 13-12-2026 desde la página [Resoluciones 2026](https://www.aduana.cl/resoluciones-2026/aduana/2026-01-08/103441.html). Las variantes se derivan de esos PDFs con scripts reproducibles; no hay documentos escritos a mano.
 
@@ -24,3 +26,17 @@ Todos los PDFs base son documentos oficiales del **Servicio Nacional de Aduanas 
   La Resolución 98-2026-00599 es en sí una resolución modificatoria del Compendio de Normas Aduaneras. La variante `v2` **simula** una modificación posterior del mismo tipo (plazos y porcentajes), con fechas posteriores a la evaluación del jurado; no corresponde a una resolución publicada. Para usar una modificatoria real, reemplaza `v2_modified.pdf` por el PDF oficial y actualiza `backend/norma/analysis/fixtures/case_3.json`.
 
 `samples/` se incluye en el paquete de Lambda para que la demo en línea no dependa de la disponibilidad del portal de Aduanas.
+
+## Historial real de la demo (`history/` y `config/history.demo.yaml`)
+
+| Fuente | Obtención | Versiones |
+| :-- | :-- | :-- |
+| Ordenanza de Aduanas (idNorma 238919) | Exportación PDF de BCN Ley Chile por fecha de vigencia, descargada el 13-12-2026 | 8, del 07-07-2023 al 01-11-2026 |
+| Ley 19.886 (idNorma 213004) | Ídem | 4, del 12-12-2024 al 01-11-2026 |
+| Ley 21.131 (idNorma 1127890) | Ídem | 3, del 17-05-2019 al 21-01-2020 |
+| Código del Trabajo, edición DT | Capturas de Wayback Machine (sufijo `id_`) de `https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf` | 4 ediciones: 1-09, 1-10, 7-10 y 2-11-2026 |
+
+- Cada versión declara `published_at`, `origin_url`, `origin_note` y `sha256` en `config/history.demo.yaml`. Los PDF de BCN se guardan en `history/` porque la exportación incluye la fecha de generación y sus bytes cambian cada día.
+- Validación de cada PDF: cabecera `%PDF`, `%%EOF`, páginas y caracteres extraídos (`backend/scripts/bcn_history.py`).
+- Una primera exportación de la Ley 19.886 con vigencia 17-10-2026 llegó vacía (1 página, 0 caracteres). Esa fecha ya no figura en los metadatos de vigencias de BCN, por lo que no forma parte del historial.
+- Condiciones de uso de BCN: los servicios web de Ley Chile ofrecen una API con clave (API-KEY) y límites de uso. La exportación que usa Norma Clara es la del sitio público. La vigilancia programada consulta solo los metadatos de 3 normas cada 6 horas y descarga una exportación únicamente cuando aparece una vigencia nueva. **Pendiente**: solicitar la API-KEY de BCN para una instalación de producción.

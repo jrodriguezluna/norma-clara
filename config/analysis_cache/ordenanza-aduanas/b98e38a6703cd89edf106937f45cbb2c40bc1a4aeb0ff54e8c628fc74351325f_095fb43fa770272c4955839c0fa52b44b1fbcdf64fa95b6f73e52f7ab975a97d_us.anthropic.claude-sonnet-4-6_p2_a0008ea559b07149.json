@@ -1,0 +1,77 @@
+{
+ "is_substantive_change": true,
+ "severity": "HIGH",
+ "summary_title": "Ley 21761 amplía sanciones por falsedad en exportaciones: nuevo delito para usuarios de certificaciones falsas y funcionarios públicos cómplices",
+ "business_impact": "El Art. 169 ahora sanciona explícitamente a quienes hagan USO MALICIOSO de certificaciones o análisis falsos (no solo a quienes los falsifiquen), y amplía el último inciso para incluir el \"origen\" como elemento declarado falsamente. Adicionalmente, el nuevo Art. 169 bis tipifica como autor del mismo delito al empleado público que facilite los delitos de los Arts. 168, 168 bis y 169. Para un importador/agente de aduanas esto significa: (1) presentar o utilizar un certificado de origen, análisis de laboratorio u otro documento de soporte que resulte falso —aunque el agente no lo haya falsificado— puede configurar el tipo penal con penas de presidio menor grado medio a mayor grado mínimo y multa de 2 a 5 veces el valor aduanero; (2) cualquier funcionario aduanero que colabore queda expuesto a la misma pena, lo que eleva el riesgo reputacional y de responsabilidad solidaria en operaciones con terceros. La versión vigente es la v2 (Ley 21761), en vigor desde el 17-SEP-2025 hasta el 31-OCT-2026.",
+ "risk_category": "GARANTIA_Y_MULTAS",
+ "changes": [
+  {
+   "clause_ref": "Art. 169, inciso 4 (nuevo) — uso malicioso de certificaciones o análisis falsos",
+   "page_v1": 54,
+   "page_v2": 54,
+   "verbatim_before": "Con las mismas penas señaladas en el inciso anterior serán castigados quienes falsifiquen material o ideológicamente certificaciones o análisis exigidos para establecer el origen, peso, cantidad o contenido de las mercancías de exportación. Se castigará, asimismo, con las mismas penas indicadas en los incisos anteriores, a aquellos consignantes de mercancías que salen del país, que presenten documentos falsos, adulterados o parcializados, para servir de base a la confección de las declaraciones, determinándose a través de ellos la clasificación o valor de las mercancías.",
+   "verbatim_after": "Con las mismas penas señaladas en el inciso anterior serán castigados quienes falsifiquen material o ideológicamente certificaciones o análisis exigidos para establecer el origen, peso, cantidad o contenido de las mercancías de exportación. Idénticas sanciones se impondrá a quienes hagan uso malicioso de estas certificaciones o análisis falsos. Se castigará, asimismo, con las mismas penas indicadas en los incisos anteriores, a aquellos consignantes de mercancías que salen del país, que presenten documentos falsos, adulterados o parcializados, para sustentar o servir de base a la confección de las declaraciones, determinándose a través de ellos el origen, la clasificación o valor de las mercancías.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Revisar el protocolo interno de verificación de certificados de origen y análisis de laboratorio utilizados en exportaciones. Incorporar en el checklist de despacho una validación de autenticidad de cada certificado antes de presentarlo a Aduana, dado que el mero uso malicioso del documento falso ya configura el tipo penal. Actualizar contratos con proveedores de certificaciones para incluir cláusula de responsabilidad y declaración de autenticidad."
+  },
+  {
+   "clause_ref": "Art. 169, último inciso — incorporación de 'origen' como elemento declarado falsamente",
+   "page_v1": 54,
+   "page_v2": 54,
+   "verbatim_before": "para servir de base a la confección de las declaraciones, determinándose a través de ellos la clasificación o valor de las mercancías.",
+   "verbatim_after": "para sustentar o servir de base a la confección de las declaraciones, determinándose a través de ellos el origen, la clasificación o valor de las mercancías.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Verificar que todos los documentos de origen (certificados de origen preferencial, declaraciones de origen en factura) que sustentan declaraciones de exportación sean auténticos y estén correctamente emitidos. El 'origen' queda ahora expresamente incluido como elemento cuya falsedad activa las penas del Art. 169."
+  },
+  {
+   "clause_ref": "Art. 169 bis (nuevo) — responsabilidad penal del empleado público facilitador",
+   "page_v1": 54,
+   "page_v2": 54,
+   "verbatim_before": "",
+   "verbatim_after": "Artículo 169 bis.- El empleado público que, en el ejercicio de sus funciones, facilite el delito previsto y sancionado en los artículos 168, 168 bis y 169 de esta Ordenanza, será sancionado como autor del mismo delito.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Informar al equipo de cumplimiento y a los agentes de aduanas que cualquier coordinación con funcionarios aduaneros que pudiera interpretarse como facilitación de los delitos de los Arts. 168, 168 bis y 169 expone a dichos funcionarios a penas de autor. Revisar los canales de comunicación con Aduana para asegurar que no existan prácticas que puedan calificarse como facilitación. Considerar incluir este riesgo en la matriz de riesgos de compliance."
+  },
+  {
+   "clause_ref": "Encabezado del documento — cambio de versión vigente (Ley 21761, vigencia 17-SEP-2025 a 31-OCT-2026)",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Tipo Versión: Intermedio De : 11-JUL-2025 Inicio Vigencia: 11-JUL-2025 Fin Vigencia: 16-SEP-2025 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 11-JUL-2025 Ley 21755 Url Corta: https://bcn.cl/8I0e15",
+   "verbatim_after": "Tipo Versión: Intermedio De : 17-SEP-2025 Inicio Vigencia: 17-SEP-2025 Fin Vigencia: 31-OCT-2026 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 17-SEP-2025 Ley 21761 Url Corta: https://bcn.cl/7tLHMm",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Actualizar en los sistemas internos de gestión documental la referencia normativa vigente a 'DFL 30 — Ley 21761, vigente desde 17-SEP-2025 hasta 31-OCT-2026'. Reemplazar el enlace BCN almacenado (https://bcn.cl/8I0e15) por el nuevo (https://bcn.cl/7tLHMm) en plantillas, manuales y contratos que citen la Ordenanza de Aduanas."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Jefe de Compliance / Agente de Aduanas",
+   "payload": {
+    "title": "Checklist de verificación de autenticidad de certificados en exportaciones (Art. 169 reformado — Ley 21761)",
+    "item_label": "Validar autenticidad y uso lícito de certificados de origen y análisis de laboratorio antes de presentar declaración de exportación",
+    "body": "Desde el 17-SEP-2025 (Ley 21761), el uso malicioso de certificaciones o análisis falsos configura el mismo delito que su falsificación (Art. 169, nuevo inciso). Adicionalmente, el 'origen' queda expresamente incluido como elemento cuya falsedad activa las penas. Pasos a verificar: (1) Confirmar emisor autorizado del certificado de origen. (2) Cotejar datos del certificado con la factura comercial y el DUS. (3) Archivar evidencia de la verificación en el expediente de despacho. (4) Obtener declaración escrita de autenticidad del proveedor del certificado cuando sea de terceros."
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerente Legal / Director de Operaciones",
+   "payload": {
+    "subject": "ALERTA NORMATIVA URGENTE — Ley 21761 amplía sanciones penales en exportaciones (Art. 169 y nuevo Art. 169 bis) — Acción requerida antes del 17-SEP-2025",
+    "body": "Estimado/a,\n\nLes informamos que la Ley 21761, vigente desde el 17 de septiembre de 2025, introduce dos modificaciones sustantivas a la Ordenanza de Aduanas (DFL 30) con impacto directo en nuestras operaciones de exportación:\n\n1. ART. 169 AMPLIADO: Se incorpora un nuevo inciso que sanciona con presidio menor grado medio a mayor grado mínimo y multa de 2 a 5 veces el valor aduanero a quienes hagan USO MALICIOSO de certificaciones o análisis falsos (no solo a quienes los falsifiquen). Asimismo, el 'origen' queda expresamente incluido como elemento cuya falsedad activa las penas.\n\n2. NUEVO ART. 169 BIS: El empleado público que facilite los delitos de los Arts. 168, 168 bis y 169 será sancionado como autor del mismo delito.\n\nACCIONES REQUERIDAS:\n- Revisar y actualizar el protocolo de verificación de certificados de origen y análisis de laboratorio.\n- Actualizar contratos con proveedores de certificaciones para incluir cláusula de responsabilidad y declaración de autenticidad.\n- Incorporar el Art. 169 bis en la matriz de riesgos de compliance y en los programas de capacitación del equipo.\n\nSolicitamos aprobación para implementar las medidas descritas a la brevedad.\n\nQuedamos a disposición para cualquier consulta."
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Jefe de Compliance / Agente de Aduanas",
+   "payload": {
+    "title": "Entrada en vigor Ley 21761 — Nuevas sanciones Art. 169 y Art. 169 bis Ordenanza de Aduanas",
+    "due_date": "2025-09-17",
+    "body": "A partir de esta fecha rige la versión v7 de la Ordenanza de Aduanas (DFL 30) modificada por Ley 21761. Verificar que: (1) El checklist de autenticidad de certificados esté operativo. (2) Los contratos con proveedores de certificaciones estén actualizados. (3) La referencia normativa en sistemas internos y plantillas haya sido actualizada a Ley 21761 / URL: https://bcn.cl/7tLHMm. (4) El equipo haya sido capacitado sobre el nuevo Art. 169 bis (responsabilidad del empleado público facilitador). Vigencia de esta versión: 17-SEP-2025 al 31-OCT-2026."
+   }
+  }
+ ],
+ "noise_reason": null
+}

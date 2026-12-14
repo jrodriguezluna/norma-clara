@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 
 import fitz  # PyMuPDF
@@ -78,6 +79,32 @@ def pages_needing_ocr(char_counts: list[int]) -> tuple[list[int], str | None]:
 
 
 PARAGRAPH_GAP_RATIO = 0.9
+SUPERSCRIPT_FLAG = 1  # bit de superíndice en los spans de PyMuPDF
+_FOOTNOTE_MARK_RE = re.compile(r"\s*\d{1,4}\s*")
+
+
+def is_footnote_mark(span: dict) -> bool:
+    """Span en superíndice compuesto solo por dígitos: número de nota al pie.
+
+    Las ediciones con notas (p. ej. el Código del Trabajo de la DT) renumeran
+    todas las notas cuando se agrega una; sin esta regla cada llamada de nota
+    aparece como un cambio (Req. 4.8).
+    """
+    return bool(span.get("flags", 0) & SUPERSCRIPT_FLAG) and bool(_FOOTNOTE_MARK_RE.fullmatch(span.get("text", "")))
+
+
+def _blocks_without_marks(page: "fitz.Page") -> dict[int, str]:
+    """Texto, sin llamadas de nota, de los bloques que tienen alguna (por número de bloque)."""
+    out: dict[int, str] = {}
+    for block in page.get_text("dict")["blocks"]:
+        if block.get("type") != 0:
+            continue
+        spans = [s for line in block["lines"] for s in line["spans"]]
+        if not any(is_footnote_mark(s) for s in spans):
+            continue
+        lines = ["".join(s["text"] for s in line["spans"] if not is_footnote_mark(s)) for line in block["lines"]]
+        out[block["number"]] = "\n".join(lines)
+    return out
 
 
 def _page_text(page: "fitz.Page") -> str:
@@ -85,13 +112,15 @@ def _page_text(page: "fitz.Page") -> str:
 
     Los bloques se unen con un salto de línea; si el espacio vertical entre dos
     bloques supera ~una línea de texto, se inserta una línea en blanco para
-    marcar el cambio de párrafo.
+    marcar el cambio de párrafo. Los bloques con llamadas de nota al pie se
+    reemplazan por su texto sin ellas; el resto queda igual que en modo `blocks`.
     """
     blocks = [b for b in page.get_text("blocks", sort=True) if len(b) > 6 and b[6] == 0]
+    cleaned = _blocks_without_marks(page)
     out: list[str] = []
     prev = None
     for b in blocks:
-        text = b[4].rstrip("\n")
+        text = cleaned.get(b[5], b[4]).rstrip("\n")
         if prev is not None:
             n_lines = max(1, prev[4].rstrip("\n").count("\n") + 1)
             line_h = max(1.0, (prev[3] - prev[1]) / n_lines)

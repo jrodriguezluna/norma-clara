@@ -2,13 +2,21 @@
 from __future__ import annotations
 
 import json
+import re
+from collections import Counter
 from dataclasses import asdict, dataclass, field, replace
 from difflib import SequenceMatcher
 
 from .normalizer import Para
 
 CONTEXT_PARAS = 2
-MAX_HUNK_CHARS = 24_000
+MAX_HUNK_CHARS = 24_000  # ciclo manual (25 s)
+MAX_HUNK_CHARS_LONG = 100_000  # vigilancia programada y Carga_Historica (120 s)
+
+
+def hunk_char_limit(mode: str) -> int:
+    """Límite de caracteres enviados a la Etapa 2 según el modo (Req. 6.6)."""
+    return MAX_HUNK_CHARS if mode == "manual" else MAX_HUNK_CHARS_LONG
 
 
 @dataclass(frozen=True)
@@ -76,6 +84,104 @@ def diff(prev: list[Para], curr: list[Para]) -> list[Hunk]:
             )
         )
     return hunks
+
+
+_WS_RE = re.compile(r"\s+")
+
+
+def _squash(text: str) -> str:
+    return _WS_RE.sub("", text)
+
+
+def is_reflow(hunk: Hunk) -> bool:
+    """El Hunk solo cambia espacios y cortes de línea, página o párrafo."""
+    return _squash(hunk.removed_text) == _squash(hunk.added_text)
+
+
+def _take_unmoved(paras: tuple[str, ...], budget: Counter[str]) -> list[str]:
+    kept: list[str] = []
+    for p in paras:
+        k = _squash(p)
+        if budget[k] > 0:
+            budget[k] -= 1
+        else:
+            kept.append(p)
+    return kept
+
+
+REFLOW_GAP_PARAS = CONTEXT_PARAS  # párrafos iguales que pueden separar Hunks de un mismo reflujo
+
+
+def _clusters(hunks: list[Hunk]) -> list[list[int]]:
+    """Índices de Hunks vecinos separados por a lo más REFLOW_GAP_PARAS párrafos iguales."""
+    groups: list[list[int]] = []
+    for i, h in enumerate(hunks):
+        if groups:
+            prev = hunks[groups[-1][-1]]
+            gap = h.v2_start - prev.v2_end
+            if 0 <= gap <= REFLOW_GAP_PARAS and h.v1_start - prev.v1_end == gap:
+                groups[-1].append(i)
+                continue
+        groups.append([i])
+    return groups
+
+
+def drop_reflow(hunks: list[Hunk]) -> tuple[list[Hunk], int]:
+    """Descarta los Hunks_de_Reflujo (Req. 29).
+
+    1. Un párrafo eliminado en un Hunk que aparece idéntico (sin contar espacios)
+       como agregado en otro Hunk solo cambió de lugar, por ejemplo a la página
+       siguiente: se quita de ambos lados.
+    2. Hunks vecinos (separados por pocos párrafos iguales) cuyo texto conjunto,
+       incluidos esos párrafos iguales, es el mismo en ambos lados sin contar
+       espacios son un solo reflujo: el diff se ancló en un trozo repetido.
+    3. Si lo que queda de un Hunk es igual en ambos lados sin contar espacios,
+       se descarta. Si no, se conserva solo lo que queda.
+
+    `diff` no cambia: este paso es aparte y no participa del round trip.
+    """
+    removed = Counter(_squash(p) for h in hunks for p in h.removed_paras)
+    added = Counter(_squash(p) for h in hunks for p in h.added_paras)
+    moved = removed & added
+    budget_removed, budget_added = Counter(moved), Counter(moved)
+    residual = [
+        (_take_unmoved(h.removed_paras, budget_removed), _take_unmoved(h.added_paras, budget_added))
+        for h in hunks
+    ]
+    dropped: set[int] = set()
+    for group in _clusters(hunks):
+        if len(group) < 2:
+            continue
+        rem_parts: list[str] = []
+        add_parts: list[str] = []
+        for pos, i in enumerate(group):
+            rem_parts.extend(residual[i][0])
+            add_parts.extend(residual[i][1])
+            if pos + 1 < len(group):
+                gap = hunks[group[pos + 1]].v2_start - hunks[i].v2_end
+                shared = hunks[i].context_after[:gap]  # párrafos iguales en ambos lados
+                rem_parts.extend(shared)
+                add_parts.extend(shared)
+        if _squash("".join(rem_parts)) == _squash("".join(add_parts)):
+            dropped.update(group)
+    kept: list[Hunk] = []
+    for i, h in enumerate(hunks):
+        rem, add = residual[i]
+        if i in dropped or _squash("".join(rem)) == _squash("".join(add)):
+            continue
+        if len(rem) == len(h.removed_paras) and len(add) == len(h.added_paras):
+            kept.append(h)
+        else:
+            kept.append(
+                replace(
+                    h,
+                    removed_text="\n\n".join(rem),
+                    added_text="\n\n".join(add),
+                    removed_paras=tuple(rem),
+                    added_paras=tuple(add),
+                )
+            )
+    return kept, len(hunks) - len(kept)
 
 
 def apply_hunks(prev_texts: list[str], hunks: list[Hunk]) -> list[str]:

@@ -13,7 +13,7 @@ from norma.container import build_container  # noqa: E402
 from norma.demo import upsert_sources  # noqa: E402
 from norma.sources_file import load_sources_file  # noqa: E402
 
-from .helpers import SAMPLES  # noqa: E402
+from .helpers import SAMPLE_SOURCES, SAMPLES  # noqa: E402
 
 
 @pytest.fixture
@@ -24,6 +24,7 @@ def settings(tmp_path: Path) -> Settings:
         local_data_dir=str(tmp_path / "local_data"),
         samples_dir=str(SAMPLES),
         demo_reset_cooldown_s=60,
+        manual_check_cooldown_s=0,
     )
 
 
@@ -34,5 +35,5 @@ def container(settings: Settings):
 
 @pytest.fixture
 def seeded(container):
-    upsert_sources(container.repo, load_sources_file(owner_email="owner@example.com"))
+    upsert_sources(container.repo, load_sources_file(SAMPLE_SOURCES, owner_email="owner@example.com"))
     return container

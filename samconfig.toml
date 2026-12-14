@@ -7,7 +7,7 @@ s3_prefix = "norma-clara"
 region = "us-east-1"
 confirm_changeset = true
 capabilities = "CAPABILITY_IAM"
-parameter_overrides = "AllowedOrigin=\"https://main.example.amplifyapp.com\" DeploymentProfile=\"demo\" SesSender=\"normaclara@soleluna.me\" SesIdentity=\"\" OwnerEmail=\"normaclara@soleluna.me\" BudgetEmail=\"normaclara@soleluna.me\" BedrockModelId=\"us.anthropic.claude-sonnet-4-6\" BedrockBaseModelId=\"anthropic.claude-sonnet-4-6\" DailyEmailCap=\"20\""
+parameter_overrides = "AllowedOrigin=\"https://main.d2qjbpaqafx8ss.amplifyapp.com\" DeploymentProfile=\"demo\" SesSender=\"normaclara@soleluna.me\" SesIdentity=\"\" OwnerEmail=\"normaclara@soleluna.me\" BudgetEmail=\"normaclara@soleluna.me\" BedrockModelId=\"us.anthropic.claude-sonnet-4-6\" BedrockBaseModelId=\"anthropic.claude-sonnet-4-6\" DailyEmailCap=\"20\""
 image_repositories = []
 
 [default.global.parameters]

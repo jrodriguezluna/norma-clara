@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 
 class LocalObjectStore:
+    service_label = "Disco local"  # Recorrido (Req. 40.3)
     def __init__(self, root: str | Path, public_base_url: str = "http://localhost:8000") -> None:
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)

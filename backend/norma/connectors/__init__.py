@@ -8,8 +8,10 @@ from ..ports import Connector, ConnectorError
 class ConnectorRegistry:
     """Selecciona el conector según `connector_type`."""
 
-    def __init__(self, http: Connector, demo: Connector, manual: Connector) -> None:
-        self._by_type = {"CHILE_MP": http, "CHILE_ADUANA": http, "DEMO": demo, "MANUAL": manual}
+    def __init__(self, http: Connector, demo: Connector, manual: Connector, bcn: Connector | None = None) -> None:
+        self._by_type = {"CHILE_MP": http, "CHILE_ADUANA": http, "CHILE_HTTP": http, "DEMO": demo, "MANUAL": manual}
+        if bcn is not None:
+            self._by_type["CHILE_BCN"] = bcn
 
     def for_source(self, source: WatchSource) -> Connector:
         try:

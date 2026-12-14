@@ -14,7 +14,7 @@ import boto3
 from boto3.dynamodb.conditions import Attr, Key
 from botocore.exceptions import ClientError
 
-from ...models import Event, Version, WatchSource, iso_now
+from ...models import CHECK_RUN_TTL_DAYS, CheckRun, Event, Version, WatchSource, iso_now, parse_iso
 
 META_ID = "__meta__"
 
@@ -38,6 +38,7 @@ def _conditional_failed(exc: ClientError) -> bool:
 
 
 class DynamoRepository:
+    service_label = "Amazon DynamoDB"  # Recorrido (Req. 40.3)
     def __init__(
         self,
         sources_table: str,
@@ -45,8 +46,10 @@ class DynamoRepository:
         events_table: str,
         region: str = "us-east-1",
         resource=None,
+        check_runs_table: str = "CheckRuns",
     ) -> None:
         ddb = resource or boto3.resource("dynamodb", region_name=region)
+        self.check_runs = ddb.Table(check_runs_table)
         self.sources = ddb.Table(sources_table)
         self.versions = ddb.Table(versions_table)
         self.events = ddb.Table(events_table)
@@ -126,6 +129,23 @@ class DynamoRepository:
             if not _conditional_failed(exc):
                 raise
 
+    def claim_manual_check(self, source_id: str, now: str, not_after: str) -> bool:
+        try:
+            self.sources.update_item(
+                Key={"source_id": source_id},
+                UpdateExpression="SET last_manual_check_at = :now",
+                ConditionExpression=(
+                    "attribute_exists(source_id) AND (attribute_not_exists(last_manual_check_at) "
+                    "OR attribute_type(last_manual_check_at, :null) OR last_manual_check_at < :limit)"
+                ),
+                ExpressionAttributeValues={":now": now, ":limit": not_after, ":null": "NULL"},
+            )
+            return True
+        except ClientError as exc:
+            if _conditional_failed(exc):
+                return False
+            raise
+
     def incr_noise(self, source_id: str) -> None:
         self.sources.update_item(
             Key={"source_id": source_id},
@@ -185,6 +205,12 @@ class DynamoRepository:
         )
         return Version.model_validate(from_dynamo(items[0])) if items else None
 
+    def list_versions(self, source_id: str) -> list[Version]:
+        items = self._query_all(
+            self.versions, KeyConditionExpression=Key("source_id").eq(source_id), ConsistentRead=True
+        )
+        return sorted((Version.model_validate(from_dynamo(i)) for i in items), key=lambda v: v.version_ts)
+
     # ------------------------------------------------------- metadatos/contadores
     def incr_counter(self, key: str) -> int:
         resp = self.sources.update_item(
@@ -232,6 +258,13 @@ class DynamoRepository:
         events = [Event.model_validate(from_dynamo(i)) for i in items]
         return sorted(events, key=lambda e: (e.created_at, e.event_id), reverse=True)
 
+    def list_events_for_source(self, source_id: str) -> list[Event]:
+        items = self._query_all(
+            self.events, KeyConditionExpression=Key("source_id").eq(source_id), ConsistentRead=True
+        )
+        events = [Event.model_validate(from_dynamo(i)) for i in items]
+        return sorted(events, key=lambda e: (e.created_at, e.event_id))
+
     def transition_action(
         self,
         source_id: str,
@@ -268,6 +301,25 @@ class DynamoRepository:
             if _conditional_failed(exc):
                 return False
             raise
+
+    # --------------------------------------------------------------- revisiones
+    def put_check_run(self, run: CheckRun) -> None:
+        item = to_dynamo(run.model_dump(mode="json"))
+        item.update(
+            pk="RUN",
+            sk=f"{run.started_at}#{run.run_id}",
+            expires_at=int(parse_iso(run.started_at).timestamp()) + CHECK_RUN_TTL_DAYS * 86400,
+        )
+        self.check_runs.put_item(Item=item)
+
+    def list_check_runs(self, before: str | None = None, limit: int = 200) -> list[CheckRun]:
+        cond = Key("pk").eq("RUN") & Key("sk").lt(before or "9999")
+        resp = self.check_runs.query(KeyConditionExpression=cond, ScanIndexForward=False, Limit=limit)
+        fields = set(CheckRun.model_fields)
+        return [
+            CheckRun.model_validate({k: v for k, v in from_dynamo(i).items() if k in fields})
+            for i in resp.get("Items", [])
+        ]
 
     # ------------------------------------------------------------ reinicio demo
     def delete_source_data(self, source_id: str) -> None:

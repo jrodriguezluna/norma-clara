@@ -17,6 +17,9 @@ NUMERIC_TOKEN_RE = re.compile(r"\d+(?:[.,/:-]\d+)*%?")
 class QuoteScore:
     score: float
     numeric_mismatch: bool = False
+    # 0 = la cita se verificó en la página citada (o cruzando hacia la siguiente);
+    # 1 = se verificó solo en la página siguiente (Req. 8.12).
+    page_offset: int = 0
 
 
 @dataclass(frozen=True)
@@ -26,6 +29,8 @@ class Verification:
     score_after: float
     numeric_mismatch_before: bool
     numeric_mismatch_after: bool
+    page_offset_before: int = 0
+    page_offset_after: int = 0
 
     @property
     def verification_score(self) -> float:
@@ -40,12 +45,8 @@ def numeric_tokens(text: str) -> list[str]:
     return NUMERIC_TOKEN_RE.findall(text)
 
 
-def score(quote: str, page_text: str | None) -> QuoteScore:
-    """Puntaje 0..100 de una cita contra el texto de su página."""
-    if page_text is None:
-        return QuoteScore(0.0)
-    q = flatten(quote)
-    p = flatten(page_text)
+def _score_window(q: str, p: str) -> QuoteScore:
+    """Puntaje de una cita ya aplanada contra una ventana de texto ya aplanada."""
     if not q or not p:
         return QuoteScore(0.0)
     if q in p:
@@ -64,6 +65,43 @@ def score(quote: str, page_text: str | None) -> QuoteScore:
         if any(t not in window_tokens for t in tokens):
             return QuoteScore(min(value, NUMERIC_MISMATCH_CAP), numeric_mismatch=True)
     return QuoteScore(min(value, 100.0))
+
+
+def score(quote: str, page_text: str | None, next_page_text: str | None = None) -> QuoteScore:
+    """Puntaje 0..100 de una cita contra la página citada y, si existe, la siguiente.
+
+    Un Hunk largo empieza en una página y sigue en la otra, y el modelo suele citar
+    la página donde empieza. Se prueban tres ventanas: la página citada, la
+    siguiente y la concatenación de ambas (texto que cruza el salto). No se mira
+    ninguna otra página. El umbral y el tope por Token_Numerico son los mismos de
+    siempre en cada ventana (Req. 8.12).
+    """
+    if page_text is None:
+        return QuoteScore(0.0)
+    q = flatten(quote)
+    p = flatten(page_text)
+    if not q or not p:
+        return QuoteScore(0.0)
+    first = _score_window(q, p)
+    if first.score >= 100.0 or next_page_text is None:
+        return first
+    n = flatten(next_page_text)
+    if not n:
+        return first
+    # (puntaje, página efectiva respecto de la citada). La concatenación cruza el salto
+    # y empieza en la página citada. El orden de la lista desempata: página citada,
+    # siguiente, concatenación.
+    candidates = [
+        (first, 0),
+        (_score_window(q, n), 1),
+        (_score_window(q, f"{p} {n}"), 0),
+    ]
+    best_i = max(
+        range(len(candidates)),
+        key=lambda i: (candidates[i][0].score, not candidates[i][0].numeric_mismatch, -i),
+    )
+    best, offset = candidates[best_i]
+    return QuoteScore(best.score, best.numeric_mismatch, offset)
 
 
 def _empty_side_score(other_quote: str, opposite_full_text: str) -> QuoteScore:
@@ -88,12 +126,14 @@ def verify(
     if delta == "NEW_REQUIREMENT_ADDED" and not flatten(before):
         sb = _empty_side_score(after, v1_full)
     else:
-        sb = score(before, v1_pages.get(int(change.get("page_v1", 0))))
+        p1 = int(change.get("page_v1", 0))
+        sb = score(before, v1_pages.get(p1), v1_pages.get(p1 + 1))
 
     if delta == "REQUIREMENT_REMOVED" and not flatten(after):
         sa = _empty_side_score(before, v2_full)
     else:
-        sa = score(after, v2_pages.get(int(change.get("page_v2", 0))))
+        p2 = int(change.get("page_v2", 0))
+        sa = score(after, v2_pages.get(p2), v2_pages.get(p2 + 1))
 
     return Verification(
         citation_verified=sb.score >= THRESHOLD and sa.score >= THRESHOLD,
@@ -101,4 +141,6 @@ def verify(
         score_after=sa.score,
         numeric_mismatch_before=sb.numeric_mismatch,
         numeric_mismatch_after=sa.numeric_mismatch,
+        page_offset_before=sb.page_offset,
+        page_offset_after=sa.page_offset,
     )

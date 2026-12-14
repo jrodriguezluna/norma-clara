@@ -26,6 +26,7 @@ El sistema tiene un principio rector: **el núcleo de compliance es Python puro 
 | D14 | Presupuesto de tiempo impuesto en el cliente: `read_timeout` = presupuesto restante, sin reintentos de botocore, mínimo 5 s por intento y 8 s para el reintento de citas. Lambda API 29 s, Lambda ingesta 600 s. | Con Sonnet, 3 reintentos + reintento de citas no caben en 25 s si no se controlan. | 7.10, 8.7, 20.8 |
 | D15 | Un solo producto con `DEPLOYMENT_PROFILE` (`demo` \| `produccion`): mismo código y mismo template; el perfil solo habilita el reinicio de la demo y el aviso de la Consola. Despliegue single-tenant en la cuenta AWS de cada empresa. | Los documentos de la empresa no salen de su cuenta y no se necesita login ni facturación multi-cliente; la demo pública sigue protegida (sandbox de SES, tope de correos, destinatario fijo). | 23 |
 | D16 | Fuentes declaradas en un Archivo_de_Fuentes YAML que `seed.py` valida completo con `WatchSource` antes de escribir. No se agrega un formulario web para crear fuentes. | Sin autenticación, un endpoint público que crea fuentes permitiría abuso; un archivo versionable basta para una instalación propia. | 24 |
+| D17 | Recorrido medido en el Pipeline y guardado en el Evento; la animación del Frontend solo reproduce esos datos, con una pausa fija declarada como demostrativa. El nombre del servicio sale del adaptador inyectado (`service_label`). | Los jurados ven qué hace cada servicio sin inventar tiempos ni servicios: en Modo_Local la lista dice "SQLite" o "Disco local" y en Modo_AWS "Amazon DynamoDB" o "Amazon S3". | 40 |
 
 ## Architecture
 
@@ -180,8 +181,8 @@ class ActionAdapter(Protocol):
 - **Diff_Engine** (`diff_engine.py`): `diff(prev: list[Para], curr: list[Para]) -> list[Hunk]` con `SequenceMatcher`, contexto de 2 párrafos, truncado a 24.000 caracteres, y `token_reduction_pct`.
 - **Guardrail_de_Citas** (`citation_guardrail.py`):
   - `numeric_tokens(text) -> list[str]` con la expresión `\d+(?:[.,/:-]\d+)*%?`.
-  - `score(quote, page_text) -> QuoteScore(score, numeric_mismatch)`: 100 si es subcadena exacta tras normalizar; si no, `partial_ratio_alignment` da el puntaje y la ventana, y si algún token numérico de la cita no está idéntico en la ventana, el puntaje se limita a 91 con `numeric_mismatch=True`. 0 si la cita está vacía o la página no existe.
-  - `verify(change, v1_pages, v2_pages) -> bool` con umbral 92 y la regla del lado vacío: con `NEW_REQUIREMENT_ADDED` y `verbatim_before` vacío, el lado vacío vale 100 si `verbatim_after` no está en el texto completo de la Versión_Base (simétrico para `REQUIREMENT_REMOVED`).
+  - `score(quote, page_text, next_page_text=None) -> QuoteScore(score, numeric_mismatch, page_offset)`: se evalúan tres ventanas (página citada, página siguiente y ambas concatenadas) y gana el mejor puntaje; a igual puntaje, el que no tiene discrepancia numérica y la ventana más cercana a la página citada. `page_offset = 1` solo si la cita se encontró en la página siguiente (el cambio guarda `verified_page_v1/v2 = página + 1`). En cada ventana, 100 si es subcadena exacta tras normalizar; si no, `partial_ratio_alignment` da el puntaje y la ventana, y si algún token numérico de la cita no está idéntico en la ventana, el puntaje se limita a 91 con `numeric_mismatch=True`. 0 si la cita está vacía o la página citada no existe. Nunca se mira `página + 2`.
+  - `verify(change, v1_pages, v2_pages, v1_full, v2_full) -> bool` con umbral 92 y la regla del lado vacío: con `NEW_REQUIREMENT_ADDED` y `verbatim_before` vacío, el lado vacío vale 100 si `verbatim_after` no está en el texto completo de la Versión_Base (simétrico para `REQUIREMENT_REMOVED`).
 - **Pipeline** (`pipeline.py`): orquesta las 4 etapas, aplica el Presupuesto_de_Tiempo (`Deadline` con `remaining()`; 25 s manual, 120 s programado), emite el log JSON y persiste con escrituras condicionadas. Orden de escritura:
   1. Leer la fuente (`expected_sha = last_sha256`), obtener bytes y calcular SHA-256. Si es igual, actualizar `last_checked_at` y devolver `NO_CHANGE`.
   2. Reutilizar la Versión_Pendiente con el mismo SHA o crear una Versión nueva (`raw/` + `parsed/`), con etiqueta siguiente a la de la Versión_Base.
@@ -304,12 +305,12 @@ Para todo documento `d`, el pipeline sobre `(d, d_con_pie_cambiado)` termina en 
 **Validates: Requirements 6.4**
 
 ### Property 10: Puntaje de cita exacta y rango
-Para todo texto de página `p` y toda subcadena no vacía `q` de `p`, `score(q, p) == 100`. Para toda cita `q` y página `p`, `0 <= score(q, p) <= 100`. Si `q` es vacía o la página no existe, `score == 0` (la excepción del lado vacío se aplica en `verify`, no en `score`).
-**Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.6**
+Para todo texto de página `p` y toda subcadena no vacía `q` de `p`, `score(q, p) == 100`. Para toda cita `q` y página `p`, `0 <= score(q, p) <= 100`. Si `q` es vacía o la página no existe, `score == 0` (la excepción del lado vacío se aplica en `verify`, no en `score`). Con página contigua: toda subcadena de la página `p+1`, o que cruza el salto `p|p+1` (sufijo de `p` + prefijo de `p+1`), obtiene `score(q, p, p+1) == 100`; una cita que solo está en `p+2` o más lejos queda bajo 92 al citar `p`.
+**Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.6, 8.12**
 
 ### Property 11: Verificación exige ambas citas sobre el umbral
-Para todo cambio, `citation_verified` es verdadero si y solo si el puntaje de `verbatim_before` y el de `verbatim_after` son ambos mayores o iguales a 92.
-**Validates: Requirements 8.5**
+Para todo cambio, `citation_verified` es verdadero si y solo si el puntaje de `verbatim_before` y el de `verbatim_after` son ambos mayores o iguales a 92. Con página contigua, un Token_Numerico alterado sigue sin verificar aunque el resto de la cita aparezca en la página siguiente (puntaje ≤ 91 y `numeric_mismatch`).
+**Validates: Requirements 8.5, 8.10, 8.12**
 
 ### Property 12: Identidad de bytes corta en la Etapa 0
 Para todo PDF ya procesado, re-ejecutar el pipeline con los mismos bytes produce `NO_CHANGE` con `stage_stopped = STAGE_0_HASH` sin invocar al Extractor ni al Analizador_Semantico (espías con cero llamadas).
@@ -352,3 +353,221 @@ Para todo par de PDFs distintos `(v1, v2)` y un Analizador_Semantico que falla, 
 **Validates: Requirements 3.5, 7.7, 9.6, 11.5**
 
 Las propiedades usan `event_type`, `stage_stopped` y las interfaces descritas; no se derivan propiedades de criterios de UI, IaC, CORS, despliegue ni scripts, que se cubren con ejemplos, integración y verificación manual.
+
+## Ampliación: fuentes reales, historial y línea de tiempo (Requirements 26 a 39)
+
+### Hallazgos que motivan el diseño
+
+Se probaron 21 pares de versiones reales con el núcleo actual (Ordenanza de Aduanas, Ley 19.886 y Ley 21.131 exportadas desde BCN; Código del Trabajo de la Dirección del Trabajo; condiciones de MicroCompra en Wayback Machine):
+
+| Medición | Resultado | Consecuencia |
+| :-- | :-- | :-- |
+| Hunks que son solo re-paginación | 50% a 92% de los Hunks en BCN (Ordenanza 2024-11 → 2025-01: 59 Hunks, 54 de reflujo) | El cambio real quedaba fuera del límite de 24.000 caracteres. Se descartan los Hunks_de_Reflujo (D18). |
+| Tras descartar reflujo | 15 de 18 pares no vacíos caben completos en 100.000 caracteres; 12 caben en 24.000 | Límite de 100.000 en vigilancia programada y Carga_Historica (D19). |
+| Exportación BCN vacía | Ley 19.886 vigencia 17-10-2026: 1 página, 0 caracteres | Sin protección, se habría reportado la eliminación de toda la ley. Se rechaza (D20). |
+| Tiempo de extracción, 358 páginas | 3,3 s para dos versiones en local | Cabe en el ciclo manual de 25 s en Lambda. |
+| Reforma completa (Ley 19.886 2023-12 → 2024-12) | 212.684 caracteres reales | No cabe ni con 100.000. La historia de esa ley parte en 2024-12-12. |
+| Código del Trabajo (DT), notas al pie | Cada nota nueva renumera todas las llamadas: 448 Hunks entre nov y dic de 2026 | Se quitan las llamadas en superíndice (Req. 4.8). Quedan 68 Hunks por títulos con listas de notas y artículos re-cortados; ese par queda fuera del historial (ver tabla de fuentes). |
+| Resultado final, 18 pares reales | 15 de 18 caben en 24.000 caracteres, 17 en 100.000 | El par nov → dic del Código del Trabajo es el único que se trunca. |
+
+### Decisiones
+
+| # | Decisión | Motivo | Requisitos |
+| :-- | :-- | :-- | :-- |
+| D17 | La demo pública vigila fuentes oficiales reales y carga su historial real con la Carga_Historica. `samples/` queda solo para pruebas. | Las versiones fabricadas no demuestran nada ante el jurado; las de BCN tienen fecha de vigencia oficial. | 26, 30 |
+| D18 | El descarte de Hunks_de_Reflujo es una función aparte (`drop_reflow`) aplicada después de `diff`. | `diff` mantiene su propiedad de reconstrucción; el filtro tiene su propia propiedad. | 29 |
+| D19 | Límite de Hunks por modo: 24.000 caracteres en manual (por los 25 s) y 100.000 en programado y Carga_Historica (120 s). | Con el límite único, 6 de 18 pares reales se truncaban. | 6.6 |
+| D20 | Rechazo por caída de texto mayor al 80% respecto de la Versión_Base. | Una descarga vacía o truncada no debe leerse como derogación. Un umbral relativo no castiga documentos cortos. | 28 |
+| D21 | Conector_BCN consulta primero los metadatos de vigencia y solo descarga si hay una vigencia nueva; si no, reentrega los bytes de la Versión_Base. | La exportación de BCN se genera en cada solicitud; evita descargar 75 páginas cada 6 horas y respeta al portal. | 27 |
+| D22 | Las acciones de Eventos_Importados críticos que no son el último de su fuente pasan a `SUPERSEDED` (solo lectura). El último queda ejecutable. | No se simulan decisiones humanas pasadas, y el jurado puede probar la Consola sobre la versión vigente. Confirmado por el usuario. | 30.5, 36.7 |
+| D23 | La Cache_de_Analisis aplica a todas las fuentes, con clave por SHA de ambas versiones, modelo, `PROMPT_VERSION` y hash del `team_profile`, y se versiona en `config/analysis_cache/` para la demo. | Con `temperature = 0` el mismo par produce el mismo análisis; la carga se puede repetir sin costo y CI puede probar la Carga_Historica sin Bedrock. | 31 |
+| D24 | El reinicio de la demo ya no borra datos: solo devuelve a pendiente las acciones del último crítico de cada fuente. El botón vive en el menú de la etiqueta "Demo pública". Confirmado por el usuario. | Con historial real, borrar y recargar tomaría minutos (no cabe en 29 s) y costaría Bedrock. | 38 |
+| D25 | Revisiones en una tabla nueva `CheckRuns` con TTL de 90 días. La actividad combina Eventos y Revisiones en la API, en memoria. | El volumen esperado es de cientos de elementos; un índice global adicional no se justifica. | 32, 33 |
+| D26 | Línea de tiempo horizontal por fuente; actividad de todas las fuentes en lista vertical. | Ver "Interfaz". | 34, 35 |
+| D27 | Ruta canónica `/fuentes/{source_id}/{version_label}`. `/eventos/{sid}/{eid}` redirige a ella. | Cada versión tiene un enlace compartible; los enlaces antiguos siguen funcionando. | 34.4 |
+
+### Fuentes de la demo pública (confirmadas por el usuario)
+
+| Fuente | Conector | Historial real | Qué muestra |
+| :-- | :-- | :-- | :-- |
+| Ordenanza de Aduanas (DFL 30, idNorma 238919) | `CHILE_BCN` | 8 vigencias, 07-07-2023 a 01-11-2026 | Críticos de aduanas: multa mínima de 10% a 20% (Ley 21.713), notificación electrónica, art. 8 bis |
+| Ley 19.886 de Compras Públicas (idNorma 213004) | `CHILE_BCN` | Vigencias desde 12-12-2024 (4 o 5, según se recupere la del 17-10-2026) | Críticos de licitaciones de cambio puntual |
+| Ley 21.131, pago a 30 días (idNorma 1127890) | `CHILE_BCN` | 3 vigencias, 2019-2020 | Cambios cortos que afectan a proveedores del Estado |
+| Código del Trabajo, edición DT | `CHILE_HTTP` | 4 capturas de Wayback de la misma URL, 26-09-2026 a 13-11-2026 | Ruido real (portada, editor, ISBN) y una errata con nota nueva. Dominio `LABORAL`. La edición de diciembre (Dictamen 593/36) la detectará la primera vigilancia programada; su análisis será parcial (68 bloques) y se evalúa en `docs/evaluacion_historial.md` |
+| Bases Tipo "Ciencia de Datos" (ChileCompra) | `CHILE_HTTP` | Sin versiones nuevas (mismo SHA desde 2023) | Revisiones sin cambios |
+| Anexo 4.1 del Cap. III del Compendio (Aduana) | `CHILE_ADUANA` | Sin versiones nuevas | Revisiones sin cambios |
+| Carga manual de PDF | `MANUAL` | — | Documentos de portales sin URL estable |
+
+El Archivo_de_Historial definitivo se arma con `scripts/bcn_history.py` y descargas verificadas; cada entrada lleva SHA-256.
+
+### Modelo de datos (cambios)
+
+- `WatchSource`: `reference_url` (página oficial para el usuario), `last_manual_check_at`.
+- `Version`: `published_at` (`YYYY-MM-DD`, opcional), `origin_url`, `origin_note`, `char_count`.
+- `Event`: `ingest_mode` (`LIVE` | `SCHEDULED` | `BACKFILL`), `reflow_hunks_dropped`, `hunks_sent`, `hunks_total`, `published_at_v2` y `occurred_at` (desnormalizados para ordenar la actividad sin leer Versiones).
+- `ActionStatus` agrega `SUPERSEDED`. `has_pending_actions` no cambia (solo cuenta `PENDING_APPROVAL`).
+- Resultados de ciclo: se agrega `DOCUMENT_REJECTED`, que no crea Versión ni Evento.
+- Tabla `CheckRuns` (DynamoDB y SQLite): PK `pk = "RUN"`, SK `{started_at}#{run_id}`, atributos `trigger`, `results` (lista de `{source_id, outcome, stage_stopped, event_id}`) y `expires_at` (TTL, 90 días). En SQLite, la limpieza por antigüedad ocurre al escribir.
+- Cache_de_Analisis: `analysis_cache/{source_id}/{sha_v1}_{sha_v2}_{model_id}_{PROMPT_VERSION}_{prompt_hash16}.json`. En modo mock la cache es de solo lectura.
+
+### Componentes
+
+- **Conectores**: `Connector.fetch` devuelve `FetchResult(pdf, origin_url, published_at, origin_note)`. `BcnConnector(http, repo, store)`:
+  1. `GET https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma={id}` → `max(metadatos.vigencias[].desde)`.
+  2. Si es igual a `published_at` de la Versión_Base, lee `raw/` de la Versión_Base.
+  3. Si no, descarga `.../servicios/Consulta/Exportar?...&hddResultadoExportar={id}.{fecha}.0.0%23`.
+  4. Envía `User-Agent: NormaClara/1.0 (+URL del repositorio)`.
+
+  `CHILE_HTTP` reutiliza `HttpConnector` y lee `Last-Modified`.
+- **Núcleo**:
+  - `diff_engine.drop_reflow(hunks) -> (kept, dropped_count)`: quita los párrafos movidos (idénticos sin espacios en el lado opuesto de otro Hunk), descarta los grupos de Hunks vecinos cuyo texto conjunto es igual y los Hunks que quedan iguales sin espacios.
+  - `extractor._page_text` quita las llamadas de nota al pie (superíndice solo con dígitos) leyendo `get_text("dict")` solo para los bloques que las tienen; el resto del texto queda byte a byte igual al modo `blocks` (verificado en los PDF de `samples/` y en 6 documentos reales).
+  - `pipeline.reject_document(chars_new, chars_base) -> bool`, como función pura.
+- **Pipeline**:
+  - `run(source_id, mode, advance=True, fetched=None, review=None)` con `mode ∈ {manual, scheduled, backfill}`. `fetched` permite que la Carga_Historica entregue bytes y metadatos sin conector. `review` (`HumanReview`) reclasifica como `NOISE` el Evento crítico resultante: guarda `human_review`, conserva el análisis del modelo, vacía `proposed_actions` y no toca `latest_critical_event_id`. `summary_title` se guarda completo (antes se cortaba en 200 caracteres a mitad de palabra).
+  - Orden nuevo tras la Etapa 0: extraer → regla de rechazo → `diff` → `drop_reflow` → truncado con el límite del modo → Etapa 2.
+  - `ingest_mode` se deriva de `mode`.
+- **Carga_Historica** (`scripts/backfill.py --history config/history.demo.yaml [--source ID] [--replace] [--yes] [--reanalyze SOURCE_ID:YYYY-MM-DD]`). La opción `--reanalyze` pone el par en `CachedAnalyzer.bypass`: `lookup` devuelve `None`, el modelo se llama y la respuesta sobrescribe la entrada. Cada versión puede traer `review` (campo opcional del Archivo_de_Historial, validado antes de cargar):
+  1. Valida el YAML completo.
+  2. Siembra la Cache_de_Analisis desde `config/analysis_cache/` en el ObjectStore.
+  3. Descarga cada Versión y verifica su SHA.
+  4. Calcula cuántos pares no están en caché, muestra el costo estimado (≈ 0,06 USD por par) y pide confirmación.
+  5. Ejecuta el pipeline en orden de `published_at`.
+  6. Marca las acciones `SUPERSEDED`.
+  7. Exporta las entradas nuevas de la caché a `config/analysis_cache/`.
+
+  Corre desde la máquina del operador, en Modo_Local o Modo_AWS.
+- **Revisiones**: `ingest.run_scheduled` y `POST /check` escriben un `CheckRun` al terminar. El límite de 60 s por fuente usa `last_manual_check_at` con escritura condicionada.
+- **API**:
+  - `GET /api/sources/{id}/timeline`.
+  - `GET /api/activity?limit&before&type`: une `list_events_by_type` de `CRITICAL` y `NOISE` con `list_check_runs`, ordena por `occurred_at`, agrupa las corridas de solo `NO_CHANGE` y pagina por cursor `occurred_at#id`.
+  - `GET /api/events/...` agrega, para Eventos `NOISE` con Hunks enviados, hasta 5 Hunks leídos de `diffs/`.
+  - `next_check_at` se calcula desde la última Revision `SCHEDULED` más 6 horas.
+
+### Interfaz
+
+**Por qué horizontal para la fuente y vertical para la actividad.**
+- **Línea de tiempo de una fuente**: una fuente tiene pocas versiones (3 a 10), y la lectura "antes → después" es de izquierda a derecha, igual que el diff lado a lado. La línea horizontal cabe arriba del detalle sin empujarlo hacia abajo.
+- **Actividad**: mezcla todas las fuentes, crece sin límite y cada elemento lleva una frase de texto. En vertical cada frase tiene todo el ancho y se lee como un registro de cambios.
+
+**Línea de tiempo** (`components/VersionTimeline.tsx`, lógica pura en `lib/timeline.ts`):
+
+```text
+ Historia de este documento                                           ‹  ›
+   ●─────────○─────────●─────────(◉)─────────○ ─ ─ ─ ─ ◌
+   v1        v2        v3         v4         v5          Próxima revisión
+   07 jul    23 nov    24 oct     01 nov     01 ene      hoy 18:00
+   2023      2023      2024       2024       2025
+ ● Versión inicial   ○ Ruido   ● ! Crítico   ◌ Pendiente
+```
+
+- Espaciado ordinal (no proporcional al tiempo) para que las versiones cercanas no se encimen. Si hay más de 12 meses entre dos versiones, el tramo se dibuja punteado.
+- La Versión seleccionada tiene el punto más grande, con anillo, y queda centrada. Si todas las versiones caben, el grupo completo se centra; si no, se desplaza con `scrollIntoView({inline: "center"})` y los botones ‹ ›.
+- Teclado: ← → mueven el foco, Enter selecciona, Inicio/Fin van a la primera o la última versión. Al pasar el puntero o el foco, un tooltip muestra `summary_title` o `noise_reason`.
+- Al seleccionar se actualiza la URL `/fuentes/{sid}/{label}` sin recargar.
+
+**Vista_de_Fuente** (rutas `/fuentes/:sid` y `/fuentes/:sid/:label`, en `pages/Radar.tsx`). Siguiendo la lámina `docs/diseno/lamina.html`, la vista se muestra bajo el índice de fuentes del Radar, con la fila seleccionada marcada y la Actividad reciente al costado:
+- Encabezado: la fila del índice trae nombre, organismo y enlace a la página oficial; el encabezado de la Linea_de_Tiempo trae "Revisar ahora" (o "Subir PDF").
+- Línea de tiempo.
+- Detalle de la versión seleccionada:
+  - Crítico: Inspector y Consola actuales.
+  - Ruido: motivo y hasta 5 Hunks.
+  - Versión inicial: ficha del PDF.
+- Plegable "Cómo se analizó" con el Recorrido (`components/ProcessTrace.tsx`) o, si el Evento no lo trae, las etapas derivadas de `stage_stopped`.
+- El aviso de análisis parcial y las fechas "vigente desde" y "procesada el" van siempre visibles.
+
+**Radar**:
+- Se mantienen las tarjetas de métricas.
+- La tabla deja de mostrar `connector_type`, toda la fila abre la Vista_de_Fuente y "Revisar ahora" es un botón secundario.
+- Bajo la tabla, "Actividad reciente" con 10 elementos agrupados por día, "Historial importado" como etiqueta gris y el enlace "Ver toda la actividad".
+- Desaparece la tarjeta del Stepper.
+
+**Barra**: "Radar · Actividad" y, en perfil `demo`, la etiqueta "Demo pública" con un menú (explicación de una línea y "Reiniciar demo").
+
+### Manejo de errores (agregados)
+
+| Situación | Resultado | Requisito |
+| :-- | :-- | :-- |
+| Documento con menos del 20% del texto de la base | `DOCUMENT_REJECTED`, base intacta, Revision con motivo | 28 |
+| Metadatos BCN no disponibles | `FETCH_FAILED` | 27.6 |
+| SHA de una versión histórica no coincide | Se omite esa fuente completa y se informa | 30.2 |
+| Fuente con datos y Carga_Historica sin `--replace` | El script termina sin cambios | 30.7 |
+| Revisión manual a menos de 60 s de la anterior | HTTP 429, sin consultar el portal | 32.4 |
+| Acción `SUPERSEDED` | HTTP 409 | 30.6 |
+
+### Estrategia de pruebas (agregados)
+
+- **Propiedades nuevas (Hypothesis, 100 ejemplos)**: 22 a 28, más abajo.
+- **Documentos reales**: `samples/real/` con Ordenanza 23-11-2023 y 24-10-2024 (cambio conocido: "20%" en el art. 186) y la Ley 21.131 en sus tres vigencias, unos 0,8 MB en total. Pruebas de ejemplo:
+  - el número de Hunks tras `drop_reflow`;
+  - que el Hunk con el cambio conocido está entre los enviados;
+  - que una exportación vacía real produce `DOCUMENT_REJECTED`.
+- **Integración**: Carga_Historica en Modo_Local con `BEDROCK_MODE=mock` y la caché versionada. Se afirman los Eventos, `published_at`, `ingest_mode`, `SUPERSEDED` y que no hubo llamadas a Bedrock.
+- **Conector BCN**: transporte HTTP falso para los casos vigencia sin cambios (no descarga), vigencia nueva, metadatos sin vigencias y exportación no PDF.
+- **API**: `timeline` (orden, 404), `activity` (orden, agrupación, filtros, cursor) y 429 de revisión manual. Repositorio local y DynamoDB con moto para `CheckRuns` y los campos nuevos.
+- **Frontend**: Vitest para `lib/timeline.ts` (orden, nodo seleccionado, ventana visible, tramos punteados) y `lib/activity.ts` (agrupación por día, etiquetas). Verificación visual con capturas de Chrome headless de Radar, Vista_de_Fuente (crítico, ruido, inicial) y Actividad, en anchos de 1280 px y 390 px.
+- **Revisión humana**: `docs/evaluacion_historial.md`, con el usuario como revisor final de cada Evento importado.
+
+### Propiedades de corrección (agregadas)
+
+#### Property 22: El descarte de reflujo es un filtro exacto y no oculta cambios
+Para todo par de documentos `(a, b)` y `H = diff(a, b)`, `drop_reflow(H)` devuelve Hunks de `H` en el mismo orden, cada uno con una subsecuencia de sus párrafos, ninguno de reflujo por sí solo, y `dropped_count = len(H) − len(kept)`. Si no hay párrafos movidos y `kept` es vacío, el texto de `a` y `b` es igual sin contar espacios.
+**Validates: Requirements 29.1, 29.2, 29.5, 29.6**
+
+#### Property 23: Re-paginar un documento solo produce ruido
+Para todo documento `d` con párrafos distintos entre sí, si `d'` tiene el mismo texto pero con otros cortes de página y de párrafo, entonces `drop_reflow(diff(d, d'))` no deja Hunks.
+**Validates: Requirements 29.3**
+
+#### Property 24: Regla de rechazo por caída de texto
+Para todo par de enteros `base > 0` y `new ≥ 0`, `reject_document(new, base)` es verdadero si y solo si `new < 0.2 × base`. Si es verdadero, el pipeline devuelve `DOCUMENT_REJECTED` y la fuente queda con los mismos `last_sha256`, `latest_version_ts` y `latest_version_label`.
+**Validates: Requirements 28.2, 28.4**
+
+#### Property 25: La actividad está ordenada y no pierde elementos
+Para todo conjunto de Eventos y Revisiones, `GET /api/activity` sin límite devuelve elementos ordenados por `occurred_at` descendente, sin duplicados. La suma de Eventos más Revisiones contadas en los grupos es igual al total de entrada.
+**Validates: Requirements 33.3, 33.4**
+
+#### Property 26: Solo el último crítico importado queda ejecutable
+Para toda secuencia de Eventos_Importados de una fuente con `k ≥ 1` críticos, después de la Carga_Historica solo el crítico de mayor `published_at_v2` tiene acciones en `PENDING_APPROVAL`, y los demás tienen todas sus acciones previamente pendientes en `SUPERSEDED`.
+**Validates: Requirements 30.5**
+
+#### Property 27: La clave de caché distingue cada entrada
+Para dos tuplas `(source_id, sha_v1, sha_v2, model_id, prompt_version, prompt_hash)`, `cache_key` es igual si y solo si las tuplas son iguales. `prompt_hash` no depende de `owner_email` y sí del resto del `team_profile` y de los Hunks enviados.
+**Validates: Requirements 31.1**
+
+#### Property 28: BCN sin vigencia nueva no descarga
+Para toda fuente `CHILE_BCN` cuya Versión_Base tiene `published_at = f` y metadatos cuya vigencia máxima es `f`, `fetch` no solicita la exportación (espía con cero llamadas) y entrega bytes idénticos a los de la Versión_Base.
+**Validates: Requirements 27.2**
+
+## Ampliación: Recorrido del Proceso (Requirement 40)
+
+### Backend
+- `core/trace.py` (puro): `TRACE_STEPS = ("fetch", "hash", "extract", "store", "diff", "semantic", "guardrail", "save")`, en el orden real de ejecución, y `Trace`, que recibe un reloj inyectable (`time.perf_counter` por defecto) y ofrece `with trace.step("extract", service) as s:` para medir y `s.set(status, detail)`. `as_list()` devuelve los 8 pasos; los no ejecutados quedan `skipped` con `ms = None`.
+- Cada adaptador declara `service_label: str` (S3 "Amazon S3", local "Disco local", DynamoDB "Amazon DynamoDB", SQLite "SQLite", Textract "Amazon Textract", OCR local "OCR simulado"). `Connector` declara el portal ("Ley Chile (BCN)", "Mercado Público", "Aduanas"). `HttpConnector.label_for(source)` devuelve el dominio del portal. El analizador informa "Amazon Bedrock" o "Modelo simulado", y el Pipeline usa "Caché de análisis" cuando el resultado vino de la caché. `FetchResult.reused` marca la reentrega BCN sin descarga.
+- El entorno de cómputo (`compute_label`) se decide en la raíz de composición (`AWS_LAMBDA_FUNCTION_NAME` presente → "AWS Lambda"; en cualquier otro caso, incluida la Carga_Historica desde la máquina del operador, "Equipo local") y se pasa al `Pipeline`. El núcleo no lee variables de entorno.
+- `Pipeline.run` reemplaza `_Stages` por `Trace`; `stages` del `CycleResult` se sigue derivando para no romper el Stepper actual. `CycleResult.trace` y `Event.trace: list[TraceStep] | None`. El reloj del Recorrido es el del Presupuesto_de_Tiempo (inyectable con `Pipeline(clock=...)`), así la suma de pasos no supera `latency_ms`. El paso `save` mide la escritura condicionada de la fuente; el Evento se guarda después con el Recorrido cerrado y `latency_ms` se toma tras esa escritura.
+- `TraceStep`: `step`, `status`, `service`, `ms: int | None`, `detail: str | None`. En DynamoDB se guarda como lista de mapas (enteros, sin `float`). Unos 600 bytes por Evento.
+- Costo: cero llamadas nuevas a Bedrock, a portales o a AWS; solo se agrega un atributo a escrituras que ya existen.
+
+### Frontend
+- `lib/trace.ts` (puro, con Vitest): etiquetas en lenguaje de usuario por paso, total, y `revealSchedule(n, reducedMotion)` que devuelve los instantes de revelado (0, 500, 1000, … o todos en 0).
+- `components/ProcessTrace.tsx` reemplaza al Stepper dentro de "Cómo se analizó" cuando hay `trace`. Lista vertical: icono de estado, nombre del paso, servicio en una etiqueta gris y `ms` alineados a la derecha en `Mono`. Todas las filas se renderizan desde el inicio con `opacity-0` y pasan a visibles según el calendario, así la altura no cambia. "Ver todo" va a la derecha del texto demostrativo y desaparece al terminar.
+- Los Eventos ya animados se guardan en `sessionStorage` para no repetir la animación.
+```text
+ Cómo se analizó                                                    ▾
+ Animación con fines demostrativos: el proceso real es mucho     Ver todo
+ más rápido. Los tiempos que ves son los reales de cada paso.
+  ✓ Obtener el documento      Ley Chile (BCN) · AWS Lambda    412 ms
+  ✓ Comparar la huella        AWS Lambda                        3 ms
+  ✓ Guardar la versión        Amazon S3                        58 ms
+  ✓ Extraer el texto          PyMuPDF · AWS Lambda            190 ms
+  ✓ Comparar párrafos         AWS Lambda                       21 ms
+  ✓ Analizar el cambio        Amazon Bedrock                 6 840 ms
+  ✓ Verificar las citas       AWS Lambda                        9 ms
+  ✓ Registrar el evento       Amazon DynamoDB                  34 ms
+  Total 7 567 ms · 82% menos tokens
+```
+(Los valores del dibujo son ilustrativos del formato; la vista muestra solo los medidos.)
+
+#### Property 29: El Recorrido es fiel a la ejecución
+Para toda ejecución del Pipeline con conectores, analizador y reloj falsos, `trace` tiene los 8 pasos en el orden de `TRACE_STEPS`; un paso tiene `ms` si y solo si no es `skipped` (salvo `fetch` cuando la Carga_Historica entrega el PDF); todo `ms ≥ 0`; la suma de `ms` es ≤ `latency_ms`; y ningún paso entre el paso de corte y `save` tiene `ms`.
+**Validates: Requirements 40.1, 40.2**

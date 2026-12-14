@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norma Clara — lámina de tema</title>
+<style>
+@font-face { font-family: "Literata"; font-weight: 200 900; font-style: normal;
+  src: url("/home/soledad/Repos/norma-clara/frontend/node_modules/@fontsource-variable/literata/files/literata-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Literata"; font-weight: 200 900; font-style: italic;
+  src: url("/home/soledad/Repos/norma-clara/frontend/node_modules/@fontsource-variable/literata/files/literata-latin-wght-italic.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson"; font-weight: 200 800;
+  src: url("/home/soledad/Repos/norma-clara/frontend/node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2"); }
+
+:root {
+  --papel: #ffffff;
+  --mesa: #e6e6e4;
+  --tinta: #000000;
+  --grafito: #575757;
+  --linea: #cfcfcc;
+  --resaltador: #ffe500;
+  --ley: "Literata", Georgia, serif;
+  --app: "Atkinson", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--mesa); }
+body { margin: 0; font: 400 16px/1.5 var(--app); color: var(--tinta); font-variant-numeric: tabular-nums; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+
+/* Resaltador: trazo con bordes irregulares, como un marcador real. */
+.marca {
+  background:
+    linear-gradient(104deg, transparent 0.4em, var(--resaltador) 0.5em, var(--resaltador) calc(100% - 0.5em), transparent calc(100% - 0.4em));
+  background-size: 100% 78%; background-position: 0 70%; background-repeat: no-repeat;
+  padding: 0 0.32em; margin: 0 -0.12em; border-radius: 0.2em 0.5em 0.3em 0.6em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.tachado { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--grafito); }
+
+/* Hoja de papel: blanca, borde fino y dos hojas apiladas detrás. */
+.hoja { position: relative; background: var(--papel); border: 1px solid var(--linea); border-radius: 2px; }
+.hoja.pila::before, .hoja.pila::after {
+  content: ""; position: absolute; inset: 0; background: var(--papel); border: 1px solid var(--linea); border-radius: 2px; z-index: -1;
+}
+.hoja.pila::before { transform: translate(5px, 5px); }
+.hoja.pila::after { transform: translate(10px, 10px); z-index: -2; }
+
+.pagina { max-width: 1180px; margin: 0 auto; padding: 0 28px 80px; }
+
+/* Cabecera */
+.cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 28px 0 18px; border-bottom: 3px solid var(--tinta); }
+.marca-app { font: 700 30px/1 var(--ley); letter-spacing: -0.01em; margin: 0; }
+.bajada { margin: 6px 0 0; color: var(--grafito); font-size: 15px; }
+.nav { display: flex; gap: 22px; align-items: center; font-size: 15px; }
+.nav a { text-decoration: none; padding-bottom: 3px; }
+.nav a[aria-current="page"] { border-bottom: 3px solid var(--resaltador); font-weight: 700; }
+.etiqueta-demo { border: 1.5px solid var(--tinta); border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 700; background: none; font-family: inherit; cursor: pointer; }
+.fecha { display: flex; justify-content: space-between; color: var(--grafito); font-size: 14px; padding: 8px 0 30px; }
+
+/* Rejilla principal */
+.rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 36px; align-items: start; }
+h2 { font: 650 21px/1.25 var(--ley); margin: 0 0 14px; }
+
+/* Índice de fuentes */
+.indice { list-style: none; margin: 0; padding: 0; }
+.fuente { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 20px; padding: 16px 20px; border-top: 1px solid var(--linea); text-decoration: none; }
+.fuente:first-child { border-top: 0; }
+.fuente:hover { background: #fafafa; }
+.fuente h3 { font: 600 18px/1.3 var(--ley); margin: 0; }
+.fuente .org { color: var(--grafito); font-size: 14px; }
+.fuente .estado { grid-row: 1 / span 2; grid-column: 2; align-self: center; text-align: right; font-size: 14px; }
+.estado strong { display: block; font-size: 15px; }
+.sello { display: inline-block; background: var(--tinta); color: var(--resaltador); font-weight: 700; font-size: 13px; padding: 3px 9px; border-radius: 2px; }
+.sello::before { content: "! "; }
+.revisar { margin-top: 6px; font: 600 13px var(--app); background: none; border: 1.5px solid var(--tinta); border-radius: 2px; padding: 4px 10px; cursor: pointer; }
+
+/* Línea de tiempo */
+.historia { margin-top: 40px; padding: 22px 24px 0; }
+.historia header { display: flex; justify-content: space-between; align-items: baseline; }
+.historia .controles button { font: 700 16px var(--app); width: 34px; height: 34px; border: 1.5px solid var(--tinta); background: var(--papel); border-radius: 2px; cursor: pointer; }
+.linea { position: relative; list-style: none; display: grid; grid-template-columns: repeat(9, 1fr); margin: 22px 0 0; padding: 0 0 18px; }
+.linea::before { content: ""; position: absolute; left: 5.5%; right: 11%; top: 13px; border-top: 2px solid var(--tinta); }
+.linea::after { content: ""; position: absolute; right: 5.5%; width: 5.5%; top: 13px; border-top: 2px dashed var(--grafito); }
+.punto { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; font: inherit; cursor: pointer; padding: 0 2px 6px; z-index: 1; }
+.punto .forma { width: 26px; height: 26px; display: grid; place-items: center; background: var(--papel); }
+.inicial .forma { border: 2px solid var(--tinta); border-radius: 50%; }
+.ruido .forma::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--grafito); }
+.critico .forma { background: var(--tinta); color: var(--resaltador); font-weight: 800; font-size: 15px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.proxima .forma { border: 2px dashed var(--grafito); border-radius: 50%; }
+.punto .v { font: 700 14px var(--app); }
+.punto .d { font-size: 13px; color: var(--grafito); line-height: 1.25; text-align: center; }
+.punto[aria-current="true"] .v { background: var(--resaltador); padding: 0 6px; border-radius: 2px; }
+.punto[aria-current="true"] .forma { transform: scale(1.3); }
+.punto[aria-current="true"]::after { content: ""; position: absolute; bottom: -19px; width: 0; height: 0; border: 10px solid transparent; border-bottom-color: var(--linea); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--grafito); border-top: 1px solid var(--linea); padding: 10px 0 14px; }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.mini { width: 12px; height: 12px; display: inline-block; }
+.mini.i { border: 2px solid var(--tinta); border-radius: 50%; }
+.mini.r { background: var(--grafito); border-radius: 50%; width: 8px; height: 8px; }
+.mini.c { background: var(--tinta); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.mini.p { border: 2px dashed var(--grafito); border-radius: 50%; }
+
+/* Hoja de la versión seleccionada */
+.version { margin-top: 18px; padding: 30px 36px 32px; }
+.version .meta { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 14px; color: var(--grafito); margin-bottom: 16px; }
+.version .meta b { color: var(--tinta); font-weight: 700; }
+.version h1 { font: 650 28px/1.22 var(--ley); margin: 10px 0 12px; max-width: 30ch; letter-spacing: -0.005em; }
+.impacto { font-size: 17px; max-width: 64ch; margin: 0 0 26px; }
+.clausula { border-top: 1px solid var(--tinta); padding-top: 14px; }
+.clausula header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.clausula h4 { font: 700 15px var(--app); margin: 0; }
+.verificada { font-size: 13px; }
+.verificada::before { content: "✓ "; font-weight: 800; }
+.texto-ley { font: 400 17px/1.7 var(--ley); max-width: 68ch; margin: 0; }
+.signo { font: 800 13px var(--app); margin-right: 2px; }
+.accion { margin-top: 18px; font-size: 15px; max-width: 64ch; }
+.accion b { font-weight: 700; }
+
+/* Acción propuesta */
+.propuesta { margin-top: 28px; display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; padding: 16px 18px; border: 1.5px solid var(--tinta); border-radius: 2px; }
+.propuesta .tipo { font-size: 13px; color: var(--grafito); }
+.propuesta .titulo { font-weight: 700; font-size: 16px; }
+.propuesta .botones { grid-row: 1 / span 3; grid-column: 2; display: flex; flex-direction: column; gap: 8px; align-self: center; }
+.primario { font: 700 14px var(--app); background: var(--resaltador); color: var(--tinta); border: 1.5px solid var(--tinta); border-radius: 2px; padding: 8px 14px; cursor: pointer; }
+.secundario { font: 600 14px var(--app); background: var(--papel); border: 1.5px solid var(--tinta); border-radius: 2px; padding: 8px 14px; cursor: pointer; }
+.casilla { font-size: 13px; color: var(--grafito); }
+
+/* Actividad */
+.actividad { padding: 20px 22px 8px; }
+.dia { font: 600 15px var(--ley); margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--linea); }
+.dia:first-of-type { margin-top: 0; }
+.item { list-style: none; padding: 10px 0; border-bottom: 1px solid #ececea; font-size: 14px; }
+.item:last-child { border-bottom: 0; }
+.item .que { font-weight: 700; }
+.item .doc { display: block; font: 600 15px/1.35 var(--ley); margin: 2px 0; }
+.item .det { color: var(--grafito); }
+.importado { display: inline-block; font-size: 12px; border: 1px solid var(--grafito); color: var(--grafito); border-radius: 99px; padding: 0 7px; margin-top: 4px; }
+.actividad ul { margin: 0; padding: 0; }
+.ver-todo { display: inline-block; margin: 12px 0; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .rejilla { grid-template-columns: minmax(0, 1fr); }
+  .fuente { grid-template-columns: 1fr; }
+  .fuente .estado { grid-row: auto; grid-column: 1; text-align: left; margin-top: 6px; }
+  .fecha { flex-direction: column; gap: 2px; }
+  .cabecera { flex-direction: column; align-items: flex-start; }
+  .version { padding: 22px 18px; }
+  .version h1 { font-size: 23px; }
+  .linea { grid-template-columns: repeat(9, 92px); overflow-x: auto; }
+  .historia { overflow: hidden; }
+  .propuesta { grid-template-columns: 1fr; }
+  .propuesta .botones { grid-row: auto; grid-column: 1; flex-direction: row; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="cabecera">
+    <div>
+      <p class="marca-app">Norma Clara</p>
+      <p class="bajada">Cambios silenciosos en normas chilenas, explicados</p>
+    </div>
+    <nav class="nav" aria-label="Principal">
+      <a href="#" aria-current="page">Radar</a>
+      <a href="#">Actividad</a>
+      <button class="etiqueta-demo" type="button">Demo pública</button>
+    </nav>
+  </header>
+  <div class="fecha"><span>Domingo 13 de diciembre de 2026</span><span>7 documentos vigilados, revisados cada 6 horas</span></div>
+
+  <div class="rejilla">
+    <main>
+      <h2>Documentos que vigilas</h2>
+      <ul class="indice hoja">
+        <li><a class="fuente" href="#">
+          <h3>Ordenanza de Aduanas (DFL 30)</h3>
+          <span class="org">Ministerio de Hacienda, publicada en BCN Ley Chile</span>
+          <span class="estado"><span class="sello">Cambio crítico</span><br>v8, vigente desde 01-11-2026</span>
+        </a></li>
+        <li><a class="fuente" href="#">
+          <h3>Código del Trabajo (edición DT)</h3>
+          <span class="org">Dirección del Trabajo</span>
+          <span class="estado"><strong>Nueva edición</strong>actualizada al 11-12-2026</span>
+        </a></li>
+        <li><a class="fuente" href="#">
+          <h3>Bases Tipo «Ciencia de Datos»</h3>
+          <span class="org">Dirección ChileCompra</span>
+          <span class="estado"><strong>Sin cambios</strong>revisado hace 2 horas</span>
+        </a></li>
+        <li><a class="fuente" href="#">
+          <h3>Ley 21.131 de Pago a 30 Días</h3>
+          <span class="org">Ministerio de Economía, publicada en BCN Ley Chile</span>
+          <span class="estado"><strong>Sin cambios</strong>desde el 21-01-2020</span>
+        </a></li>
+      </ul>
+
+      <section class="historia hoja" aria-labelledby="h-historia">
+        <header>
+          <h2 id="h-historia">Historia de la Ordenanza de Aduanas</h2>
+          <div class="controles"><button aria-label="Versión anterior">‹</button> <button aria-label="Versión siguiente">›</button></div>
+        </header>
+        <ol class="linea">
+          <li><button class="punto inicial" aria-label="v1, 7 jul 2023, versión inicial"><span class="forma"></span><span class="v">v1</span><span class="d">7 jul<br>2023</span></button></li>
+          <li><button class="punto critico" aria-label="v2, 23 nov 2023, cambio crítico"><span class="forma">!</span><span class="v">v2</span><span class="d">23 nov<br>2023</span></button></li>
+          <li><button class="punto critico" aria-current="true" aria-label="v3, 24 oct 2024, cambio crítico"><span class="forma">!</span><span class="v">v3</span><span class="d">24 oct<br>2024</span></button></li>
+          <li><button class="punto critico" aria-label="v4, 1 nov 2024, cambio crítico"><span class="forma">!</span><span class="v">v4</span><span class="d">1 nov<br>2024</span></button></li>
+          <li><button class="punto ruido" aria-label="v5, 1 ene 2025, ruido"><span class="forma"></span><span class="v">v5</span><span class="d">1 ene<br>2025</span></button></li>
+          <li><button class="punto critico" aria-label="v6, 11 jul 2025, cambio crítico"><span class="forma">!</span><span class="v">v6</span><span class="d">11 jul<br>2025</span></button></li>
+          <li><button class="punto critico" aria-label="v7, 17 sep 2025, cambio crítico"><span class="forma">!</span><span class="v">v7</span><span class="d">17 sep<br>2025</span></button></li>
+          <li><button class="punto critico" aria-label="v8, 1 nov 2026, cambio crítico"><span class="forma">!</span><span class="v">v8</span><span class="d">1 nov<br>2026</span></button></li>
+          <li><span class="punto proxima"><span class="forma"></span><span class="v">Próxima</span><span class="d">hoy<br>18:00</span></span></li>
+        </ol>
+        <div class="leyenda"><span><i class="mini i"></i>Versión inicial</span><span><i class="mini r"></i>Ruido descartado</span><span><i class="mini c"></i>Cambio crítico</span><span><i class="mini p"></i>Próxima revisión</span></div>
+      </section>
+
+      <article class="version hoja pila" aria-labelledby="h-version">
+        <div class="meta">
+          <span><b>v3</b> comparada con v2</span>
+          <span>Vigente desde <b>24 oct 2024</b> (Ley 21.713)</span>
+          <span>Procesada por Norma Clara el 13 dic 2026</span>
+        </div>
+        <span class="sello">Cambio crítico</span>
+        <h1 id="h-version">La multa mínima por no comparecer o rechazar la infracción sube del 10% al 20% de la máxima legal</h1>
+        <p class="impacto">Si Aduanas te cita por una infracción y no vas a la audiencia, o rechazas el cargo, la multa ya no puede ser menor al 20% del máximo. Además, si ya reclamaste la clasificación u origen por la vía general, no podrás discutirlo de nuevo en este trámite.</p>
+
+        <section class="clausula">
+          <header><h4>Artículo 186, página 59</h4><span class="verificada">Cita verificada en el PDF</span></header>
+          <p class="texto-ley">… En caso de aplicarse la multa, no podrá imponerse un monto inferior al <span class="tachado"><span class="signo">−</span>10%</span> <span class="marca"><span class="signo">+</span>20%</span> de la máxima legal. … ante el Tribunal Tributario y Aduanero, el que conocerá de acuerdo al procedimiento contenido en el artículo siguiente. <span class="marca"><span class="signo">+</span>Si se hubiere reclamado de la clasificación u origen de conformidad con el procedimiento de reclamación general no podrá discutirse nuevamente acerca de lo resuelto.</span></p>
+          <p class="accion"><b>Qué hacer:</b> revisa con tu agente de aduanas las citaciones pendientes y no dejes pasar una audiencia: el costo mínimo de no ir se duplicó.</p>
+        </section>
+
+        <div class="propuesta">
+          <span class="tipo">Correo propuesto para Comercio Exterior</span>
+          <span class="titulo">Aviso: sube la multa mínima del art. 186 de la Ordenanza</span>
+          <span class="casilla">Se envía a la casilla de la demo pública</span>
+          <div class="botones"><button class="primario">Aprobar y enviar</button><button class="secundario">Descartar</button></div>
+        </div>
+      </article>
+    </main>
+
+    <aside class="actividad hoja" aria-labelledby="h-act">
+      <h2 id="h-act">Actividad reciente</h2>
+      <h3 class="dia">Hoy</h3>
+      <ul>
+        <li class="item"><span class="que">Nueva edición detectada</span><span class="doc">Código del Trabajo (edición DT)</span><span class="det">Actualizada al 11 de diciembre. Agrega el Dictamen 593/36 sobre portuarios eventuales.</span></li>
+        <li class="item"><span class="que">4 revisiones sin cambios</span> <span class="det">7 documentos revisados entre las 00:00 y las 18:00</span></li>
+      </ul>
+      <h3 class="dia">1 nov 2026</h3>
+      <ul>
+        <li class="item"><span class="que">Cambio crítico</span><span class="doc">Ordenanza de Aduanas</span><span class="det">El Ministerio Público pasa de «podrá» a «deberá» en el art. 189.</span><br><span class="importado">Historial importado</span></li>
+        <li class="item"><span class="que">Cambio crítico</span><span class="doc">Ley 19.886 de Compras Públicas</span><span class="det">Se agrega la referencia al art. 35 ter. 1 de 3 acciones ejecutadas.</span><br><span class="importado">Historial importado</span></li>
+      </ul>
+      <h3 class="dia">2 nov 2026</h3>
+      <ul>
+        <li class="item"><span class="que">Ruido descartado</span><span class="doc">Código del Trabajo (edición DT)</span><span class="det">Solo cambiaron la portada, el ISBN y el comité editorial.</span><br><span class="importado">Historial importado</span></li>
+      </ul>
+      <a class="ver-todo" href="#">Ver toda la actividad</a>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,140 @@
+# Archivo_de_Historial de la demo pública (Req. 30).
+# Versiones anteriores realmente publicadas de cada fuente, en cualquier orden:
+# la Carga_Historica las procesa por `published_at`.
+#
+# Cada versión tiene `file` (copia guardada en history/, para BCN, cuya
+# exportación cambia de bytes cada día) o `url` (captura estable, p. ej. Wayback
+# Machine con sufijo id_). `sha256` se verifica antes de cargar: si no coincide,
+# la fuente completa se omite.
+#
+# BCN: generado con backend/scripts/bcn_history.py el 13-12-2026.
+# Ley 19.886: el historial parte el 12-12-2024 porque la reforma de la Ley
+# 21.634 (2023-2024) cambió más de 200.000 caracteres y no cabe en un análisis.
+# `review` (opcional): decisión de una persona que reclasifica como ruido el Evento
+# que crea esa versión (decision, reason, reviewed_at). No es resultado del modelo: el
+# Evento conserva el análisis original del modelo, marcado como tal, y no propone acciones.
+# Código del Trabajo: las ediciones de junio y julio de 2026 se excluyen porque
+# cambian el formato de todo el documento (más de 200 bloques por par).
+sources:
+  ordenanza-aduanas:
+    - published_at: "2023-07-07"
+      file: history/ordenanza-aduanas/2023-07-07.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=238919_2023-07-07&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=238919.2023-07-07.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 07-07-2023"
+      sha256: 65db9893c8b1864b4807a9da32ee688370b4600f3302223b2eba08275f52b4d8
+      pages: 71
+    - published_at: "2023-11-23"
+      file: history/ordenanza-aduanas/2023-11-23.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=238919_2023-11-23&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=238919.2023-11-23.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 23-11-2023"
+      sha256: a92be9641c4080de7c573763be9c4ffb6664a531413205f3beb59d3828ad7684
+      pages: 73
+    - published_at: "2024-10-24"
+      file: history/ordenanza-aduanas/2024-10-24.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=238919_2024-10-24&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=238919.2024-10-24.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 24-10-2024"
+      sha256: 67f9f577d0d980ff421bee0c8ef5f819259d0100298e74ae6eca799b4450fc36
+      pages: 73
+    - published_at: "2024-11-01"
+      file: history/ordenanza-aduanas/2024-11-01.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=238919_2024-11-01&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=238919.2024-11-01.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 01-11-2024"
+      sha256: bd9e2460941bed5b040d49560d3cba7a596b491d2e6fcd204bb25b79ece31224
+      pages: 75
+    - published_at: "2025-01-01"
+      file: history/ordenanza-aduanas/2025-01-01.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=238919_2025-01-01&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=238919.2025-01-01.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 01-01-2025"
+      sha256: 1e10ab1d4be465570dfdf1faaaa183555c5035c7c8e2327cddeb7a1ae0ec7341
+      pages: 75
+    - published_at: "2025-07-11"
+      file: history/ordenanza-aduanas/2025-07-11.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=238919_2025-07-11&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=238919.2025-07-11.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 11-07-2025"
+      sha256: b98e38a6703cd89edf106937f45cbb2c40bc1a4aeb0ff54e8c628fc74351325f
+      pages: 75
+    - published_at: "2025-09-17"
+      file: history/ordenanza-aduanas/2025-09-17.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=238919_2025-09-17&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=238919.2025-09-17.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 17-09-2025"
+      sha256: 095fb43fa770272c4955839c0fa52b44b1fbcdf64fa95b6f73e52f7ab975a97d
+      pages: 75
+    - published_at: "2026-11-01"
+      file: history/ordenanza-aduanas/2026-11-01.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=238919_2026-11-01&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=238919.2026-11-01.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 01-11-2026"
+      sha256: 3bc68c16c795ed687e5cddcc1d8d096ea35301495a118907635eb51a026a1379
+      pages: 75
+  ley-compras-publicas:
+    - published_at: "2024-12-12"
+      file: history/ley-compras-publicas/2024-12-12.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=213004_2024-12-12&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=213004.2024-12-12.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 12-12-2024"
+      sha256: 957206daae42609273e686bf689e9bc686b96514729fb2aac2fc1e5dc48ab7c7
+      pages: 52
+    - published_at: "2025-07-11"
+      file: history/ley-compras-publicas/2025-07-11.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=213004_2025-07-11&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=213004.2025-07-11.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 11-07-2025"
+      sha256: 09d48700cc7d52f4409f1df260c75497fc27bf5daed6e29180d2d4c98377cd2f
+      pages: 52
+      review:
+        decision: NOISE
+        reason: "El único cambio de contenido es una regla interna del Tribunal de Contratación Pública (uso de feriados y permisos de los jueces), sin efecto operativo para los proveedores."
+        reviewed_at: "2026-12-14"
+    - published_at: "2026-02-05"
+      file: history/ley-compras-publicas/2026-02-05.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=213004_2026-02-05&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=213004.2026-02-05.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 05-02-2026"
+      sha256: e2e78fec35c2abcd51351f465d089f05ce1ece420ac01240734d9293578bc801
+      pages: 52
+      review:
+        decision: NOISE
+        reason: "El único cambio de contenido es un ajuste de referencia cruzada en el Art. 4°: remite al Art. 35 septies, que ya existía en la versión anterior. No crea una obligación nueva."
+        reviewed_at: "2026-12-14"
+    - published_at: "2026-11-01"
+      file: history/ley-compras-publicas/2026-11-01.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=213004_2026-11-01&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=213004.2026-11-01.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 01-11-2026"
+      sha256: 0c1df72cf531c1144c88dd99d5d5113e73e8f18e30a1222a632b4ee6b4844f04
+      pages: 52
+  ley-pago-30-dias:
+    - published_at: "2019-05-17"
+      file: history/ley-pago-30-dias/2019-05-17.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=1127890_2019-05-17&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=1127890.2019-05-17.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 17-05-2019"
+      sha256: 76c1b693c127bb645c675af355065872852a0f332fd1a81fd5a7469bf02c0a3e
+      pages: 4
+    - published_at: "2019-12-12"
+      file: history/ley-pago-30-dias/2019-12-12.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=1127890_2019-12-12&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=1127890.2019-12-12.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 12-12-2019"
+      sha256: e68674920233a3291e16eead977deb2dcb1d688c446126232bb3eed5757473af
+      pages: 4
+    - published_at: "2020-01-21"
+      file: history/ley-pago-30-dias/2020-01-21.pdf
+      origin_url: "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=1127890_2020-01-21&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=1127890.2020-01-21.0.0%23"
+      origin_note: "BCN Ley Chile, versión vigente desde 21-01-2020"
+      sha256: 72dc754b65f5edcb9269ebf0b953cf60447d0fb441807306b2ae8ac8f1de88a4
+      pages: 4
+  codigo-trabajo-dt:
+    - published_at: "2026-09-01"
+      url: "https://web.archive.org/web/20260926041055id_/https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf"
+      origin_url: "https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf"
+      origin_note: "Dirección del Trabajo, edición actualizada al 1 de septiembre de 2026 (captura de Wayback Machine del 26-09-2026)"
+      sha256: 708c124fdbafdd668620c63a69817d20c43c9e5e4c797b2bfa8ee582450c5c54
+    - published_at: "2026-10-01"
+      url: "https://web.archive.org/web/20261006161505id_/https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf"
+      origin_url: "https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf"
+      origin_note: "Dirección del Trabajo, edición actualizada al 1 de octubre de 2026 (captura de Wayback Machine del 06-10-2026)"
+      sha256: 250ed0eba40d90b25b67017b87c8c6f8b96ca4aebee360d8df3256d5f3922413
+    - published_at: "2026-10-07"
+      url: "https://web.archive.org/web/20261008071901id_/https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf"
+      origin_url: "https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf"
+      origin_note: "Dirección del Trabajo, edición actualizada al 7 de octubre de 2026 (captura de Wayback Machine del 08-10-2026)"
+      sha256: 733a632d6884c533321f8d7a4fb1ea1e81d5c87c4a6c320823a933174ef28148
+    - published_at: "2026-11-02"
+      url: "https://web.archive.org/web/20261113204517id_/https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf"
+      origin_url: "https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf"
+      origin_note: "Dirección del Trabajo, edición actualizada al 2 de noviembre de 2026 (captura de Wayback Machine del 13-11-2026)"
+      sha256: 1429698fd9579725223787126093b2e8569f62c861949e5a125da20dec97a084

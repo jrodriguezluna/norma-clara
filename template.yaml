@@ -60,6 +60,7 @@ Globals:
         TABLE_SOURCES: !Ref WatchSourcesTable
         TABLE_VERSIONS: !Ref DocumentVersionsTable
         TABLE_EVENTS: !Ref ComplianceEventsTable
+        TABLE_CHECK_RUNS: !Ref CheckRunsTable
         SAMPLES_DIR: /var/task/samples
         DAILY_EMAIL_CAP: !Ref DailyEmailCap
         SES_SENDER: !Ref SesSender
@@ -167,6 +168,25 @@ Resources:
           Projection:
             ProjectionType: ALL
 
+  # Revisiones (Req. 32): una fila por pasada de vigilancia, con TTL de 90 días.
+  CheckRunsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-CheckRuns"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
   # ------------------------------------------------- Acciones (Scheduler + SES)
   ActionScheduleGroup:
     Type: AWS::Scheduler::ScheduleGroup
@@ -238,6 +258,8 @@ Resources:
             TableName: !Ref DocumentVersionsTable
         - DynamoDBCrudPolicy:
             TableName: !Ref ComplianceEventsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CheckRunsTable
         - S3CrudPolicy:
             BucketName: !Ref DocumentsBucket
         - Statement:
@@ -305,6 +327,8 @@ Resources:
             TableName: !Ref DocumentVersionsTable
         - DynamoDBCrudPolicy:
             TableName: !Ref ComplianceEventsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CheckRunsTable
         - S3CrudPolicy:
             BucketName: !Ref DocumentsBucket
         - Statement:
@@ -364,6 +388,8 @@ Outputs:
     Value: !Ref DocumentVersionsTable
   ComplianceEventsTableName:
     Value: !Ref ComplianceEventsTable
+  CheckRunsTableName:
+    Value: !Ref CheckRunsTable
   ScheduleGroupName:
     Value: !Ref ActionScheduleGroup
   SchedulerRoleArn:

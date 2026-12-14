@@ -1,0 +1,58 @@
+{
+ "is_substantive_change": true,
+ "severity": "HIGH",
+ "summary_title": "Eliminación del régimen transitorio de 60 días para pago a proveedores: plazo máximo pasa directamente a 30 días desde dic-2019",
+ "risk_category": "PLAZOS",
+ "business_impact": "La versión v1 establecía que durante los primeros 24 meses de vigencia el plazo máximo de pago era de 60 días corridos, y que el plazo definitivo de 30 días solo entraría en vigor en el mes 25. En v2 ese inciso transitorio fue suprimido íntegramente por la Ley 21.193 (vigente desde 12-DIC-2019). Esto significa que cualquier empresa o entidad pública que pague a un proveedor pyme con más de 30 días desde la recepción de la factura incurre en mora y queda sujeta a los intereses y multas del artículo 2º de la Ley 19.983 sin período de gracia. Si el equipo no actualiza sus contratos, condiciones de pago y sistemas de seguimiento de facturas para reflejar el plazo de 30 días, el comprador puede ser sancionado y el proveedor puede perder el derecho a reclamar intereses por no haberlos exigido oportunamente.",
+ "changes": [
+  {
+   "clause_ref": "Hunk 1 – Metadatos de versión y vigencia (Página 1)",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Versión: Texto Original De : 17-MAY-2019 Inicio Vigencia: 17-MAY-2019 Fin Vigencia: 11-DIC-2019 Url Corta: https://bcn.cl/2ndnp",
+   "verbatim_after": "Tipo Versión: Intermedio De : 12-DIC-2019 Inicio Vigencia: 12-DIC-2019 Fin Vigencia: 20-ENE-2020 Ultima Modificación: 12-DIC-2019 Ley 21193 Url Corta: https://bcn.cl/3o5n3",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Registrar que el texto aplicable a operaciones desde el 12-DIC-2019 es esta versión intermedia (Ley 21.193), no el texto original. Actualizar la referencia normativa en todos los contratos y plantillas de facturación que citen la URL o versión de la ley."
+  },
+  {
+   "clause_ref": "Artículo primero transitorio – Inciso 2º: régimen transitorio de 60 días (Página 3)",
+   "page_v1": 3,
+   "page_v2": 3,
+   "verbatim_before": "Las modificaciones introducidas en el inciso primero del artículo 2º de la ley Nº 19.983 entrarán en vigencia en el mes veinticinco de publicada la presente ley en el Diario Oficial y durante los veinticuatro primeros meses el plazo máximo de pago será de sesenta días corridos contado desde la recepción de la factura.",
+   "verbatim_after": "Lo dispuesto en el nuevo artículo 2º quinquies de la misma ley entrará en vigencia un año después de la publicación de la presente ley en el Diario Oficial.",
+   "delta_type": "DEADLINE_SHORTENED",
+   "action_required": "Eliminar de todos los contratos vigentes y plantillas de condiciones comerciales cualquier cláusula que establezca un plazo de pago de 60 días como plazo transitorio permitido. El plazo máximo exigible es ahora 30 días corridos desde la recepción de la factura. Revisar facturas pendientes de cobro para verificar si ya se han superado los 30 días y activar el cobro de intereses si corresponde."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerente de Finanzas / Responsable de Contratos",
+   "payload": {
+    "subject": "URGENTE – Eliminación del plazo transitorio de 60 días: aplica plazo de 30 días desde 12-DIC-2019 (Ley 21.193)",
+    "body": "Estimado/a,\n\nLe informamos que la Ley 21.193, vigente desde el 12 de diciembre de 2019, suprimió el inciso transitorio del Artículo primero de la Ley 21.131 que permitía un plazo máximo de pago de 60 días corridos durante los primeros 24 meses. A partir de esa fecha, el plazo máximo de pago a proveedores es de 30 días corridos contados desde la recepción de la factura, sin período de gracia.\n\nAcciones requeridas:\n1. Revisar y actualizar todos los contratos con proveedores que contengan cláusulas de pago a 60 días.\n2. Verificar facturas pendientes de pago para identificar aquellas que superen los 30 días y gestionar su pago inmediato o el reconocimiento de intereses.\n3. Actualizar los sistemas de gestión de pagos para que el alerta de vencimiento se active a los 30 días.\n\nSe requiere confirmación de acciones tomadas a la brevedad.\n\nSaludos,"
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Equipo Legal / Contratos",
+   "payload": {
+    "title": "Checklist de adecuación contractual – Plazo de pago 30 días (Ley 21.131 mod. Ley 21.193)",
+    "item_label": "☐ 1. Identificar todos los contratos vigentes con cláusula de pago a 60 días y emitir adenda que lo reduzca a 30 días corridos.\n☐ 2. Reemplazar en plantillas estándar de contrato la referencia a 'plazo transitorio de 60 días' por 'plazo máximo de 30 días corridos desde recepción de factura conforme a Ley 21.131 modificada por Ley 21.193'.\n☐ 3. Actualizar la URL de referencia normativa de https://bcn.cl/2ndnp a https://bcn.cl/3o5n3 (versión intermedia vigente desde 12-DIC-2019).\n☐ 4. Confirmar con el área de cobranza que el sistema de alertas de facturas vencidas está configurado en 30 días.\n☐ 5. Documentar la revisión y archivar evidencia de actualización contractual."
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Responsable de Cobranza / Tesorería",
+   "payload": {
+    "title": "Revisión de cartera de facturas pendientes – Cumplimiento plazo 30 días Ley 21.131",
+    "due_date": "A definir por el equipo según fecha de emisión de cada factura pendiente",
+    "body": "Realizar un corte de cartera de todas las facturas emitidas y no cobradas desde el 12-DIC-2019. Para cada factura que supere los 30 días corridos desde su recepción por el deudor, evaluar: (a) inicio del cobro de intereses y reajustes según Ley 19.983, art. 2º; (b) notificación formal al deudor del incumplimiento del plazo legal. Registrar los resultados en el sistema de gestión de cobranza."
+   }
+  }
+ ],
+ "noise_reason": null
+}

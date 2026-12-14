@@ -1,0 +1,57 @@
+{
+ "is_substantive_change": true,
+ "severity": "MEDIUM",
+ "summary_title": "Versión actualizada a Ley 21.203 (21-ENE-2020): nueva excepción silvoagropecuaria/pesca/minería en guías de despacho electrónicas",
+ "business_impact": "El HUNK 1 confirma que la versión vigente es la modificada por Ley 21.203 (vigente desde 21-ENE-2020), no la intermedia de Ley 21.193. Cualquier análisis de obligaciones basado en la versión anterior puede estar desactualizado. El HUNK 2 introduce una excepción operativa relevante: proveedores del sector silvoagropecuario, pesca artesanal, pequeña minería y pirquineros ahora pueden emitir guías de despacho en papel O electrónicas a su elección, en lugar de estar obligados exclusivamente al formato electrónico. Si un proveedor pyme de estos sectores emite guías de despacho en papel creyendo que no está permitido, o si un comprador rechaza guías en papel de estos sectores, se genera un conflicto contractual que puede retrasar el inicio del plazo de pago de 30 días y derivar en disputas sobre la validez del documento tributario de respaldo.",
+ "risk_category": "REQUISITO_TECNICO",
+ "changes": [
+  {
+   "clause_ref": "Encabezado de versión / Metadatos del documento",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Tipo Versión: Intermedio De : 12-DIC-2019 Inicio Vigencia: 12-DIC-2019 Fin Vigencia: 20-ENE-2020 Ultima Modificación: 12-DIC-2019 Ley 21193 Url Corta: https://bcn.cl/3o5n3",
+   "verbatim_after": "Versión: Última Versión De : 21-ENE-2020 Ultima Modificación: 21-ENE-2020 Ley 21203 Url Corta: https://bcn.cl/3ldi8",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Reemplazar en todos los repositorios internos y contratos de referencia la versión intermedia (Ley 21.193, vigente hasta 20-ENE-2020) por la versión vigente definitiva (Ley 21.203, vigente desde 21-ENE-2020). Verificar que los análisis legales y plantillas contractuales citen la URL correcta: https://bcn.cl/3ldi8."
+  },
+  {
+   "clause_ref": "Artículo 3° – Modificación inciso primero del artículo 54 del D.L. 825 (IVA) – letra c)",
+   "page_v1": 3,
+   "page_v2": 3,
+   "verbatim_before": "c) Agrégase, a continuación de la expresión \"en papel.\", la siguiente oración: \"Los contribuyentes que sólo emitan documentos en papel podrán emitir guías de despacho que no importen ventas por este mismo medio.\".",
+   "verbatim_after": "c) Agréganse, a continuación de la expresión \"en papel.\", las siguientes oraciones: \"En el caso del sector silvoagropecuario, de la pesca artesanal, y de la pequeña minería y pirquineros, las guías de despacho se podrán emitir, a elección del contribuyente, como documento electrónico o en papel. Adicionalmente, los contribuyentes que sólo emitan documentos en papel podrán emitir guías de despacho que no importen ventas por este mismo medio.\".",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Identificar si la pyme o sus proveedores/clientes pertenecen al sector silvoagropecuario, pesca artesanal, pequeña minería o pirquineros. De ser así: (1) actualizar los procedimientos de recepción de documentos para aceptar guías de despacho en papel de estos sectores como válidas para iniciar el cómputo del plazo de pago de 30 días; (2) actualizar cláusulas contractuales que exijan exclusivamente formato electrónico para guías de despacho en estos sectores, ya que dicha exigencia sería contraria a la ley vigente y podría calificarse como cláusula abusiva."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerente Legal / Asesor Jurídico",
+   "payload": {
+    "subject": "URGENTE: Actualización versión vigente Ley 21.131 – Reemplazar referencia a Ley 21.193 por Ley 21.203 (vigente 21-ENE-2020)",
+    "body": "Estimado/a,\n\nSe ha detectado que los documentos internos y plantillas contractuales hacen referencia a la versión intermedia de la Ley 21.131 modificada por Ley 21.193 (vigente hasta 20-ENE-2020). La versión actualmente vigente es la modificada por Ley 21.203, en vigor desde el 21-ENE-2020 (URL oficial: https://bcn.cl/3ldi8).\n\nSe requiere:\n1. Actualizar todas las referencias normativas internas a la versión vigente.\n2. Revisar contratos en curso que citen la versión anterior para determinar si requieren adenda.\n3. Confirmar que los análisis de compliance de plazos de pago se basan en el texto de Ley 21.203.\n\nPor favor, confirmar acción antes de la próxima revisión contractual programada.\n\nSaludos."
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Equipo de Operaciones / Administración de Contratos",
+   "payload": {
+    "title": "Checklist: Recepción de guías de despacho – Sectores con excepción Ley 21.203",
+    "item_label": "Verificar formato admisible de guías de despacho por sector del proveedor",
+    "body": "A partir de la Ley 21.203 (vigente 21-ENE-2020), los proveedores de los siguientes sectores pueden emitir guías de despacho en PAPEL o ELECTRÓNICO a su elección:\n• Sector silvoagropecuario\n• Pesca artesanal\n• Pequeña minería y pirquineros\n\nACCIONES A VERIFICAR:\n☐ ¿El proveedor pertenece a alguno de estos sectores? (revisar giro SII)\n☐ ¿Los sistemas de recepción de documentos aceptan guías en papel de estos sectores?\n☐ ¿Las cláusulas contractuales vigentes exigen exclusivamente formato electrónico? De ser así, escalar a Legal para adenda.\n☐ ¿El plazo de 30 días se computa correctamente desde la recepción de la guía en papel cuando corresponda?"
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Dirección Comercial / Responsable de Licitaciones",
+   "payload": {
+    "subject": "Alerta compliance: Cláusulas contractuales que exijan guía de despacho electrónica a proveedores silvoagropecuarios/pesca/minería pueden ser declaradas abusivas",
+    "body": "Estimado/a,\n\nLa versión vigente de la Ley 21.131 (modificada por Ley 21.203, desde 21-ENE-2020) establece que los proveedores del sector silvoagropecuario, pesca artesanal, pequeña minería y pirquineros pueden emitir guías de despacho en papel o electrónicas a su elección.\n\nExigir contractualmente el formato electrónico a estos proveedores podría:\n• Calificarse como cláusula abusiva bajo la Ley 20.169 y la propia Ley 21.131.\n• Generar disputas sobre la validez del documento de respaldo y retrasar el inicio del plazo de pago de 30 días.\n• Exponer a la empresa a denuncias ante la Fiscalía Nacional Económica.\n\nSe solicita revisar los contratos marco y bases de licitación vigentes que incluyan esta exigencia y coordinar con Legal la emisión de adendas correctivas.\n\nSaludos."
+   }
+  }
+ ]
+}

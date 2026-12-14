@@ -142,3 +142,18 @@ def test_local_object_store_and_adapter(tmp_path):
     adapter.update_checklist("s1", "Revisar garantía", "HIGH", "https://x", {**ctx, "action_id": "act-3"})
     assert repo.get_source("s1").checklist[0].item_label == "Revisar garantía"
     assert store.delete_prefix("outbox/s1/") == 2
+
+
+def test_sqlite_check_runs_order_and_retention(tmp_path):
+    from norma.models import CheckResult, CheckRun
+
+    repo = SqliteRepository(tmp_path / "r.db")
+    old = CheckRun(trigger="SCHEDULED", started_at="2020-01-01T00:00:00Z")
+    repo.put_check_run(old)
+    a = CheckRun(trigger="SCHEDULED", started_at="2099-01-01T00:00:00Z", results=[CheckResult(source_id="s", outcome="NO_CHANGE")])
+    b = CheckRun(trigger="MANUAL", started_at="2099-01-02T00:00:00Z")
+    repo.put_check_run(a)
+    repo.put_check_run(b)
+    # La de 2020 se borró al escribir (más de 90 días).
+    assert [r.run_id for r in repo.list_check_runs()] == [b.run_id, a.run_id]
+    assert [r.run_id for r in repo.list_check_runs(before=b.started_at)] == [a.run_id]

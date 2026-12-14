@@ -2,7 +2,7 @@
 
 ## Overview
 
-Implementación en Python 3.13 (backend, Hypothesis y pytest) y TypeScript (frontend React + Vite + Tailwind). El orden es: datos de muestra, núcleo determinístico sin AWS, adaptadores locales, pipeline, API, adaptadores AWS (probados con moto), frontend, infraestructura y entregables. Hasta la tarea 14 todo es offline (Fase 1 del documento `05`): no se ejecutan comandos `aws` ni `sam deploy`. La tarea 13 agrega los perfiles de despliegue (`demo` y `produccion`) y la instalación para empresas. La tarea 14 es una pausa obligatoria para confirmar con el usuario antes de desplegar. Las tareas marcadas con `*` son opcionales (pruebas de propiedades y pruebas de ejemplo adicionales).
+Implementación en Python 3.13 (backend, Hypothesis y pytest) y TypeScript (frontend React + Vite + Tailwind). El orden es: datos de muestra, núcleo determinístico sin AWS, adaptadores locales, pipeline, API, adaptadores AWS (probados con moto), frontend, infraestructura y entregables. Hasta la tarea 14 todo es offline (Fase 1 del documento `05`): no se ejecutan comandos `aws` ni `sam deploy`. La tarea 13 agrega los perfiles de despliegue (`demo` y `produccion`) y la instalación para empresas. La tarea 14 es una pausa obligatoria para confirmar con el usuario antes de desplegar. Las tareas 16 a 24 implementan la segunda ampliación (fuentes reales, historial y línea de tiempo); la tarea 23 es otra pausa obligatoria antes de usar Bedrock real y AWS. Las tareas marcadas con `*` son opcionales (pruebas de propiedades y pruebas de ejemplo adicionales).
 
 Prerrequisito del entorno (lo instala el usuario, ver README): Python 3.13 en el PATH, AWS SAM CLI, AWS CLI v2 y Node 22.
 
@@ -243,26 +243,157 @@ Prerrequisito del entorno (lo instala el usuario, ver README): Python 3.13 en el
   - Ejecutar la suite completa, el build del Frontend y la demo local de los tres casos.
   - Presentar al usuario el estado y confirmar antes de ejecutar cualquier comando `aws` o `sam`: región `us-east-1`, acceso al modelo en Bedrock, identidades SES a verificar (remitente y `owner_email`), correo para Budgets y nombre del stack. No continuar sin su autorización.
 
-- [ ] 15. Despliegue en AWS (con autorización del usuario)
+- [x] 15. Despliegue en AWS (con autorización del usuario)
   - [x] 15.1 Preparar la cuenta
     - Verificar en SES la identidad remitente y cada `owner_email` (sandbox) y confirmar acceso al modelo de Bedrock con una llamada de prueba
     - _Requirements: 15.2, 20.7_
   - [x] 15.2 Primer despliegue del backend
     - `sam build` sin contenedor y `sam deploy --guided` con `AllowedOrigin` provisorio y `DeploymentProfile=demo`; anotar `ApiUrl`
     - _Requirements: 20.1, 20.2, 20.4, 20.9, 23.1_
-  - [ ] 15.3 Desplegar el Frontend en Amplify
+  - [x] 15.3 Desplegar el Frontend en Amplify
     - Conectar el Repositorio, configurar `VITE_API_URL` con `ApiUrl` y la regla de reescritura SPA; anotar el dominio de Amplify
     - _Requirements: 20.5, 20.9_
-  - [ ] 15.4 Cerrar CORS, cargar datos y verificar
+  - [x] 15.4 Cerrar CORS, cargar datos y verificar
     - Nuevo `sam deploy` con `AllowedOrigin` igual al dominio de Amplify, `seed.py --sources config/sources.demo.yaml` en Modo_AWS, `POST /api/demo/reset` y `verify_deploy.py`; recorrer los tres casos en la demo en línea
     - _Requirements: 1.3, 17.3, 19.5, 20.7, 20.9, 24.1_
 
-- [ ] 16. Entregables finales
-  - [ ] 16.1 Grabar el video y completar el README
+- [x] 16. Datos reales: fuentes e historial verificados
+  - [x] 16.1 Crear `scripts/bcn_history.py` y revisar las condiciones de uso de BCN
+    - Dado un `idNorma` y una fecha inicial, lista las vigencias, descarga cada exportación, valida `%PDF`, `%%EOF`, páginas y caracteres, y escribe entradas del Archivo_de_Historial con `published_at`, `origin_note` y `sha256`
+    - Reintentar la exportación de la Ley 19.886 del 17-10-2026, que llegó vacía; si sigue vacía, omitirla y anotarlo en `origin_note` de la versión siguiente
+    - Leer las condiciones de uso de los servicios de Ley Chile y anotar en `samples/README.md` si la exportación automática está permitida; si no lo está, consultar al usuario antes de seguir
+    - _Requirements: 27.1, 27.3, 30.1_
+  - [x] 16.2 Escribir `config/sources.demo.yaml` y `config/history.demo.yaml`
+    - Fuentes de la tabla del diseño, cada una con `reference_url`, sin fuentes `DEMO`; historial con SHA-256 por versión; capturas de Wayback con sufijo `id_`
+    - Mover los casos `DEMO` a un archivo solo de pruebas (`backend/tests/fixtures/sources.samples.yaml`) y ajustar las pruebas que cargan `config/sources.demo.yaml`
+    - _Requirements: 26.1, 26.2, 26.3, 26.4, 30.1_
+  - [x] 16.3 Crear `samples/real/` y actualizar `samples/README.md`
+    - Historial real en `history/` (BCN) con procedencia y SHA-256 en `config/history.demo.yaml` y `samples/README.md`; aviso de que los casos `case_*` son de prueba con `v2` generada por script. La exportación vacía real no se conservó: la prueba de rechazo usa un PDF sin texto sobre una base real
+    - _Requirements: 26.5, 39.1_
+
+- [x] 17. Núcleo: re-paginación y documentos rechazados
+  - [x] 17.1 Implementar `drop_reflow` y el límite de caracteres por modo
+    - Función separada de `diff`; `reflow_hunks_dropped`; NOISE en Etapa 1 cuando todo es reflujo; límite de 24.000 (manual) y 100.000 (programado y Carga_Historica)
+    - _Requirements: 6.6, 29.1, 29.2, 29.3, 29.4_
+  - [x] 17.2 Escribir prueba de propiedad: descarte de reflujo
+    - **Property 22: El descarte de reflujo es un filtro exacto**
+    - **Validates: Requirements 29.1, 29.2**
+  - [x] 17.3 Escribir prueba de propiedad: re-paginación es ruido
+    - **Property 23: Re-paginar un documento solo produce ruido**
+    - **Validates: Requirements 29.3**
+  - [x] 17.4 Implementar `reject_document` y `DOCUMENT_REJECTED`
+    - Regla del 20% tras extraer; primera versión sin texto rechazada; base intacta
+    - _Requirements: 28.1, 28.2, 28.3, 28.4_
+  - [x] 17.5 Escribir prueba de propiedad: rechazo por caída de texto
+    - **Property 24: Regla de rechazo por caída de texto**
+    - **Validates: Requirements 28.2, 28.4**
+  - [x] 17.6 Escribir pruebas con los pares reales de `samples/real/`
+    - Cantidad de Hunks tras `drop_reflow`, el Hunk del art. 186 ("20%") entre los enviados y `DOCUMENT_REJECTED` con la exportación vacía
+    - _Requirements: 39.1_
+
+- [x] 18. Modelos, persistencia, conectores y caché
+  - [x] 18.1 Extender modelos y el puerto `Connector`
+    - Campos nuevos de `WatchSource`, `Version` y `Event` del diseño; `SUPERSEDED`; `CHILE_BCN` y `CHILE_HTTP`; `FetchResult` en todos los conectores existentes
+    - _Requirements: 1.2, 26.3, 30.4, 36.5_
+  - [x] 18.2 Repositorio: listados por fuente y `CheckRuns`
+    - `list_versions(source_id)`, `list_events_for_source(source_id)`, `put_check_run`, `list_check_runs(before, limit)` en SQLite y DynamoDB; tabla `CheckRuns` con TTL en `template.yaml` y permisos IAM; pruebas en ambos repositorios (moto)
+    - _Requirements: 32.1, 32.2, 33.1_
+  - [x] 18.3 Implementar `BcnConnector` y `Last-Modified` en `CHILE_HTTP`
+    - Metadatos primero, reentrega de la Versión_Base sin descargar, exportación por vigencia, `User-Agent` propio, `FETCH_FAILED` sin vigencias
+    - _Requirements: 27.1, 27.2, 27.3, 27.4, 27.5, 27.6_
+  - [x] 18.4 Escribir prueba de propiedad: BCN sin vigencia nueva no descarga
+    - **Property 28: BCN sin vigencia nueva no descarga**
+    - **Validates: Requirements 27.2**
+  - [x] 18.5 Generalizar la Cache_de_Analisis
+    - Clave con modelo, `PROMPT_VERSION` y hash del `team_profile`; aplica a todas las fuentes; en `mock` usa la caché si existe
+    - _Requirements: 31.1, 31.2, 31.4, 31.5_
+  - [x] 18.6 Escribir prueba de propiedad: clave de caché
+    - **Property 27: La clave de caché distingue cada entrada**
+    - **Validates: Requirements 31.1**
+
+- [x] 19. Pipeline, Carga_Historica, revisiones y reinicio
+  - [x] 19.1 Extender `pipeline.run`
+    - `mode = backfill`, parámetro `fetched`, `ingest_mode`, `hunks_sent`, `hunks_total`, `published_at_v2`, `occurred_at`; guardar `published_at`, `origin_url`, `origin_note` y `char_count` en la Versión
+    - _Requirements: 26.3, 30.3, 30.4, 36.5_
+  - [x] 19.2 Registrar Revisiones y limitar la revisión manual
+    - `CheckRun` al final de `run_scheduled` y de `POST /check`; 429 a menos de 60 s con escritura condicionada sobre `last_manual_check_at`
+    - _Requirements: 32.1, 32.3, 32.4_
+  - [x] 19.3 Crear `scripts/backfill.py`
+    - Validación del YAML, siembra y exportación de `config/analysis_cache/`, descarga con SHA, estimación de costo y confirmación, `--replace`, `--source`, `--yes`, marca `SUPERSEDED`
+    - _Requirements: 30.1, 30.2, 30.3, 30.5, 30.7, 30.8, 31.3_
+  - [x] 19.4 Escribir prueba de propiedad: solo el último crítico queda ejecutable
+    - **Property 26: Solo el último crítico importado queda ejecutable**
+    - **Validates: Requirements 30.5**
+  - [x] 19.5 Escribir la prueba de integración de la Carga_Historica
+    - Modo_Local, `BEDROCK_MODE=mock`, caché versionada, cero llamadas a Bedrock; SHA incorrecto omite la fuente; sin `--replace` no toca datos
+    - _Requirements: 30.2, 30.7, 39.2_
+  - [x] 19.6 Cambiar `POST /api/demo/reset`
+    - Solo devuelve a pendiente las acciones del último crítico de cada fuente, borra sus artefactos y checklist, marca `due_date_past`; 409 para `SUPERSEDED` en dispatch y dismiss
+    - _Requirements: 30.6, 38.3, 38.4, 38.5_
+
+- [x] 20. API de historial y actividad
+  - [x] 20.1 Implementar `GET /api/sources/{id}/timeline` y `GET /api/activity`
+    - Orden cronológico, `next_check_at`, `occurred_at`, agrupación de revisiones sin cambios, filtros `type`, cursor `before`, `limit` máximo 50, 404; Hunks de Eventos `NOISE` en `GET /api/events`
+    - _Requirements: 33.1, 33.2, 33.3, 33.4, 33.5, 33.6, 36.2_
+  - [x] 20.2 Escribir prueba de propiedad: actividad ordenada
+    - **Property 25: La actividad está ordenada y no pierde elementos**
+    - **Validates: Requirements 33.3, 33.4**
+  - [x] 20.3 Escribir pruebas de ejemplo de la API nueva
+    - `timeline` con versión inicial, ruido y crítico; filtros y cursor de `activity`; 429 de revisión manual; 409 de `SUPERSEDED`
+    - _Requirements: 30.6, 32.4, 33.1, 33.5_
+
+- [x] 21. Checkpoint: backend de la ampliación
+  - Ejecutar la suite completa en Modo_Local y consultar al usuario si surgen dudas.
+
+- [x] 22. Frontend
+  - [x] 22.1 Configurar Vitest y la lógica pura
+    - `lib/timeline.ts` (orden, nodo seleccionado, ventana visible, tramos de más de 12 meses) y `lib/activity.ts` (agrupación por día, etiquetas), con pruebas; `npm test` en el workflow de CI
+    - _Requirements: 39.3_
+  - [x] 22.2 Implementar `VersionTimeline`
+    - Puntos por tipo con forma, icono y color, leyenda, centrado del seleccionado, botones ‹ ›, teclado (← → Enter Inicio Fin), tooltip, punto "Próxima revisión", `aria-current` y `aria-label`
+    - _Requirements: 34.1, 34.2, 34.3, 34.4, 34.5, 34.6_
+  - [x] 22.3 Implementar la Vista_de_Fuente y las rutas
+    - `/fuentes/:sid/:label`, redirección desde `/eventos/:sid/:eid`; detalle crítico, ruido e inicial; "Cómo se analizó" plegable con el Stepper; aviso de análisis parcial; fechas del documento y de procesamiento; acciones `SUPERSEDED` de solo lectura
+    - _Requirements: 34.4, 34.7, 36.1, 36.2, 36.3, 36.4, 36.5, 36.6, 36.7_
+  - [x] 22.4 Actualizar Radar, Actividad y barra de navegación
+    - Fila clicable, organismo con enlace oficial, sin `connector_type`; "Revisar ahora" con aviso y mensaje de 429; sin tarjeta del Stepper; Actividad reciente (10) y vista Actividad con filtros y carga progresiva; "Radar · Actividad"; menú de "Demo pública" con "Reiniciar demo"; texto "Casilla de la demo pública" en la Consola
+    - _Requirements: 35.1, 35.2, 35.3, 35.4, 35.5, 37.1, 37.2, 37.3, 37.4, 37.5, 38.1, 38.2_
+  - [x] 22.5 Verificación visual
+    - Capturas con Chrome headless de Radar, Actividad y Vista_de_Fuente (crítico, ruido, inicial) en 1280 px y 390 px contra la API local con datos de la Carga_Historica; revisar y corregir solapamientos, cortes de texto y contraste
+    - _Requirements: 34.2, 35.1, 36.6_
+  - [x] 22.6 Medir y guardar el Recorrido en el backend
+    - `core/trace.py`, `service_label` en adaptadores y conectores, `compute_label` desde la raíz de composición, `Event.trace` en SQLite y DynamoDB (moto), `trace` en la respuesta de `POST /check` incluido `NO_CHANGE`; `stages` sigue igual
+    - _Requirements: 40.1, 40.2, 40.3, 40.4, 40.10, 40.12_
+  - [x] 22.7 Escribir prueba de propiedad: el Recorrido es fiel
+    - **Property 29: El Recorrido es fiel a la ejecución**
+    - **Validates: Requirements 40.1, 40.2**
+  - [x] 22.8 Implementar `ProcessTrace` y `lib/trace.ts`
+    - Lista vertical dentro de "Cómo se analizó", animación de 500 ms por paso solo la primera vez por Evento, texto demostrativo, "Ver todo", altura reservada, `prefers-reduced-motion`, reproducción tras "Revisar ahora" en la Vista_de_Fuente, Stepper de respaldo sin `trace`; pruebas Vitest de `lib/trace.ts`
+    - _Requirements: 40.5, 40.6, 40.7, 40.8, 40.9, 40.10, 40.11_
+
+- [x] 23. Checkpoint: demo local completa (pausa obligatoria antes de usar Bedrock y AWS)
+  - Ejecutar la suite completa, `npm test`, el build del Frontend y la demo local con el historial; presentar al usuario las capturas y el costo estimado de la Carga_Historica con Bedrock real. No continuar sin su autorización.
+
+- [ ] 24. Carga real, evaluación y despliegue (con autorización del usuario)
+  - [x] 24.1 Ejecutar la Carga_Historica con Bedrock real en Modo_Local
+    - `BEDROCK_MODE=aws`; versionar las entradas nuevas de `config/analysis_cache/`
+    - _Requirements: 30.8, 31.3_
+  - [x] 24.2 Escribir `docs/evaluacion_historial.md` y revisarlo con el usuario
+    - Una fila por Evento con resultado, título, citas verificadas, truncado y conclusión; corregir o excluir lo que el usuario marque como incorrecto
+    - _Requirements: 39.4, 39.5_
+  - [ ] 24.3 Desplegar y cargar en AWS
+    - `sam deploy` (tabla `CheckRuns`), `seed.py --sources config/sources.demo.yaml --reset` sobre las fuentes nuevas, `backfill.py` en Modo_AWS con la caché, `verify_deploy.py`; recorrer la demo en línea
+    - _Requirements: 20.7, 26.1, 30.3_
+  - [ ] 24.4 Actualizar la documentación
+    - README (fuentes reales, historial, tabla de casos de prueba separada de la demo), `docs/04_datos_reales_y_guion_demo.md`, `docs/guion_video.md` e `docs/instalacion_empresa.md` (conectores `CHILE_BCN` y `CHILE_HTTP`, Carga_Historica)
+    - _Requirements: 22.1, 22.6, 26.5_
+
+- [ ] 25. Entregables finales
+  - [ ] 25.1 Grabar el video y completar el README
     - El usuario graba el video (menos de 5 minutos) sobre la demo en línea siguiendo el guion; agregar al README los enlaces a la demo y al video, y capturas reales
     - _Requirements: 22.1, 22.7_
 
-- [ ] 17. Checkpoint final
+- [ ] 26. Checkpoint final
   - Ejecutar la suite completa, el build del Frontend y `verify_deploy.py`, revisar que el video dure menos de 5 minutos y consultar al usuario si surgen dudas.
 
 ## Task Dependency Graph
@@ -290,8 +421,20 @@ Prerrequisito del entorno (lo instala el usuario, ver README): Python 3.13 en el
     { "id": 17, "tasks": ["15.2"] },
     { "id": 18, "tasks": ["15.3"] },
     { "id": 19, "tasks": ["15.4"] },
-    { "id": 20, "tasks": ["16.1"] },
-    { "id": 21, "tasks": ["17"] }
+    { "id": 20, "tasks": ["16.1", "17.1", "17.4", "18.1"] },
+    { "id": 21, "tasks": ["16.2", "16.3", "17.2", "17.3", "17.5", "18.2", "18.3", "18.5"] },
+    { "id": 22, "tasks": ["17.6", "18.4", "18.6", "19.1"] },
+    { "id": 23, "tasks": ["19.2", "19.3", "19.6", "20.1"] },
+    { "id": 24, "tasks": ["19.4", "19.5", "20.2", "20.3", "22.1", "22.6"] },
+    { "id": 25, "tasks": ["21", "22.2", "22.7", "22.8"] },
+    { "id": 26, "tasks": ["22.3", "22.4"] },
+    { "id": 27, "tasks": ["22.5"] },
+    { "id": 28, "tasks": ["23"] },
+    { "id": 29, "tasks": ["24.1"] },
+    { "id": 30, "tasks": ["24.2"] },
+    { "id": 31, "tasks": ["24.3", "24.4"] },
+    { "id": 32, "tasks": ["25.1"] },
+    { "id": 33, "tasks": ["26"] }
   ]
 }
 ```

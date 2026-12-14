@@ -52,6 +52,11 @@ def create_tables(ddb):
             "Projection": {"ProjectionType": "ALL"},
         }],
     )
+    ddb.create_table(
+        TableName="CheckRuns", BillingMode="PAY_PER_REQUEST",
+        KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}, {"AttributeName": "sk", "KeyType": "RANGE"}],
+        AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"}, {"AttributeName": "sk", "AttributeType": "S"}],
+    )
 
 
 @pytest.fixture
@@ -135,6 +140,19 @@ def test_dynamo_versions_and_events(aws):
     assert repo.list_events_by_type("NOISE") == [] and repo.get_version("s1", v.version_ts) is None
 
 
+def test_dynamo_round_trip_of_human_review(aws):
+    """Paridad con SQLite: el Evento reclasificado por una persona vuelve igual (Req. 30.10)."""
+    from .test_human_review import reviewed_event
+
+    repo, _ = aws
+    e = reviewed_event()
+    repo.put_event(e)
+    got = repo.get_event("s1", e.event_id)
+    assert got == e and got.human_review.discarded_actions == 2
+    assert repo.list_events_by_type("NOISE")[0].human_review == e.human_review
+    assert repo.list_events_by_type("CRITICAL") == []
+
+
 def test_dynamo_action_transition_is_conditional(aws):
     repo, _ = aws
     repo.put_event(Event(source_id="s1", event_id="evt-20261213T000000Z-abcdef", event_type="CRITICAL",
@@ -206,3 +224,19 @@ def test_aws_container_builds_pipeline(aws, monkeypatch):
     c = build_container(cfg)
     assert type(c.repo).__name__ == "DynamoRepository" and type(c.store).__name__ == "S3ObjectStore"
     assert os.environ["AWS_DEFAULT_REGION"] == REGION
+
+
+def test_dynamo_check_runs_and_versions_list(aws):
+    from norma.models import CheckResult, CheckRun
+
+    repo, _ = aws
+    runs = [CheckRun(trigger="SCHEDULED", started_at=f"2026-12-1{i}T06:00:00Z",
+                     results=[CheckResult(source_id="s1", outcome="NO_CHANGE")]) for i in range(3)]
+    for r in runs:
+        repo.put_check_run(r)
+    got = repo.list_check_runs()
+    assert [r.started_at for r in got] == [r.started_at for r in reversed(runs)]
+    assert got[0].results[0].outcome == "NO_CHANGE"
+    assert [r.started_at for r in repo.list_check_runs(before="2026-12-12T00:00:00Z")] == ["2026-12-11T06:00:00Z", "2026-12-10T06:00:00Z"]
+    item = repo.check_runs.get_item(Key={"pk": "RUN", "sk": f"{runs[0].started_at}#{runs[0].run_id}"})["Item"]
+    assert int(item["expires_at"]) > 0

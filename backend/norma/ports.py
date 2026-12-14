@@ -5,13 +5,25 @@ construidas por `norma.container.build_container()`.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
-from .models import Event, Version, WatchSource
+from .models import CheckRun, Event, Version, WatchSource
 
 
 class ConnectorError(Exception):
     """El conector no pudo obtener un PDF válido (resultado FETCH_FAILED)."""
+
+
+@dataclass(frozen=True)
+class FetchResult:
+    """PDF obtenido por un conector, con su procedencia (Req. 26.3, 27)."""
+
+    pdf: bytes
+    origin_url: str
+    published_at: str | None = None  # Fecha_del_Documento YYYY-MM-DD
+    origin_note: str | None = None
+    reused: bool = False  # el conector no descargó: entregó la copia ya guardada (Req. 27.2)
 
 
 class AdapterError(Exception):
@@ -43,6 +55,7 @@ class Repository(Protocol):
         status: str | None,
     ) -> bool: ...
     def set_source_fields(self, source_id: str, patch: dict[str, Any]) -> None: ...
+    def claim_manual_check(self, source_id: str, now: str, not_after: str) -> bool: ...  # Req. 32.4
     def incr_noise(self, source_id: str) -> None: ...
     def append_checklist(self, source_id: str, item: dict[str, Any]) -> None: ...
     # Versiones
@@ -50,14 +63,19 @@ class Repository(Protocol):
     def update_version_outcome(self, source_id: str, version_ts: str, outcome: str) -> None: ...
     def get_version(self, source_id: str, version_ts: str) -> Version | None: ...
     def find_pending_version(self, source_id: str, sha256: str) -> Version | None: ...
+    def list_versions(self, source_id: str) -> list[Version]: ...  # orden de version_ts
     # Metadatos y contadores (registro __meta__)
     def incr_counter(self, key: str) -> int: ...
     def get_meta(self, key: str) -> str | None: ...
     def put_meta(self, key: str, value: str) -> None: ...
     # Eventos
+    def put_check_run(self, run: CheckRun) -> None: ...
+    def list_check_runs(self, before: str | None = None, limit: int = 200) -> list[CheckRun]: ...
+
     def put_event(self, e: Event) -> None: ...
     def get_event(self, source_id: str, event_id: str) -> Event | None: ...
     def list_events_by_type(self, event_type: str) -> list[Event]: ...
+    def list_events_for_source(self, source_id: str) -> list[Event]: ...  # orden de created_at
     def transition_action(
         self,
         source_id: str,
@@ -78,8 +96,8 @@ class OcrProvider(Protocol):
 
 @runtime_checkable
 class Connector(Protocol):
-    def fetch(self, source: WatchSource, advance: bool = True) -> tuple[bytes, str]:
-        """Devuelve (pdf, url_origen). Lanza ConnectorError si falla."""
+    def fetch(self, source: WatchSource, advance: bool = True) -> FetchResult:
+        """Devuelve el PDF y su procedencia. Lanza ConnectorError si falla."""
         ...
 
 

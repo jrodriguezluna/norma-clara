@@ -12,13 +12,14 @@ from pydantic import BaseModel, ConfigDict, Field
 # Enumeraciones
 # ---------------------------------------------------------------------------
 
-ConnectorType = Literal["CHILE_MP", "CHILE_ADUANA", "MANUAL", "DEMO"]
+ConnectorType = Literal["CHILE_MP", "CHILE_ADUANA", "CHILE_BCN", "CHILE_HTTP", "MANUAL", "DEMO"]
 SourceStatus = Literal["OK", "NOISE_FILTERED", "CRITICAL_CHANGE"]
 PipelineOutcome = Literal[
     "INITIAL_SNAPSHOT", "COSMETIC_DISCARDED", "SUBSTANTIVE_CHANGE", "ANALYSIS_FAILED"
 ]
 EventType = Literal["CRITICAL", "NOISE"]
-ActionStatus = Literal["PENDING_APPROVAL", "DISPATCHED", "DISMISSED"]
+ActionStatus = Literal["PENDING_APPROVAL", "DISPATCHED", "DISMISSED", "SUPERSEDED"]
+IngestMode = Literal["LIVE", "SCHEDULED", "BACKFILL"]
 ActionType = Literal["DRAFT_EMAIL", "CREATE_DEADLINE_EVENT", "UPDATE_CHECKLIST"]
 Severity = Literal["NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
 RiskCategory = Literal[
@@ -50,6 +51,7 @@ class Outcome(str, Enum):
     ANALYSIS_FAILED = "ANALYSIS_FAILED"
     FETCH_FAILED = "FETCH_FAILED"
     CONCURRENT_UPDATE = "CONCURRENT_UPDATE"
+    DOCUMENT_REJECTED = "DOCUMENT_REJECTED"
 
 
 # ---------------------------------------------------------------------------
@@ -74,6 +76,15 @@ def parse_compact_ts(value: str) -> datetime:
 
 def iso_now() -> str:
     return utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_iso(value: str) -> datetime:
+    """Lee `YYYY-MM-DDTHH:MM:SSZ` (o solo la fecha) como UTC."""
+    if "T" not in value:
+        fmt = "%Y-%m-%d"
+    else:
+        fmt = "%Y-%m-%dT%H:%M:%S.%fZ" if "." in value else "%Y-%m-%dT%H:%M:%SZ"
+    return datetime.strptime(value, fmt).replace(tzinfo=timezone.utc)
 
 
 def new_event_id(dt: datetime | None = None) -> str:
@@ -126,6 +137,8 @@ class WatchSource(BaseModel):
     latest_version_ts: str | None = None
     latest_critical_event_id: str | None = None
     current_status: SourceStatus = "OK"
+    reference_url: str | None = None  # página oficial para el usuario (Req. 26.1)
+    last_manual_check_at: str | None = None  # límite de revisión manual (Req. 32.4)
     noise_discarded_count: int = 0
     last_checked_at: str | None = None
     checklist: list[ChecklistItem] = Field(default_factory=list)
@@ -143,6 +156,10 @@ class Version(BaseModel):
     ocr_used: bool = False
     ocr_warning: str | None = None
     pipeline_outcome: PipelineOutcome
+    published_at: str | None = None  # Fecha_del_Documento YYYY-MM-DD (Req. 26.3)
+    origin_url: str | None = None
+    origin_note: str | None = None
+    char_count: int = 0
     created_at: str = Field(default_factory=iso_now)
 
 
@@ -161,6 +178,10 @@ class ChangeRecord(BaseModel):
     numeric_mismatch: bool = False
     numeric_mismatch_before: bool = False
     numeric_mismatch_after: bool = False
+    # Página donde el guardrail encontró cada cita, si difiere de la citada por el modelo
+    # (la cita estaba en la página siguiente). None = la página citada (Req. 8.12).
+    verified_page_v1: int | None = None
+    verified_page_v2: int | None = None
 
 
 class ActionPayload(BaseModel):
@@ -183,6 +204,35 @@ class ProposedAction(BaseModel):
     due_date_past: bool = False
     artifact_key: str | None = None
     external_id: str | None = None
+
+
+TraceStatus = Literal["passed", "stopped", "failed", "warning", "skipped"]
+
+
+class TraceStep(BaseModel):
+    """Un paso del Recorrido con su duración medida (Req. 40.1)."""
+
+    step: str
+    status: TraceStatus = "skipped"
+    service: str | None = None
+    ms: int | None = None
+    detail: str | None = None
+
+
+class HumanReview(BaseModel):
+    """Decisión de una persona que reclasifica un Evento (no es resultado del modelo).
+
+    El análisis original del modelo (`summary_title`, `business_impact`, `changes`)
+    se conserva en el Evento para consulta. Las Acciones_Propuestas del modelo se
+    descartan y `discarded_actions` dice cuántas eran.
+    """
+
+    decision: Literal["NOISE"]
+    reason: str = Field(min_length=1, max_length=600)
+    reviewed_at: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    original_event_type: EventType = "CRITICAL"
+    original_severity: Severity = "NONE"
+    discarded_actions: int = 0
 
 
 class Event(BaseModel):
@@ -208,6 +258,14 @@ class Event(BaseModel):
     latency_ms: int = 0
     hunks_truncated: bool = False
     analysis_cached: bool = False
+    ingest_mode: IngestMode = "LIVE"  # Req. 30.4
+    reflow_hunks_dropped: int = 0  # Req. 29.2
+    hunks_sent: int = 0  # Req. 36.5
+    hunks_total: int = 0
+    published_at_v2: str | None = None  # Fecha_del_Documento de la Versión nueva
+    occurred_at: str | None = None  # orden de la actividad (Req. 33.3)
+    trace: list[TraceStep] | None = None  # Recorrido (Req. 40.4); None en Eventos anteriores
+    human_review: HumanReview | None = None  # Req. 30.10: reclasificado por una persona
 
     def has_pending_actions(self) -> bool:
         return any(a.status == "PENDING_APPROVAL" for a in self.proposed_actions)
@@ -235,6 +293,27 @@ class DispatchRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # Tool Schema de Bedrock (contrato 02, sección 4)
 # ---------------------------------------------------------------------------
+
+
+CheckTrigger = Literal["MANUAL", "SCHEDULED"]
+CHECK_RUN_TTL_DAYS = 90
+
+
+class CheckResult(BaseModel):
+    source_id: str
+    outcome: str
+    stage_stopped: str | None = None
+    event_id: str | None = None
+    message: str | None = None
+
+
+class CheckRun(BaseModel):
+    """Revision: una pasada de vigilancia manual o programada (Req. 32)."""
+
+    run_id: str = Field(default_factory=lambda: f"run-{compact_ts()}-{secrets.token_hex(3)}")
+    started_at: str = Field(default_factory=lambda: utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ"))
+    trigger: CheckTrigger
+    results: list[CheckResult] = Field(default_factory=list)
 
 
 class ToolChange(BaseModel):

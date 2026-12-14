@@ -40,7 +40,7 @@ def test_case_1_no_change_stops_at_hash(seeded):
 def test_case_2_cosmetic_noise_stops_at_diff(seeded):
     _, res = _twice(seeded, "demo-case-2")
     assert (res.outcome, res.stage_stopped) == ("NOISE", "STAGE_1_DIFF")
-    assert seeded.analyzer.calls == 0
+    assert seeded.analyzer.inner.calls == 0
     src = seeded.repo.get_source("demo-case-2")
     assert src.current_status == "NOISE_FILTERED" and src.noise_discarded_count == 1
     assert src.latest_version_label == "v2"
@@ -138,4 +138,20 @@ def test_scheduled_run_continues_after_errors(seeded):
 
     seeded.pipeline.connectors = Boom()
     summary = run_scheduled(seeded)
-    assert summary["errors"] == 1 and summary["processed"] == 4
+    assert summary["errors"] == 1 and summary["processed"] == 3  # MANUAL no se revisa sola
+
+
+def test_scheduled_run_records_check_run_without_manual(seeded):
+    """Req. 32.1: la Revision guarda el resultado de cada fuente, incluidas las NO_CHANGE."""
+    run_scheduled(seeded)
+    run_scheduled(seeded)
+    runs = seeded.repo.list_check_runs()
+    assert len(runs) == 2 and all(r.trigger == "SCHEDULED" for r in runs)
+    assert {x.source_id for x in runs[0].results} == {"demo-case-1", "demo-case-2", "demo-case-3"}
+    assert all(x.outcome == "NO_CHANGE" for x in runs[0].results)
+
+
+def test_backfill_mode_creates_no_check_run(seeded):
+    """Req. 32.3: el pipeline en modo backfill no registra Revisiones."""
+    seeded.pipeline.run("demo-case-1", mode="backfill")
+    assert seeded.repo.list_check_runs() == []

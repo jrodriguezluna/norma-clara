@@ -1,0 +1,9 @@
+{
+ "is_substantive_change": false,
+ "severity": "NONE",
+ "summary_title": "Cambios de portada y créditos editoriales sin impacto normativo ni obligacional",
+ "business_impact": "Ninguno. Los cambios detectados no alteran obligaciones, plazos, montos, garantías, requisitos técnicos ni criterios de admisibilidad aplicables al empleador pyme.",
+ "noise_reason": "Ambos hunks corresponden exclusivamente a actualizaciones de metadatos editoriales de la publicación: (1) cambio del mes de edición de \"Septiembre 2026\" a \"Octubre 2026\" en portada; (2) sustitución del nombre y cargo del editor del Boletín Oficial (Carlos Hernán Ramírez Guerra → Antonia María Goycoolea Guridi); (3) actualización del ISBN (978-956-6098-94-2 → 978-956-6098-95-9); (4) actualización de la fecha de corte de la edición al 1 de octubre de 2026; y (5) incorporación de una nota de homenaje al editor saliente. Ninguno de estos elementos modifica el articulado, las normas laborales, los plazos, las multas ni ningún requisito operativo del Código del Trabajo.",
+ "changes": [],
+ "proposed_actions": []
+}

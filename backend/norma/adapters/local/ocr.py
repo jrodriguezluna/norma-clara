@@ -8,6 +8,7 @@ class StubOcr:
     El Extractor marca igualmente la página como procesada con OCR, de modo que
     el flujo (y `ocr_used`) se ejercita sin depender de Textract.
     """
+    service_label = "OCR simulado"  # Recorrido (Req. 40.3)
 
     def __init__(self) -> None:
         self.calls = 0

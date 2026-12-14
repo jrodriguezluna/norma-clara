@@ -6,6 +6,7 @@ from typing import Callable
 
 MANUAL_BUDGET_S = 25.0
 SCHEDULED_BUDGET_S = 120.0
+BACKFILL_BUDGET_S = 600.0  # por par: ~8k tokens de salida + reintento de citas (Carga_Historica, sin Lambda)
 
 
 class Deadline:

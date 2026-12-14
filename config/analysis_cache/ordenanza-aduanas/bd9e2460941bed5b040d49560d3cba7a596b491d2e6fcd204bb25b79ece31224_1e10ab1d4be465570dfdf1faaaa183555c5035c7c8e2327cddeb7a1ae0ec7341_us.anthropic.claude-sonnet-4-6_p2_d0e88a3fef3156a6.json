@@ -1,0 +1,85 @@
+{
+ "is_substantive_change": true,
+ "severity": "HIGH",
+ "summary_title": "Nueva versión vigente desde 01-ENE-2025: notificaciones aduaneras migran a correo electrónico obligatorio y expediente judicial pasa a ser 100% electrónico",
+ "business_impact": "Si el importador o agente de aduanas no registra y mantiene actualizada una dirección de correo electrónico ante el Servicio Nacional de Aduanas y ante el Tribunal Tributario y Aduanero (TTA), las notificaciones de actos administrativos y resoluciones judiciales críticas (sentencias definitivas, resoluciones de prueba, inadmisibilidades) se entenderán válidamente practicadas desde el día del envío del correo, sin posibilidad de alegar no recepción salvo caso fortuito o fuerza mayor. Esto puede provocar: (1) pérdida de plazos de impugnación (recursos de reposición y apelación de 5 días), (2) ejecutoriedad de liquidaciones o multas sin posibilidad de defensa, y (3) inadmisibilidad de reclamos por omisión de designación de correo en primera gestión ante el TTA. Adicionalmente, el expediente judicial ya no existe en papel; todas las presentaciones deben hacerse por vía electrónica en el Sistema de Administración de Causas Tributarias y Aduaneras.",
+ "changes": [
+  {
+   "clause_ref": "Encabezado / Metadatos de versión",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Versión: Intermedio De : 01-NOV-2024 Inicio Vigencia: 01-NOV-2024 Fin Vigencia: 31-DIC-2024",
+   "verbatim_after": "Tipo Versión: Intermedio De : 01-ENE-2025 Inicio Vigencia: 01-ENE-2025 Fin Vigencia: 10-JUL-2025",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Confirmar que todos los procedimientos internos, calendarios de vencimientos y sistemas de alerta del equipo de compliance estén actualizados para reflejar que la versión vigente aplicable es la v5, con inicio de vigencia 01-ENE-2025 y fin de vigencia 10-JUL-2025. Verificar si existe una v6 publicada para el período posterior al 10-JUL-2025."
+  },
+  {
+   "clause_ref": "Artículo 25 bis (nuevo) – Notificaciones del Servicio Nacional de Aduanas",
+   "page_v1": 8,
+   "page_v2": 8,
+   "verbatim_before": "",
+   "verbatim_after": "Artículo 25 bis.- Toda notificación que deba realizar el Servicio Nacional de Aduanas se practicará por correo electrónico, salvo las excepciones legales que procedan.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Acción inmediata (vigente desde 01-ENE-2025): (1) Verificar que el correo electrónico registrado en la inscripción del agente de aduanas ante el Servicio Nacional de Aduanas esté activo, sea monitoreado diariamente y corresponda a una casilla institucional con respaldo. (2) Revisar que en cada declaración de destinación aduanera se incorpore la dirección de correo electrónico correcta, ya que desde esa dirección se computarán los plazos de notificación. (3) Establecer un procedimiento interno para acreditar caso fortuito o fuerza mayor en caso de no recepción de correos de notificación."
+  },
+  {
+   "clause_ref": "Artículo 125 – Formación del expediente / proceso judicial",
+   "page_v1": 37,
+   "page_v2": 38,
+   "verbatim_before": "Artículo 125.- Se formará el proceso, en soporte papel, con los escritos, documentos y actuaciones de toda especie que se presenten o verifiquen en el juicio. Ninguna pieza del proceso podrá retirarse sin que previamente lo decrete el tribunal que conoce de la causa.",
+   "verbatim_after": "Artículo 125.- Se formará el proceso en soporte electrónico con los escritos, documentos y actuaciones de toda especie que se presenten o verifiquen en el juicio. Para ello el Tribunal Tributario y Aduanero mantendrá registro de todos sus procedimientos, causas o actuaciones judiciales en medio digital o electrónico apto para producir fe y que permita garantizar la conservación y reproducción de su contenido.",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Actualizar los protocolos de litigación aduanera: (1) Eliminar cualquier referencia a presentación de escritos en papel como vía principal; todas las presentaciones deben realizarse cargando escritos y documentos en el Sistema a través del sitio en internet de los Tribunales Tributarios y Aduaneros. (2) Conservar comprobantes electrónicos de recepción emitidos por el Sistema como evidencia de presentación oportuna. (3) Tener presente que el Tribunal puede exigir presentación física de documentos o pruebas de gran volumen, incluyendo dispositivos de almacenamiento electrónico."
+  },
+  {
+   "clause_ref": "Artículo 127 – Notificaciones judiciales del TTA (cambio de carta certificada a correo electrónico)",
+   "page_v1": 38,
+   "page_v2": 39,
+   "verbatim_before": "Las notificaciones al reclamante de las sentencias definitivas, de las resoluciones que reciben la causa a prueba y de aquellas que declaren inadmisible un reclamo, pongan término al juicio o hagan imposible su continuación, serán efectuadas por carta certificada. Del mismo modo, lo serán aquellas que se dirijan a terceros ajenos al juicio. En estos casos, la notificación se entenderá practicada al tercer día contado desde aquél en que la carta fue expedida por el tribunal.",
+   "verbatim_after": "Las notificaciones al reclamante de las sentencias definitivas, de las resoluciones que reciben la causa a prueba y de aquellas que declaren inadmisible un reclamo, pongan término al juicio o hagan imposible su continuación, serán efectuadas por correo electrónico. Del mismo modo, lo serán aquellas que se dirijan a terceros ajenos al juicio. En estos casos, la notificación se entenderá practicada el mismo día del envío por parte del tribunal del correo electrónico.",
+   "delta_type": "DEADLINE_SHORTENED",
+   "action_required": "CRÍTICO – El plazo de notificación de sentencias definitivas y resoluciones clave se acorta: antes se contaba desde el tercer día de expedición de carta certificada; ahora la notificación se entiende practicada el mismo día del envío del correo electrónico. Esto reduce en al menos 3 días hábiles el tiempo real disponible para interponer recursos (reposición: 5 días; apelación: según corresponda). Acción: (1) Designar inmediatamente una dirección de correo electrónico ante cada TTA donde existan o puedan existir causas activas. (2) Configurar alertas automáticas en esa casilla para detectar correos del TTA el mismo día de recepción. (3) Revisar causas en tramitación para verificar si ya se designó correo electrónico o si aún figura un domicilio físico, y actualizar en la primera gestión procesal."
+  },
+  {
+   "clause_ref": "Artículo 125 y Artículo 127 (Párrafo 4 del Título VII – procedimiento especial) – Eliminación de norma duplicada",
+   "page_v1": 43,
+   "page_v2": 44,
+   "verbatim_before": "Artículo 125.- El Tribunal llevará los autos en la forma ordenada en los artículos 29 y 34 del Código de Procedimiento Civil. Sólo las partes podrán imponerse de ellos, en cualquier estado de la tramitación.",
+   "verbatim_after": "",
+   "delta_type": "REQUIREMENT_REMOVED",
+   "action_required": "Verificar que los manuales de procedimiento interno y las instrucciones al equipo legal eliminen toda referencia a la versión antigua del Art. 125 (autos en papel según CPC) y del Art. 127 (notificación por carta certificada) que figuraban en el Párrafo 4 del Título VII. Las reglas aplicables son ahora exclusivamente las de los Arts. 125 y 127 del Párrafo 3, en su versión electrónica vigente desde 01-ENE-2025."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Agente de Aduanas / Jefe de Operaciones",
+   "payload": {
+    "title": "Checklist de adecuación a notificaciones electrónicas – Art. 25 bis y Art. 127 (vigente 01-ENE-2025)",
+    "item_label": "Ítems obligatorios antes de operar bajo la nueva versión",
+    "body": "1. Confirmar que el correo electrónico registrado en la inscripción del agente ante el Servicio Nacional de Aduanas está activo y es monitoreado diariamente (Art. 25 bis). 2. Verificar que en cada declaración de destinación aduanera se incorpora la dirección de correo electrónico correcta y vigente. 3. Designar dirección de correo electrónico ante cada Tribunal Tributario y Aduanero donde existan causas activas o potenciales (Art. 127). 4. Configurar alertas automáticas o reglas de bandeja de entrada para correos provenientes del Servicio Nacional de Aduanas y de los TTA. 5. Documentar el procedimiento interno para acreditar caso fortuito o fuerza mayor ante no recepción de notificaciones electrónicas. 6. Actualizar plantillas de escritos judiciales: reemplazar designación de domicilio físico por designación de correo electrónico como dato obligatorio en primera gestión ante el TTA. 7. Revisar causas en tramitación y actualizar datos de contacto en el Sistema de Administración de Causas Tributarias y Aduaneras."
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerente Legal / Director de Compliance",
+   "payload": {
+    "subject": "URGENTE – Cambio normativo DFL 30 v5: notificaciones aduaneras y judiciales migran a correo electrónico desde 01-ENE-2025",
+    "body": "Estimado/a,\n\nLe informamos que la versión 5 del DFL 30 (Ordenanza de Aduanas), vigente desde el 01 de enero de 2025 y hasta el 10 de julio de 2025, introduce cambios sustantivos que afectan directamente los plazos de defensa y los requisitos operativos del equipo:\n\n1. NUEVO ART. 25 BIS: Toda notificación del Servicio Nacional de Aduanas se practicará por correo electrónico. La notificación se entiende practicada en la fecha de envío. Es obligación del interesado mantener actualizada la dirección de correo declarada. La no recepción por causas ajenas al Servicio no anula la notificación.\n\n2. ART. 127 MODIFICADO: Las notificaciones judiciales críticas (sentencias definitivas, resoluciones de prueba, inadmisibilidades) cambian de carta certificada (plazo: 3 días desde expedición) a correo electrónico (plazo: mismo día del envío). Esto acorta en al menos 3 días el tiempo real para interponer recursos.\n\n3. ART. 125 MODIFICADO: El expediente judicial es ahora 100% electrónico. Todas las presentaciones deben realizarse en el Sistema de Administración de Causas Tributarias y Aduaneras.\n\nSe requiere aprobación para ejecutar el checklist de adecuación adjunto (ACT-001) a la brevedad.\n\nQuedamos a disposición para coordinar las acciones necesarias."
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Equipo Legal / Agentes de Aduanas",
+   "payload": {
+    "title": "Vencimiento versión v5 DFL 30 – Verificar publicación de v6",
+    "due_date": "2025-07-10",
+    "body": "La versión 5 del DFL 30 (Ordenanza de Aduanas) tiene fin de vigencia el 10-JUL-2025. Verificar en BCN Ley Chile (https://bcn.cl/UzwUV2) si se ha publicado una nueva versión (v6) y analizar si introduce cambios adicionales en materia de notificaciones, plazos o requisitos operativos. Iniciar análisis comparativo con al menos 15 días de anticipación."
+   }
+  }
+ ],
+ "risk_category": "PLAZOS"
+}

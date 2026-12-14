@@ -1,0 +1,67 @@
+{
+ "is_substantive_change": true,
+ "severity": "MEDIUM",
+ "summary_title": "Actualización de edición del Código del Trabajo, corrección ortográfica en nota de teletrabajo y nueva resolución que modifica nómina de empresas sin derecho a huelga",
+ "business_impact": "El cambio operativamente relevante para un empleador pyme es el HUNK 3: la Resolución exenta N° 1.059 fue modificada por la Resolución exenta N° 1250 del 07.10.2026, lo que actualiza la nómina de empresas cuyos trabajadores no pueden ejercer el derecho a huelga. Si la empresa quedó incluida o excluida en la nueva nómina y no lo verifica, podría enfrentar una huelga ilegal no declarada como tal (o viceversa), con consecuencias en la negociación colectiva y posibles multas por no respetar el procedimiento de reanudación de faenas. El HUNK 2 es una corrección ortográfica menor (tilde en \"sujeto a\") sin impacto obligacional. El HUNK 1 es un cambio de fecha de edición sin efecto normativo.",
+ "risk_category": "EVALUACION",
+ "changes": [
+  {
+   "clause_ref": "Página de créditos / Fecha de edición",
+   "page_v1": 2,
+   "page_v2": 2,
+   "verbatim_before": "Edición actualizada al 1 de octubre de 2026",
+   "verbatim_after": "Edición actualizada al 7 de octubre de 2026",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Sin acción operativa requerida. Actualizar referencia interna de la versión vigente del Código del Trabajo utilizada por el equipo legal/RRHH a la edición del 7 de octubre de 2026."
+  },
+  {
+   "clause_ref": "Nota editorial Art. 152 quáter J – Teletrabajo / Dictamen N° 3.079/31",
+   "page_v1": 97,
+   "page_v2": 97,
+   "verbatim_before": "las partes acuerden que el trabajador labore determinados periodos sujeto limitación de jornada",
+   "verbatim_after": "las partes acuerden que el trabajador labore determinados periodos sujeto a limitación de jornada",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Sin acción operativa requerida. Cambio exclusivamente ortográfico (adición de preposición 'a' omitida). No altera el contenido normativo ni las obligaciones del empleador."
+  },
+  {
+   "clause_ref": "Nota editorial Art. 362 – Empresas sin derecho a huelga / Resolución exenta N° 1.059",
+   "page_v1": 218,
+   "page_v2": 218,
+   "verbatim_before": "La Resolución exenta N° 1.059, 31.07.25, del M. del Trabajo y Previsión Social, determina las empresas o corporaciones cuyos trabajadores no podrán ejercer el derecho a huelga, conforme a lo dispuesto en el artículo 362 del Código del Trabajo. V. Dictámenes N°s. 96.837, 4.12.15; 98.667, 19.12.14; 11.512, 5.03.09; 53.479, 13.11.08, y 37.849, 21.08.07, de la Contraloría General de la República.",
+   "verbatim_after": "La Resolución exenta N° 1.059, 31.07.25, del M. del Trabajo y Previsión Social, determina las empresas o corporaciones cuyos trabajadores no podrán ejercer el derecho a huelga, conforme a lo dispuesto en el artículo 362 del Código del Trabajo. Fue modificada por la resolución exenta N° 1250, 07.10.2026 del Ministerio del Trabajo y Previsión Social. V. Dictámenes N°s. 96.837, 4.12.15; 98.667, 19.12.14; 11.512, 5.03.09; 53.479, 13.11.08, y 37.849, 21.08.07, de la Contraloría General de la República.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Obtener y revisar el texto íntegro de la Resolución exenta N° 1250 del 07.10.2026 del Ministerio del Trabajo y Previsión Social para verificar si la empresa figura en la nómina actualizada de organizaciones cuyos trabajadores no pueden ejercer el derecho a huelga. Actualizar el protocolo interno de negociación colectiva según el resultado."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerente de Recursos Humanos / Asesor Legal Laboral",
+   "payload": {
+    "subject": "URGENTE: Nueva resolución modifica nómina de empresas sin derecho a huelga – Verificar inclusión/exclusión",
+    "body": "Estimado/a,\n\nSe ha detectado que la Resolución exenta N° 1.059 del 31.07.2025 del Ministerio del Trabajo y Previsión Social —que determina las empresas cuyos trabajadores no pueden ejercer el derecho a huelga conforme al artículo 362 del Código del Trabajo— fue modificada por la Resolución exenta N° 1250 del 07.10.2026 del mismo Ministerio.\n\nSolicito verificar con carácter urgente:\n1. Obtener el texto oficial de la Resolución exenta N° 1250 (07.10.2026) desde el Diario Oficial o el sitio del Ministerio del Trabajo.\n2. Confirmar si nuestra empresa figura o no en la nómina actualizada.\n3. Actualizar el protocolo interno de negociación colectiva y comunicar el resultado al equipo de relaciones laborales.\n\nEsta verificación es necesaria para evitar errores en el manejo de una eventual huelga o proceso de reanudación de faenas.\n\nQuedo a disposición para coordinar."
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Asesor Legal Laboral",
+   "payload": {
+    "title": "Plazo: Revisar Resolución exenta N° 1250 (07.10.2026) – Nómina empresas sin derecho a huelga",
+    "due_date": "2026-10-21",
+    "body": "Obtener y analizar el texto íntegro de la Resolución exenta N° 1250 del 07.10.2026 del Ministerio del Trabajo y Previsión Social. Confirmar si la empresa está incluida o excluida de la nómina de organizaciones cuyos trabajadores no pueden ejercer el derecho a huelga (Art. 362 Código del Trabajo). Informar resultado a Gerencia de RRHH y actualizar protocolo de negociación colectiva."
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Encargado de Cumplimiento Normativo / RRHH",
+   "payload": {
+    "title": "Checklist: Actualización versión Código del Trabajo y nómina huelga",
+    "item_label": "☐ Reemplazar versión del Código del Trabajo en uso por edición del 07.10.2026.\n☐ Obtener Resolución exenta N° 1250 (07.10.2026) y verificar nómina Art. 362.\n☐ Actualizar protocolo interno de negociación colectiva según resultado de verificación.\n☐ Archivar Resolución exenta N° 1250 en carpeta de normativa laboral vigente."
+   }
+  }
+ ],
+ "noise_reason": null
+}

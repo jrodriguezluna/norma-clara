@@ -1,0 +1,67 @@
+{
+ "is_substantive_change": true,
+ "severity": "HIGH",
+ "summary_title": "Multa mínima por no comparecencia sube de 10% a 20% del máximo legal + nueva restricción de doble reclamo en Art. 186",
+ "business_impact": "Si un importador o agente de aduanas no concurre a la audiencia del Art. 185 o rechaza la infracción, la multa mínima aplicable pasa del 10% al 20% del máximo legal establecido por ley, duplicando el piso sancionatorio. Adicionalmente, se introduce una restricción nueva: si ya se reclamó la clasificación arancelaria u origen por el procedimiento general, no podrá volver a discutirse lo resuelto en sede infraccional. Esto cierra una vía de defensa que antes existía. El equipo debe revisar su estrategia procesal ante cualquier denuncia activa o futura, y asegurarse de agotar el reclamo de clasificación/origen en el procedimiento correcto desde el inicio, ya que no habrá segunda oportunidad.",
+ "risk_category": "GARANTIA_Y_MULTAS",
+ "changes": [
+  {
+   "clause_ref": "Artículo 186, inciso 2 — Monto mínimo de multa por no comparecencia o rechazo",
+   "page_v1": 59,
+   "page_v2": 59,
+   "verbatim_before": "En caso de aplicarse la multa, no podrá imponerse un monto inferior al 10% de la máxima legal.",
+   "verbatim_after": "En caso de aplicarse la multa, no podrá imponerse un monto inferior al 20% de la máxima legal.",
+   "delta_type": "THRESHOLD_INCREASED",
+   "action_required": "Actualizar inmediatamente los modelos internos de estimación de contingencias y provisiones contables para denuncias aduaneras: el piso de multa se duplica cuando el infractor no comparece o rechaza la infracción. Revisar todos los expedientes de denuncia activos y recalcular la exposición mínima."
+  },
+  {
+   "clause_ref": "Artículo 186, inciso nuevo — Restricción de doble reclamo sobre clasificación u origen",
+   "page_v1": 59,
+   "page_v2": 59,
+   "verbatim_before": "INCISO ELIMINADO.",
+   "verbatim_after": "Si se hubiere reclamado de la clasificación u origen de conformidad con el procedimiento de reclamación general no podrá discutirse nuevamente acerca de lo resuelto.",
+   "delta_type": "NEW_REQUIREMENT_ADDED",
+   "action_required": "Instruir al equipo legal y a los agentes de aduanas que, ante cualquier denuncia infraccional vinculada a clasificación arancelaria u origen, el reclamo debe interponerse por el procedimiento general de reclamación desde el primer momento. Una vez resuelta esa vía, quedará vedado replantear el mismo punto en el procedimiento infraccional del Art. 186. Actualizar el protocolo de defensa aduanera."
+  },
+  {
+   "clause_ref": "Encabezado del documento — Metadatos de versión y vigencia",
+   "page_v1": 1,
+   "page_v2": 1,
+   "verbatim_before": "Tipo Versión: Intermedio De : 23-NOV-2023 Inicio Vigencia: 23-NOV-2023 Fin Vigencia: 23-OCT-2024 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 23-NOV-2023 Ley 21632 Url Corta: https://bcn.cl/3ka3t",
+   "verbatim_after": "Tipo Versión: Intermedio De : 24-OCT-2024 Inicio Vigencia: 24-OCT-2024 Fin Vigencia: 31-OCT-2024 Texto refunde a: DFL-213, HACIENDA (1953); DFL-2, HACIENDA (1997) Ultima Modificación: 24-OCT-2024 Ley 21713 Url Corta: https://bcn.cl/zi25yt",
+   "delta_type": "OTHER_OPERATIONAL",
+   "action_required": "Registrar que la versión vigente corresponde a la Ley 21713, con inicio de vigencia 24-OCT-2024 y fin de vigencia 31-OCT-2024. Programar alerta para obtener y analizar la versión siguiente antes del 31-OCT-2024, ya que la ventana de vigencia es muy corta (8 días)."
+  }
+ ],
+ "proposed_actions": [
+  {
+   "action_id": "ACT-001",
+   "type": "DRAFT_EMAIL",
+   "target_role": "Gerente Legal / Jefe de Operaciones Aduaneras",
+   "payload": {
+    "subject": "URGENTE: Ley 21713 duplica multa mínima por no comparecencia en procedimiento infraccional aduanero (Art. 186 DFL 30)",
+    "body": "Estimado/a,\n\nLes informamos que la versión vigente desde el 24-OCT-2024 de la Ordenanza de Aduanas (DFL 30), modificada por la Ley 21713, introduce dos cambios sustantivos en el Art. 186:\n\n1. MULTA MÍNIMA DUPLICADA: El piso de multa aplicable cuando el infractor no comparece a la audiencia o rechaza la infracción sube del 10% al 20% del máximo legal. Esto impacta directamente la estimación de contingencias en todos los expedientes de denuncia activos y futuros.\n\n2. NUEVA RESTRICCIÓN DE DOBLE RECLAMO: Si se hubiere reclamado la clasificación arancelaria u origen por el procedimiento general, no podrá discutirse nuevamente en sede infraccional. Esto elimina una vía de defensa que antes existía.\n\nACCIONES REQUERIDAS:\n- Recalcular provisiones contables de todos los expedientes de denuncia activos.\n- Actualizar el protocolo de defensa aduanera para priorizar el reclamo general en materias de clasificación/origen.\n- Confirmar recepción y aprobación de este ajuste a la brevedad.\n\nSaludos,"
+   }
+  },
+  {
+   "action_id": "ACT-002",
+   "type": "CREATE_DEADLINE_EVENT",
+   "target_role": "Equipo de Compliance / Agentes de Aduanas",
+   "payload": {
+    "title": "⚠️ Fin de vigencia Ley 21713 (DFL 30 v3) — Obtener y analizar versión siguiente",
+    "due_date": "2024-10-31",
+    "body": "La versión actual de la Ordenanza de Aduanas modificada por Ley 21713 vence el 31-OCT-2024. Es imprescindible obtener y analizar la versión siguiente antes de esa fecha para identificar nuevos cambios operativos. URL de referencia: https://bcn.cl/zi25yt"
+   }
+  },
+  {
+   "action_id": "ACT-003",
+   "type": "UPDATE_CHECKLIST",
+   "target_role": "Agentes de Aduanas / Equipo Legal",
+   "payload": {
+    "title": "Checklist: Protocolo de defensa ante denuncia infraccional aduanera (post Ley 21713)",
+    "item_label": "Actualizar protocolo de defensa aduanera — Art. 186 DFL 30",
+    "body": "☐ 1. Al recibir una denuncia infraccional, evaluar si involucra clasificación arancelaria u origen.\n☐ 2. Si involucra clasificación/origen: interponer reclamo por el procedimiento GENERAL de reclamación de inmediato (no esperar el procedimiento infraccional).\n☐ 3. Advertir al cliente que, una vez resuelta la vía general, no podrá replantear el mismo punto en el Art. 186.\n☐ 4. Recalcular exposición mínima de multa usando el nuevo piso del 20% del máximo legal (no 10%).\n☐ 5. Actualizar provisiones contables del expediente con el nuevo umbral.\n☐ 6. Documentar la estrategia procesal elegida en el expediente interno."
+   }
+  }
+ ]
+}

@@ -9,8 +9,10 @@ export interface Source {
   agency: string;
   domain: string;
   source_url: string;
-  connector_type: "CHILE_MP" | "CHILE_ADUANA" | "MANUAL" | "DEMO";
+  connector_type: "CHILE_MP" | "CHILE_ADUANA" | "CHILE_BCN" | "CHILE_HTTP" | "MANUAL" | "DEMO";
+  reference_url: string | null;
   latest_version_label: string | null;
+  latest_published_at?: string | null;
   latest_critical_event_id: string | null;
   current_status: SourceStatus;
   noise_discarded_count: number;
@@ -32,6 +34,14 @@ export interface StageInfo {
   detail: string | null;
 }
 
+export type TraceStepKey = "fetch" | "hash" | "extract" | "store" | "diff" | "semantic" | "guardrail" | "save";
+export interface TraceStep {
+  step: TraceStepKey;
+  status: StageStatus;
+  service: string | null;
+  ms: number | null;
+  detail: string | null;
+}
 export interface CycleResult {
   source_id: string;
   outcome:
@@ -41,6 +51,7 @@ export interface CycleResult {
     | "CRITICAL"
     | "ANALYSIS_FAILED"
     | "FETCH_FAILED"
+    | "DOCUMENT_REJECTED"
     | "CONCURRENT_UPDATE";
   stage_stopped: string | null;
   event_id: string | null;
@@ -51,6 +62,7 @@ export interface CycleResult {
   version_label: string | null;
   message: string | null;
   stages: StageInfo[];
+  trace?: TraceStep[];
 }
 
 export interface Change {
@@ -68,6 +80,9 @@ export interface Change {
   numeric_mismatch: boolean;
   numeric_mismatch_before: boolean;
   numeric_mismatch_after: boolean;
+  /** Página donde se halló la cita cuando no era la citada por el modelo (la siguiente). */
+  verified_page_v1?: number | null;
+  verified_page_v2?: number | null;
 }
 
 export interface ActionPayload {
@@ -83,7 +98,7 @@ export interface ProposedAction {
   type: "DRAFT_EMAIL" | "CREATE_DEADLINE_EVENT" | "UPDATE_CHECKLIST";
   target_role: string;
   payload: ActionPayload;
-  status: "PENDING_APPROVAL" | "DISPATCHED" | "DISMISSED";
+  status: "PENDING_APPROVAL" | "DISPATCHED" | "DISMISSED" | "SUPERSEDED";
   dispatched_at: string | null;
   dismissed_at: string | null;
   due_date_past: boolean;
@@ -93,6 +108,24 @@ export interface ProposedAction {
   ics_path?: string;
 }
 
+/** Decisión de una persona que reclasificó un Evento; no es resultado del modelo. */
+export interface HumanReviewSummary {
+  decision: "NOISE";
+  reason: string;
+  reviewed_at: string;
+}
+export interface HumanReview extends HumanReviewSummary {
+  original_event_type: "CRITICAL" | "NOISE";
+  original_severity: string;
+  discarded_actions: number;
+}
+export type IngestMode = "LIVE" | "SCHEDULED" | "BACKFILL";
+export interface NoiseHunk {
+  removed_text: string;
+  added_text: string;
+  page_v1: number | null;
+  page_v2: number | null;
+}
 export interface EventDetail {
   source_id: string;
   event_id: string;
@@ -118,6 +151,19 @@ export interface EventDetail {
   v2_page_count: number | null;
   v1_sha256: string | null;
   v2_sha256: string | null;
+  v1_published_at: string | null;
+  v2_published_at: string | null;
+  v1_processed_at: string | null;
+  v2_processed_at: string | null;
+  v1_origin_note: string | null;
+  v2_origin_note: string | null;
+  ingest_mode: IngestMode;
+  reflow_hunks_dropped: number;
+  hunks_sent: number;
+  hunks_total: number;
+  noise_hunks: NoiseHunk[];
+  human_review?: HumanReview | null;
+  trace: TraceStep[] | null;
   source: { source_id: string; name: string; agency: string; source_url: string; owner_email: string } | null;
 }
 
@@ -132,8 +178,85 @@ export interface NoiseEntry {
   noise_reason: string | null;
   token_reduction_pct: number;
   alerts_sent: number;
+  human_review?: HumanReviewSummary | null;
 }
 
+export interface ActionsSummary {
+  total: number;
+  PENDING_APPROVAL: number;
+  DISPATCHED: number;
+  DISMISSED: number;
+  SUPERSEDED: number;
+}
+export interface TimelineVersion {
+  version_label: string;
+  version_ts: string;
+  published_at: string | null;
+  processed_at: string;
+  origin_note: string | null;
+  origin_url: string | null;
+  pipeline_outcome: string | null;
+  page_count: number;
+  sha256: string;
+  pdf_url: string | null;
+  event: {
+    event_id: string;
+    event_type: "CRITICAL" | "NOISE";
+    severity: string;
+    summary_title: string;
+    noise_reason: string | null;
+    ingest_mode: IngestMode;
+    hunks_truncated: boolean;
+    actions: ActionsSummary;
+    human_review?: HumanReviewSummary | null;
+  } | null;
+}
+export interface TimelineResponse {
+  source: Source;
+  versions: TimelineVersion[];
+  next_check_at: string | null;
+}
+export interface ActivityEvent {
+  kind: "event";
+  id: string;
+  occurred_at: string;
+  source_id: string;
+  source_name: string;
+  event_type: "CRITICAL" | "NOISE";
+  severity: string;
+  summary_title: string;
+  noise_reason: string | null;
+  v1_label: string | null;
+  v2_label: string | null;
+  published_at: string | null;
+  processed_at: string;
+  ingest_mode: IngestMode;
+  hunks_truncated: boolean;
+  actions: ActionsSummary;
+  human_review?: HumanReviewSummary | null;
+}
+export interface ActivityChecks {
+  kind: "checks";
+  id: string;
+  occurred_at: string;
+  oldest_at: string;
+  count: number;
+  sources_checked: number;
+}
+export interface ActivityCheck {
+  kind: "check";
+  id: string;
+  occurred_at: string;
+  trigger: "MANUAL" | "SCHEDULED";
+  sources_checked: number;
+  issues: { source_id: string; source_name: string; outcome: string; message: string | null }[];
+}
+export type ActivityItem = ActivityEvent | ActivityChecks | ActivityCheck;
+export interface ActivityResponse {
+  items: ActivityItem[];
+  next_cursor: string | null;
+}
+export type ActivityFilter = "CRITICAL" | "NOISE" | "CHECK";
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -187,6 +310,13 @@ export const api = {
     const form = new FormData();
     form.append("file", file);
     return request<CycleResult>(`/api/sources/${sourceId}/upload`, { method: "POST", body: form });
+  },
+  timeline: (sourceId: string) => request<TimelineResponse>(`/api/sources/${sourceId}/timeline`),
+  activity: (opts: { limit?: number; before?: string | null; type?: ActivityFilter | null } = {}) => {
+    const q = new URLSearchParams({ limit: String(opts.limit ?? 10) });
+    if (opts.before) q.set("before", opts.before);
+    if (opts.type) q.set("type", opts.type);
+    return request<ActivityResponse>(`/api/activity?${q}`);
   },
   event: (sourceId: string, eventId: string) => request<EventDetail>(`/api/events/${sourceId}/${eventId}`),
   noiseLog: () => request<{ total: number; events: NoiseEntry[] }>("/api/noise-log"),
