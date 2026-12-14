@@ -10,7 +10,7 @@ export interface NoticeLine {
   text: string;
   /** Destinatario a mostrar, o null si no corresponde. */
   recipient: string | null;
-  /** Copia `.eml` del correo enviado. */
+  /** Copia registrada en formato `.eml`. */
   emlUrl: string | null;
 }
 
@@ -21,6 +21,13 @@ export function noticeRecipient(recipient: string | null, profile: DeploymentPro
   return profile === "demo" ? DEMO_RECIPIENT : recipient;
 }
 
+export function mailReceipt(messageId: string | null | undefined): string {
+  const id = messageId?.trim();
+  if (!id) return "Sin confirmación de SES";
+  // Los adaptadores locales guardan un Message-ID RFC en el .eml, no un ID devuelto por SES.
+  return id.endsWith("@norma-clara.local>") ? "Guardado como .eml local" : "Aceptado por SES";
+}
+
 /** Línea bajo las fechas del detalle crítico. null = no hay nada que decir (Evento anterior al Aviso). */
 export function noticeLine(
   notification: Notification | null | undefined,
@@ -28,7 +35,7 @@ export function noticeLine(
   profile: DeploymentProfile,
 ): NoticeLine | null {
   if (ingestMode === "BACKFILL") {
-    return { tone: "muted", icon: "–", text: "Sin aviso: evento importado del historial", recipient: null, emlUrl: null };
+    return { tone: "muted", icon: "–", text: "Sin aviso automático: evento importado del historial", recipient: null, emlUrl: null };
   }
   if (!notification) return null;
   const to = noticeRecipient(notification.recipient, profile);
@@ -37,23 +44,25 @@ export function noticeLine(
       return {
         tone: "ok",
         icon: "✓",
-        text: `Aviso enviado por correo el ${processedAt(notification.sent_at)}`,
+        text: `Aviso automático: ${notification.accepted_by_ses ? "Aceptado por SES" : mailReceipt(notification.message_id)}${notification.sent_at ? ` (${processedAt(notification.sent_at)})` : ""}`,
         recipient: to,
         emlUrl: notification.artifact_url ?? null,
       };
     case "PENDING":
     case "SENDING":
-      return { tone: "pending", icon: "◷", text: "Aviso por enviar", recipient: null, emlUrl: null };
+      return { tone: "pending", icon: "◷", text: "Aviso automático pendiente de envío", recipient: null, emlUrl: null };
     case "FAILED":
-      return { tone: "failed", icon: "!", text: "No se pudo enviar el aviso", recipient: to, emlUrl: null };
+      return { tone: "failed", icon: "!", text: "No se pudo enviar el aviso automático", recipient: to, emlUrl: null };
     case "SKIPPED":
       return {
         tone: "pending",
         icon: "–",
         text:
           notification.reason === "NO_RECIPIENT"
-            ? "Aviso no enviado: la fuente no tiene destinatario"
-            : "Aviso no enviado: se alcanzó el tope diario",
+            ? "Aviso automático no enviado: la fuente no tiene destinatario"
+            : notification.reason === "DAILY_CAP"
+              ? "Aviso automático no enviado: se alcanzó el tope diario"
+              : "Aviso automático omitido",
         recipient: null,
         emlUrl: null,
       };

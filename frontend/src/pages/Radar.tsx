@@ -138,7 +138,7 @@ interface LiveCheck {
 export default function Radar() {
   const { sourceId, label } = useParams();
   const navigate = useNavigate();
-  const { refresh: refreshNav } = useNav();
+  const { refresh: refreshNav, readOnly } = useNav();
   const [radar, setRadar] = useState<RadarResponse | null>(null);
   const [activity, setActivity] = useState<ActivityItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -182,7 +182,6 @@ export default function Radar() {
   }, [loadRadar]);
 
   useEffect(() => {
-    setLive(null);
     if (!sourceId) {
       setTimeline(null);
       return;
@@ -231,7 +230,7 @@ export default function Radar() {
 
   const afterRun = async (sid: string, res: CycleResult | null, msg: CheckMessage) => {
     setMessages((m) => ({ ...m, [sid]: msg }));
-    if (res && sid === sourceId) setLive({ sourceId: sid, result: res, at: new Date().toISOString(), message: msg });
+    if (res) setLive({ sourceId: sid, result: res, at: new Date().toISOString(), message: msg });
     await loadRadar();
     refreshNav();
     if (sid === sourceId) {
@@ -248,6 +247,7 @@ export default function Radar() {
   };
 
   const runCheck = async (s: Source) => {
+    setLive(null);
     setChecking(s.source_id);
     try {
       const res = await api.check(s.source_id);
@@ -264,6 +264,7 @@ export default function Radar() {
     const sid = uploadTarget.current;
     if (!file || !sid) return;
     const s = radar?.sources.find((x) => x.source_id === sid);
+    setLive(null);
     setChecking(sid);
     try {
       const res = await api.upload(sid, file);
@@ -296,6 +297,7 @@ export default function Radar() {
 
   const m = radar?.metrics;
   const source = timeline?.source;
+  const reviewedSource = radar?.sources.find((s) => s.source_id === live?.sourceId);
   const now = new Date();
 
   return (
@@ -315,14 +317,14 @@ export default function Radar() {
         {error && <ErrorBox message={error} />}
         {!radar && !error && <Loading text="Cargando documentos…" />}
         {radar && (
-          <ul className="hoja">
+          <ul className="hoja" aria-busy={checking !== null && !live}>
             {radar.sources.map((s) => (
               <SourceRow
                 key={s.source_id}
                 s={s}
                 selected={s.source_id === sourceId}
                 busy={checking === s.source_id}
-                disabled={checking !== null}
+                disabled={readOnly || checking !== null}
                 message={messages[s.source_id] ?? null}
                 onCheck={() => runCheck(s)}
                 onUpload={() => startUpload(s.source_id)}
@@ -335,6 +337,38 @@ export default function Radar() {
             )}
           </ul>
         )}
+        {checking && !live && (
+          <div className="mt-3">
+            <Loading text="Esperando el resultado de la revisión…" />
+          </div>
+        )}
+        {live && (
+          <section ref={liveRef} className="hoja mt-[18px] scroll-mt-4 px-5 py-5 sm:px-9" aria-labelledby="ultima-revision">
+            <header className="mb-3 flex items-start justify-between gap-4">
+              <div>
+                <h2 id="ultima-revision" className="font-ley text-lg font-[650]">
+                  Resultado de la revisión de las {timeHM(live.at)}
+                </h2>
+                {reviewedSource && <p className="text-sm text-grafito">{reviewedSource.name}</p>}
+                <p className={`text-sm ${MSG_CLS[live.message.tone]}`}>{live.message.text}</p>
+              </div>
+              <button type="button" className="boton-chico shrink-0" onClick={() => setLive(null)}>
+                Cerrar
+              </button>
+            </header>
+            {live.result.trace?.length ? (
+              <ProcessTrace
+                trace={live.result.trace}
+                latencyMs={live.result.latency_ms}
+                analysisCached={live.result.analysis_cached}
+                key={live.at}
+                animate
+              />
+            ) : (
+              <p className="text-sm text-grafito">Esta revisión no trae el detalle de sus pasos.</p>
+            )}
+          </section>
+        )}
 
         <div ref={historyRef} className="scroll-mt-4 pt-10">
           {!sourceId && radar && radar.sources.length > 0 && (
@@ -346,8 +380,7 @@ export default function Radar() {
             <section className="hoja px-6 py-5">
               <h2 className="font-ley text-[21px] font-[650]">Historia de {source.name}</h2>
               <p className="mt-2 text-grafito">
-                Todavía no hay versiones. {source.connector_type === "MANUAL" ? "Sube el PDF" : "Pulsa Revisar ahora"} para
-                registrar la primera.
+                Todavía no hay versiones.{!readOnly && ` ${source.connector_type === "MANUAL" ? "Sube el PDF" : "Pulsa Revisar ahora"} para registrar la primera.`}
               </p>
             </section>
           )}
@@ -370,7 +403,7 @@ export default function Radar() {
                 showNext={source.connector_type !== "MANUAL"}
                 nextCheckAt={timeline!.next_check_at}
                 extra={
-                  source.connector_type === "MANUAL" ? (
+                  readOnly ? undefined : source.connector_type === "MANUAL" ? (
                     <button type="button" className="boton-chico mr-1.5 h-[34px]" disabled={checking !== null}
                       onClick={() => startUpload(source.source_id)}>
                       {checking === source.source_id ? "Analizando…" : "Subir PDF"}
@@ -383,36 +416,6 @@ export default function Radar() {
                   )
                 }
               />
-              {live && live.sourceId === source.source_id && (
-                <section ref={liveRef} className="hoja mt-[18px] scroll-mt-4 px-5 py-5 sm:px-9" aria-labelledby="revision-en-vivo">
-                  <header className="mb-3 flex items-start justify-between gap-4">
-                    <div>
-                      <h2 id="revision-en-vivo" className="font-ley text-lg font-[650]">
-                        Revisión de las {timeHM(live.at)}
-                      </h2>
-                      <p className={`text-sm ${MSG_CLS[live.message.tone]}`}>{live.message.text}</p>
-                    </div>
-                    <button type="button" className="boton-chico shrink-0" onClick={() => setLive(null)}>
-                      Cerrar
-                    </button>
-                  </header>
-                  <details open className="text-sm">
-                    <summary className="cursor-pointer font-bold select-none">Cómo se analizó</summary>
-                    <div className="mt-3">
-                      {live.result.trace && live.result.trace.length > 0 ? (
-                        <ProcessTrace
-                          trace={live.result.trace}
-                          latencyMs={live.result.latency_ms}
-                          animKey={`revision-${live.at}`}
-                          active
-                        />
-                      ) : (
-                        <p className="text-grafito">Esta revisión no trae el detalle de sus pasos.</p>
-                      )}
-                    </div>
-                  </details>
-                </section>
-              )}
               <VersionDetail
                 version={node.version}
                 event={event && event.event_id === eventId ? event : null}

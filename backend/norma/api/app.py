@@ -25,6 +25,7 @@ from ..core.pipeline import SourceNotFound
 from ..demo import ResetTooSoon, reset_demo
 from ..ingest import record_check_run
 from ..models import CheckResult, CheckRun, DispatchRequest, Event, WatchSource, iso_now, utcnow
+from ..telemetry import log_invocation
 
 log = logging.getLogger("norma.api")
 
@@ -48,15 +49,9 @@ class ApiError(Exception):
         self.detail = detail
 
 
-def _source_view(s: WatchSource) -> dict[str, Any]:
-    data = s.model_dump(mode="json", exclude={"checklist"})
-    data["checklist_count"] = len(s.checklist)
-    data["owner_email"] = s.team_profile.owner_email
-    return data
-
-
 def create_app(container: Container | None = None) -> FastAPI:
     c = container or build_container()
+    public_demo = c.settings.app_mode == "aws" and c.settings.is_demo
     app = FastAPI(title="Norma Clara API", version="1.0.0")
     app.state.container = c
     app.add_middleware(
@@ -65,6 +60,19 @@ def create_app(container: Container | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type"],
     )
+
+    def _source_view(s: WatchSource) -> dict[str, Any]:
+        data = s.model_dump(mode="json", exclude={"checklist", "team_profile"} if public_demo else {"checklist"})
+        data["checklist_count"] = len(s.checklist)
+        if not public_demo:
+            data["owner_email"] = s.team_profile.owner_email
+        return data
+
+    @app.middleware("http")
+    async def _protect_public_demo(request: Request, call_next):
+        if public_demo and (request.method == "POST" or request.url.path.endswith("/ics")):
+            return JSONResponse(status_code=403, content={"detail": "La demo pública en AWS es de solo lectura"})
+        return await call_next(request)
 
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
@@ -86,12 +94,16 @@ def create_app(container: Container | None = None) -> FastAPI:
             raise ApiError(404, "Evento no encontrado")
         return event
 
-    def _run_cycle(source_id: str) -> dict[str, Any]:
+    def _run_cycle(source_id: str, request: Request) -> dict[str, Any]:
         try:
             res = c.pipeline.run(source_id, mode="manual", advance=True)
         except SourceNotFound as exc:
             raise ApiError(404, "Fuente no encontrada") from exc
-        record_check_run(c.repo, "MANUAL", [res])
+        run = record_check_run(c.repo, "MANUAL", [res])
+        gateway = request.scope.get("aws.event", {}).get("requestContext", {})
+        log_invocation(request.scope.get("aws.context"), gateway_request_id=gateway.get("requestId"),
+                       trigger="manual", run_id=run.run_id if run else None,
+                       source_id=source_id, event_id=res.event_id, outcome=res.outcome)
         return res.to_dict()
 
     def _noise_hunks(event: Event) -> list[dict[str, Any]]:
@@ -111,6 +123,10 @@ def create_app(container: Container | None = None) -> FastAPI:
 
     def _action_view(a: Any, source_id: str, event_id: str) -> dict[str, Any]:
         data = a.model_dump(mode="json")
+        if public_demo:
+            for key in ("artifact_key", "external_id", "error_message"):
+                data.pop(key, None)
+            return data
         data["external_url"] = c.store.presigned_url(a.artifact_key, URL_TTL_S) if a.artifact_key else None
         if a.type == "CREATE_DEADLINE_EVENT" and a.status == "DISPATCHED":
             data["ics_path"] = f"/api/events/{source_id}/{event_id}/actions/{a.action_id}/ics"
@@ -118,7 +134,7 @@ def create_app(container: Container | None = None) -> FastAPI:
 
     # ------------------------------------------------------------------ rutas
     @app.get("/api/health")
-    def health() -> dict[str, str]:
+    def health() -> dict[str, Any]:
         import fitz
 
         return {
@@ -127,6 +143,7 @@ def create_app(container: Container | None = None) -> FastAPI:
             "bedrock_mode": c.settings.bedrock_mode,
             "deployment_profile": c.settings.deployment_profile,
             "pymupdf": fitz.VersionBind,
+            "read_only": public_demo,
         }
 
     def _radar_row(s: WatchSource) -> dict[str, Any]:
@@ -152,7 +169,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         }
 
     @app.post("/api/sources/{source_id}/check")
-    def check(source_id: SourceId) -> dict[str, Any]:
+    def check(source_id: SourceId, request: Request) -> dict[str, Any]:
         _source_or_404(source_id)
         cooldown = c.settings.manual_check_cooldown_s
         now = utcnow()
@@ -163,7 +180,7 @@ def create_app(container: Container | None = None) -> FastAPI:
                 content={"detail": "Esta fuente se revisó hace menos de un minuto"},
                 headers={"Retry-After": str(cooldown)},
             )
-        return _run_cycle(source_id)
+        return _run_cycle(source_id, request)
 
     @app.get("/api/sources/{source_id}/timeline")
     def timeline(source_id: SourceId) -> dict[str, Any]:
@@ -189,7 +206,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         return build_activity(events, c.repo.list_check_runs(limit=MAX_RUNS), names, type, before, limit)
 
     @app.post("/api/sources/{source_id}/upload")
-    async def upload(source_id: SourceId, file: UploadFile = File(...)) -> dict[str, Any]:
+    async def upload(source_id: SourceId, request: Request, file: UploadFile = File(...)) -> dict[str, Any]:
         source = _source_or_404(source_id)
         if source.connector_type != "MANUAL":
             raise ApiError(409, "La carga manual solo está disponible para fuentes de tipo MANUAL")
@@ -199,7 +216,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         if not is_pdf(data):
             raise ApiError(422, "El archivo no es un PDF válido")
         c.store.put(upload_key(source_id), data, "application/pdf")
-        return _run_cycle(source_id)
+        return _run_cycle(source_id, request)
 
     @app.get("/api/events/{source_id}/{event_id}")
     def get_event(source_id: SourceId, event_id: EventId) -> dict[str, Any]:
@@ -222,14 +239,22 @@ def create_app(container: Container | None = None) -> FastAPI:
         data["noise_hunks"] = _noise_hunks(event)
         if event.notification is not None:  # Estado_del_Aviso (Req. 42.4)
             key = event.notification.artifact_key
-            data["notification"]["artifact_url"] = c.store.presigned_url(key, URL_TTL_S) if key else None
+            if public_demo:
+                notice = data["notification"]
+                notice["accepted_by_ses"] = bool(notice["message_id"]) and notice["status"] == "SENT"
+                for field in ("recipient", "message_id", "artifact_key"):
+                    notice.pop(field, None)
+                if notice["reason"] not in ("NO_RECIPIENT", "DAILY_CAP"):
+                    notice["reason"] = None
+            else:
+                data["notification"]["artifact_url"] = c.store.presigned_url(key, URL_TTL_S) if key else None
         data["source"] = (
             {
                 "source_id": source.source_id,
                 "name": source.name,
                 "agency": source.agency,
                 "source_url": source.source_url,
-                "owner_email": source.team_profile.owner_email,
+                **({} if public_demo else {"owner_email": source.team_profile.owner_email}),
             }
             if source
             else None

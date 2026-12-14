@@ -1,6 +1,7 @@
 """Aviso por correo en Modo_AWS: Amazon SES v2 más una copia `.eml` en S3 (Req. 41.11)."""
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import boto3
@@ -31,6 +32,10 @@ class SesNotifier:
         resp = self.ses.send_email(**_ses_input(self.sender, recipient, subject, body))
         message_id = resp["MessageId"]
         key = notice_key(ctx)
-        eml = build_eml(self.sender, recipient, subject, body, f"<{message_id}>", kind="aviso")
-        self.store.put(key, eml, "message/rfc822")
+        try:
+            eml = build_eml(self.sender, recipient, subject, body, f"<{message_id}>", kind="aviso")
+            self.store.put(key, eml, "message/rfc822")
+        except Exception:
+            logging.getLogger(__name__).warning("notice_email_copy_failed", extra={"external_id": message_id})
+            key = None
         return {"external_id": message_id, "artifact_key": key}

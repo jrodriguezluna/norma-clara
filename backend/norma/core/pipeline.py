@@ -460,7 +460,7 @@ class Pipeline:
             mode=mode,
         )
         analysis_error: AnalysisError | None = None
-        with trace.step("semantic", _label(self.analyzer, "Analizador")) as s:
+        with trace.step("semantic", "") as s:
             try:
                 result = self.analyzer.analyze(req, deadline)
             except AnalysisError as exc:
@@ -469,13 +469,20 @@ class Pipeline:
             else:
                 if result.cached:
                     s.service = services(CACHE_LABEL, store_l)
-                note = f"{len(sent)} de {len(hunks)} bloque(s) enviados, {reduction}% menos tokens"
-                if result.cached:
-                    note += " (análisis en caché)"
+                    note = "Se reutilizó el análisis en caché; no se consultó al modelo en esta revisión."
+                else:
+                    s.service = _label(self.analyzer, "Analizador")
+                    # La conversación viene de la respuesta de Converse, no de la configuración del analizador.
+                    note = (
+                        f"Respuesta del modelo registrada: {len(sent)} de {len(hunks)} bloques enviados "
+                        f"(reducción estimada de tokens: {reduction}%)."
+                        if result.conversation
+                        else "Resultado del analizador sin respuesta registrada de un modelo externo."
+                    )
                 if result.analysis.is_substantive_change:
                     s.detail = note
                 else:
-                    s.set("stopped", f"El modelo lo clasificó como cosmético: 0 alertas. {note}")
+                    s.set("stopped", f"Cambio clasificado como cosmético: 0 alertas. {note}")
         if analysis_error is not None:
             exc = analysis_error
             log.warning("Análisis fallido para %s: %s", source_id, exc)
@@ -526,14 +533,16 @@ class Pipeline:
             changes, failures = self._verify(analysis, *ctx)
             retried_note = ""
             if failures and not result.cached and deadline.remaining() >= MIN_RETRY_BUDGET_S:
-                s.service = services("Verificador de citas", cpu, _label(self.analyzer, "Analizador"))
-                retried_note = ", con un reintento de citas"
                 try:
                     retried = self.analyzer.retry(req, result, failures, deadline)
+                    if len(retried.conversation) > len(result.conversation):
+                        s.service = services(s.service, _label(self.analyzer, "Analizador"))
+                        retried_note = ". El modelo respondió al reintento de citas."
                     if retried.analysis.is_substantive_change:
                         result, analysis = retried, retried.analysis
                         changes, failures = self._verify(analysis, *ctx)
                 except AnalysisError as exc:
+                    retried_note = ". El reintento de citas falló."
                     log.warning("Reintento de citas fallido para %s: %s", source_id, exc)
             verified = sum(1 for c in changes if c.citation_verified)
             s.set(
@@ -775,7 +784,7 @@ class Pipeline:
         try:
             return self._notice(event, source, deadline, now)
         except Exception as exc:  # noqa: BLE001 - el Aviso nunca cambia el resultado del ciclo
-            self._log_notice("notice_error", event, error=repr(exc))
+            self._log_notice("notice_error", event, error=type(exc).__name__)
             return None
 
     def _log_notice(self, msg: str, event: Event, **extra: Any) -> None:
@@ -823,9 +832,9 @@ class Pipeline:
         try:
             sent = self.notifier.send_notice(notice.subject, notice.body, recipient, ctx)
         except Exception as exc:  # noqa: BLE001 - SES, permisos, red
-            reason = (exc.args[0] if exc.args and isinstance(exc.args[0], str) else exc.__class__.__name__)
+            reason = (exc.args[0] if exc.args and isinstance(exc.args[0], str) else type(exc).__name__)
             new = settle("failed", recipient=recipient, reason=reason)
-            self._log_notice("notice_failed", event, attempts=new.attempts, status=new.status, error=repr(exc))
+            self._log_notice("notice_failed", event, attempts=new.attempts, status=new.status, error=type(exc).__name__)
             return new
         new = settle(
             "sent", recipient=recipient, message_id=sent.get("external_id"), artifact_key=sent.get("artifact_key")

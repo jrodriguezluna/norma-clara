@@ -1,9 +1,10 @@
-"""Verificación posterior al despliegue (Req. 20.7). Solo lectura salvo una llamada a Bedrock.
+"""Verificación posterior al despliegue (Req. 20.7). Solo lectura por defecto.
 
 Comprueba:
   1. `import fitz` en Lambda: GET {ApiUrl}/api/health devuelve la versión de PyMuPDF.
-  2. Bedrock responde con el Tool Schema `record_compliance_analysis` válido.
+  2. GET {ApiUrl}/api/radar comprueba la lectura de DynamoDB desde Lambda.
   3. SES: la identidad remitente y cada `owner_email` de las fuentes están verificadas.
+  4. Opcional: Bedrock valida el Tool Schema con credenciales del operador, no de Lambda.
 
 Uso:
     python backend/scripts/verify_deploy.py --stack-name norma-clara [--region us-east-1]
@@ -37,6 +38,14 @@ def check_lambda(api_url: str) -> tuple[bool, str]:
         data = json.loads(resp.read())
     ok = data.get("status") == "ok" and bool(data.get("pymupdf")) and data.get("app_mode") == "aws"
     return ok, f"PyMuPDF {data.get('pymupdf')} en Lambda ({data.get('app_mode')}/{data.get('bedrock_mode')})"
+
+
+def check_radar(api_url: str) -> tuple[bool, str]:
+    with urllib.request.urlopen(f"{api_url}/api/radar", timeout=30) as resp:  # noqa: S310 - URL del stack
+        sources = json.loads(resp.read()).get("sources")
+    if not isinstance(sources, list):
+        return False, "Respuesta del Radar inválida"
+    return True, f"Lambda leyó DynamoDB: {len(sources)} fuente(s)"
 
 
 def check_bedrock(model_id: str, region: str) -> tuple[bool, str]:
@@ -88,6 +97,7 @@ def main() -> None:
     parser.add_argument("--region", default="us-east-1")
     parser.add_argument("--model-id", default="us.anthropic.claude-sonnet-4-6")
     parser.add_argument("--sender", default=None, help="Identidad SES remitente (por defecto SES_SENDER de la Lambda)")
+    parser.add_argument("--check-bedrock", action="store_true", help="Invoca el modelo con las credenciales del operador (puede generar costo)")
     args = parser.parse_args()
 
     outputs = stack_outputs(boto3.client("cloudformation", region_name=args.region), args.stack_name)
@@ -101,11 +111,17 @@ def main() -> None:
         if i.get("source_id") != "__meta__" and i.get("team_profile", {}).get("owner_email")
     })
 
+    api_url = outputs["ApiUrl"].rstrip("/")
     checks = [
-        ("Lambda + PyMuPDF", lambda: check_lambda(outputs["ApiUrl"].rstrip("/"))),
-        ("Bedrock Tool Schema", lambda: check_bedrock(env.get("BEDROCK_MODEL_ID", args.model_id), args.region)),
+        ("Lambda + PyMuPDF", lambda: check_lambda(api_url)),
+        ("Lambda -> DynamoDB (Radar)", lambda: check_radar(api_url)),
         ("Identidades SES", lambda: check_ses(boto3.client("sesv2", region_name=args.region), [sender, *owners])),
     ]
+    if args.check_bedrock:
+        checks.append(("Operador -> Bedrock (Tool Schema)", lambda: check_bedrock(env.get("BEDROCK_MODEL_ID", args.model_id), args.region)))
+    else:
+        print("[OMITIDO] Operador -> Bedrock: usar --check-bedrock para habilitar la llamada")
+    print("[NO VERIFICADO] Lambda -> Bedrock: requiere una revisión controlada y una traza con Converse")
     failed = 0
     for name, fn in checks:
         try:

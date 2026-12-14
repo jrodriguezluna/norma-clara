@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { absoluteApiUrl, api, ApiError, type ActionPayload, type ProposedAction } from "../api/client";
 import { useNav } from "../nav";
 import { processedAt } from "../lib/dates";
+import { mailReceipt, noticeRecipient } from "../lib/notice";
 import { ErrorBox } from "./ui";
 
 const TYPE_LABEL: Record<ProposedAction["type"], string> = {
@@ -50,7 +51,7 @@ interface Props {
 }
 
 export function ActionCard({ action, sourceId, eventId, recipient, onChange }: Props) {
-  const { profile } = useNav();
+  const { profile, readOnly } = useNav();
   const fields = FIELDS[action.type];
   const [draft, setDraft] = useState<ActionPayload>(() =>
     Object.fromEntries(fields.map((f) => [f, action.payload[f] ?? ""])),
@@ -91,13 +92,14 @@ export function ActionCard({ action, sourceId, eventId, recipient, onChange }: P
   const dispatched = action.status === "DISPATCHED";
   const dismissed = action.status === "DISMISSED";
   const superseded = action.status === "SUPERSEDED";
-  const pending = action.status === "PENDING_APPROVAL";
+  const awaitingApproval = action.status === "PENDING_APPROVAL";
+  const pending = awaitingApproval && !readOnly;
   const artifactUrl = action.ics_path ? absoluteApiUrl(action.ics_path) : action.external_url;
   const title = action.payload.subject || action.payload.title || action.payload.item_label || TYPE_LABEL[action.type];
   const fieldCls =
     "mt-1 block w-full rounded-[2px] border border-linea bg-papel px-2.5 py-1.5 text-[15px] disabled:bg-[#f6f6f4] disabled:text-grafito";
   return (
-    <article className={`rounded-[2px] border-[1.5px] px-[18px] py-4 ${pending ? "border-tinta" : "border-linea"}`}>
+    <article className={`rounded-[2px] border-[1.5px] px-[18px] py-4 ${awaitingApproval ? "border-tinta" : "border-linea"}`}>
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="text-[13px] text-grafito">
@@ -105,15 +107,19 @@ export function ActionCard({ action, sourceId, eventId, recipient, onChange }: P
           </p>
           <h4 className="font-bold">{title}</h4>
         </div>
-        {dispatched && <span className="text-sm font-bold text-[#1f6f3a]">✓ Ejecutada</span>}
+        {dispatched && (
+          <span className="text-sm font-bold text-[#1f6f3a]">
+            {action.type === "DRAFT_EMAIL" ? mailReceipt(action.external_id) : "Ejecutada"}
+          </span>
+        )}
         {dismissed && <span className="text-sm font-bold text-grafito">Descartada</span>}
+        {awaitingApproval && readOnly && <span className="text-sm font-bold text-grafito">Por aprobar</span>}
         {superseded && <span className="text-sm font-bold text-grafito">Reemplazada por una versión posterior</span>}
       </header>
 
       {action.type !== "UPDATE_CHECKLIST" && (
         <p className="mt-2 text-[13px] text-grafito">
-          Destinatario: <span className="text-tinta">{recipient || "sin destinatario"}</span>
-          {profile === "demo" && <span className="block">Casilla de la demo pública</span>}
+          Destinatario: <span className="text-tinta">{noticeRecipient(recipient, profile) || (readOnly ? "no visible en la demo pública" : "sin destinatario")}</span>
         </p>
       )}
 
@@ -163,11 +169,11 @@ export function ActionCard({ action, sourceId, eventId, recipient, onChange }: P
       )}
       {dispatched && (
         <div className="mt-3 space-y-1 text-[13px]">
-          <p>Ejecutada el {processedAt(action.dispatched_at)}</p>
+          <p>{action.type === "DRAFT_EMAIL" ? "Acción aprobada y procesada" : "Ejecutada"} el {processedAt(action.dispatched_at)}</p>
           {action.external_id && <p className="break-all text-grafito">ID externo: {action.external_id}</p>}
           {artifactUrl && (
             <a href={artifactUrl} target="_blank" rel="noreferrer" className="enlace font-bold">
-              {action.type === "CREATE_DEADLINE_EVENT" ? "Descargar el evento (.ics)" : "Ver el correo enviado (.eml)"}
+              {action.type === "CREATE_DEADLINE_EVENT" ? "Descargar el evento (.ics)" : "Ver copia del correo (.eml)"}
             </a>
           )}
         </div>

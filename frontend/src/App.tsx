@@ -17,6 +17,7 @@ export default function App() {
   const [watched, setWatched] = useState<number | null>(null);
   // Si /api/health falla se asume "demo": es la opción conservadora para una URL pública.
   const [profile, setProfile] = useState<DeploymentProfile>("demo");
+  const [readOnly, setReadOnly] = useState(true);
   const [resetCount, setResetCount] = useState(0);
   const location = useLocation();
   const onRadar = location.pathname === "/radar" || location.pathname.startsWith("/fuentes");
@@ -24,7 +25,10 @@ export default function App() {
   useEffect(() => {
     api
       .health()
-      .then((h) => setProfile(h.deployment_profile === "produccion" ? "produccion" : "demo"))
+      .then((h) => {
+        setProfile(h.deployment_profile === "produccion" ? "produccion" : "demo");
+        setReadOnly(h.read_only ?? false);
+      })
       .catch(() => setProfile("demo"));
   }, []);
 
@@ -37,7 +41,7 @@ export default function App() {
   useEffect(refresh, [refresh]);
 
   return (
-    <NavContext.Provider value={{ watched, profile, refresh }}>
+    <NavContext.Provider value={{ watched, profile, readOnly, refresh }}>
       <div className="mx-auto max-w-[1180px] px-4 pb-20 sm:px-7">
         <header className="flex flex-col items-start justify-between gap-4 border-b-[3px] border-tinta pt-7 pb-[18px] md:flex-row md:items-end">
           <div>
@@ -57,7 +61,7 @@ export default function App() {
             <NavLink to="/actividad" className={linkCls}>
               Actividad
             </NavLink>
-            {profile === "demo" && <DemoMenu onReset={() => setResetCount((n) => n + 1)} />}
+            {profile === "demo" && (readOnly ? <span className="text-grafito">Demo pública · solo lectura</span> : <DemoMenu onReset={() => setResetCount((n) => n + 1)} />)}
           </nav>
         </header>
         <div className="flex flex-col justify-between gap-0.5 pt-2 pb-[30px] text-sm text-grafito md:flex-row">

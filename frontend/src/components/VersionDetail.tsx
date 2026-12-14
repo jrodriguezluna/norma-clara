@@ -1,8 +1,8 @@
-import { useState } from "react";
 import type { Change, EventDetail, ProposedAction, TimelineVersion } from "../api/client";
 import { processedAt, shortDay } from "../lib/dates";
 import { type NoticeTone, noticeLine } from "../lib/notice";
 import { HUMAN_REVIEW_LABEL, citedPages } from "../lib/review";
+import { formatMs } from "../lib/trace";
 import { useNav } from "../nav";
 import { ActionCard } from "./ActionCard";
 import { ProcessTrace, StageFallback } from "./ProcessTrace";
@@ -42,7 +42,7 @@ function NoticeStatus({ event }: { event: EventDetail }) {
       {line.recipient && <span className="text-grafito">Para: {line.recipient}</span>}
       {line.emlUrl && (
         <a className="enlace" href={line.emlUrl} target="_blank" rel="noreferrer">
-          Ver el correo enviado
+          Ver copia del aviso (.eml)
         </a>
       )}
     </p>
@@ -167,36 +167,35 @@ function HumanReviewBox({ event }: { event: EventDetail }) {
 }
 
 function HowAnalyzed({ event }: { event: EventDetail }) {
-  const [open, setOpen] = useState(false);
+  const hasTrace = !!event.trace?.length;
   const allVerified = event.changes.length > 0 && event.changes.every((c) => c.citation_verified);
   return (
-    <details className="mt-8 border-t border-linea pt-3" open={open}>
-      <summary
-        className="cursor-pointer font-bold select-none"
-        onClick={(e) => {
-          e.preventDefault();
-          setOpen((o) => !o);
-        }}
-      >
-        Cómo se analizó
+    <details key={event.event_id} className="mt-8 border-t border-linea pt-3">
+      <summary className="cursor-pointer font-bold select-none">
+        Recorrido guardado del evento
       </summary>
       <div className="mt-3 space-y-3 text-sm">
-        {event.trace ? (
-          <ProcessTrace trace={event.trace} latencyMs={event.latency_ms} animKey={event.event_id} active={open} />
+        <p className="text-grafito">
+          {event.ingest_mode === "BACKFILL"
+            ? "Este evento se registró durante la importación del historial, no durante una revisión en vivo."
+            : event.ingest_mode === "SCHEDULED"
+              ? "Este evento se registró en una revisión programada."
+              : "Este evento se registró durante una revisión manual."}
+        </p>
+        {event.trace?.length ? (
+          <ProcessTrace trace={event.trace} latencyMs={event.latency_ms} analysisCached={event.analysis_cached} />
         ) : (
-          <StageFallback stageStopped={event.stage_stopped} allVerified={allVerified} />
+          <>
+            <p className="text-grafito">El registro solo conserva el resultado por etapa, no el detalle de cada paso.</p>
+            <StageFallback stageStopped={event.stage_stopped} allVerified={allVerified} />
+            <p className="text-grafito">Duración registrada: {formatMs(event.latency_ms)}.</p>
+          </>
         )}
         <ul className="space-y-0.5 text-[13px] text-grafito">
-          <li>
-            {event.stage_stopped === "STAGE_1_DIFF"
-              ? "No se envió nada al modelo: el filtro de párrafos bastó."
-              : `Se enviaron al modelo ${event.token_reduction_pct}% menos tokens que el documento completo.`}
-          </li>
+          {!hasTrace && event.analysis_cached && <li>Se reutilizó un análisis en caché.</li>}
           {event.reflow_hunks_dropped > 0 && (
             <li>{event.reflow_hunks_dropped} bloque(s) que solo cambiaron de página se descartaron antes del análisis.</li>
           )}
-          {event.analysis_cached && <li>(análisis en caché: se reutilizó un análisis ya hecho de este mismo par de versiones)</li>}
-          {!event.trace && <li>Tiempo total: {event.latency_ms} ms.</li>}
           <li className="break-all">
             Huella SHA-256 de {event.v2_label}: {event.v2_sha256}
           </li>
@@ -350,7 +349,7 @@ export function VersionDetail({ version: v, event, loading, error, onActionChang
       {event.proposed_actions.length > 0 && (
         <section className="mt-8">
           <h2 className="mb-1 font-ley text-lg font-[650]">Acciones propuestas</h2>
-          <p className="mb-3 text-[13px] text-grafito">Ninguna se ejecuta sin que la apruebes.</p>
+          <p className="mb-3 text-[13px] text-grafito">Requieren tu aprobación y son independientes del aviso automático del evento.</p>
           <div className="space-y-3">
             {event.proposed_actions.map((a) => (
               <ActionCard
