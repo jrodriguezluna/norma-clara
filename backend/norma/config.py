@@ -33,6 +33,8 @@ class Settings:
     table_events: str = "ComplianceEvents"
     table_check_runs: str = "CheckRuns"
     daily_email_cap: int = 20
+    daily_notice_cap: int = 10  # Avisos por correo al día, aparte de daily_email_cap (Req. 41.12)
+    app_url: str = ""  # URL del frontend para el enlace del Aviso, sin "/" final (Req. 41.3)
     ses_sender: str = ""
     scheduler_role_arn: str = ""
     schedule_group: str = "norma-clara"
@@ -75,6 +77,8 @@ class Settings:
             table_events=env("TABLE_EVENTS", "ComplianceEvents"),
             table_check_runs=env("TABLE_CHECK_RUNS", "CheckRuns"),
             daily_email_cap=int(env("DAILY_EMAIL_CAP", "20")),
+            daily_notice_cap=int(env("DAILY_NOTICE_CAP") or "10"),
+            app_url=(env("APP_URL") or "").strip().rstrip("/"),
             ses_sender=env("SES_SENDER", ""),
             scheduler_role_arn=env("SCHEDULER_ROLE_ARN", ""),
             schedule_group=env("SCHEDULE_GROUP", "norma-clara"),

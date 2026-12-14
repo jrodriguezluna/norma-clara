@@ -303,6 +303,37 @@ class SqliteRepository:
                     return True
             return False
 
+    def set_event_notification(
+        self,
+        source_id: str,
+        event_id: str,
+        patch: dict[str, Any],
+        expected_status: str,
+        expected_attempts: int,
+        expected_claimed_at: str | None = None,
+    ) -> bool:
+        with self._tx() as con:
+            row = con.execute(
+                "SELECT data FROM compliance_events WHERE source_id = ? AND event_id = ?",
+                (source_id, event_id),
+            ).fetchone()
+            if not row:
+                return False
+            data = json.loads(row[0])
+            current = data.get("notification")
+            if not current or current.get("status") != expected_status:
+                return False
+            if int(current.get("attempts") or 0) != expected_attempts:
+                return False
+            if expected_claimed_at is not None and current.get("claimed_at") != expected_claimed_at:
+                return False
+            current.update(patch)
+            con.execute(
+                "UPDATE compliance_events SET data = ? WHERE source_id = ? AND event_id = ?",
+                (json.dumps(data, ensure_ascii=False), source_id, event_id),
+            )
+            return True
+
     # --------------------------------------------------------------- revisiones
     def put_check_run(self, run: CheckRun) -> None:
         """Guarda la Revision y borra las de más de 90 días (equivale al TTL de DynamoDB)."""

@@ -6,7 +6,7 @@ import json
 import logging
 import re
 from dataclasses import asdict, dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Callable
 
 from ..analysis.base import (
@@ -20,6 +20,7 @@ from ..models import (
     ChangeRecord,
     Event,
     HumanReview,
+    Notification,
     Outcome,
     ProposedAction,
     Stage,
@@ -33,8 +34,9 @@ from ..models import (
     next_version_label,
     utcnow,
 )
-from ..ports import ConnectorError, FetchResult, ObjectStore, OcrProvider, Repository
+from ..ports import ConnectorError, FetchResult, Notifier, ObjectStore, OcrProvider, Repository
 from . import citation_guardrail as guardrail
+from . import notice as notice_rules
 from .deadline import BACKFILL_BUDGET_S, MANUAL_BUDGET_S, SCHEDULED_BUDGET_S, Deadline
 from .diff_engine import (
     diff,
@@ -163,6 +165,9 @@ class Pipeline:
         today: Callable[[], date] = lambda: utcnow().date(),
         compute_label: str = DEFAULT_COMPUTE_LABEL,
         clock: Callable[[], float] | None = None,
+        notifier: Notifier | None = None,
+        app_url: str = "",
+        notice_cap: int = 10,
     ) -> None:
         self.repo = repo
         self.store = store
@@ -176,6 +181,9 @@ class Pipeline:
         self.today = today
         self.compute_label = compute_label  # "AWS Lambda" solo si corre en Lambda (Req. 40.3)
         self.clock = clock
+        self.notifier = notifier  # Aviso por correo (Req. 41); None = sin Avisos
+        self.app_url = app_url
+        self.notice_cap = notice_cap
 
     def _deadline(self, budget: float) -> Deadline:
         return Deadline(budget, self.clock) if self.clock else Deadline(budget)
@@ -710,6 +718,8 @@ class Pipeline:
                 stages,
                 trace,
             )
+        if self.notifier is not None and notice_rules.should_notify(event):
+            event.notification = Notification(status="PENDING")  # mismo put_event (Req. 41.8)
         self.repo.put_event(event)
         if event.event_type == "NOISE":
             self.repo.update_version_outcome(sid, version.version_ts, "COSMETIC_DISCARDED")
@@ -729,7 +739,7 @@ class Pipeline:
                 sid, {"current_status": "CRITICAL_CHANGE", "latest_critical_event_id": event.event_id}
             )
             outcome = Outcome.CRITICAL
-        return self._finish(
+        result = self._finish(
             CycleResult(
                 sid,
                 outcome.value,
@@ -744,4 +754,82 @@ class Pipeline:
             stages,
             trace,
         )
+        # Fuera del Recorrido y con el ciclo ya cerrado: el Aviso no cambia trace ni latency_ms (Req. 41.15).
+        if event.notification is not None:
+            self.try_notice(event, source, deadline)
+        return result
+
+    # ------------------------------------------------------------------ Aviso
+    def try_notice(
+        self,
+        event: Event,
+        source: WatchSource | None = None,
+        deadline: Deadline | None = None,
+        now: datetime | None = None,
+    ) -> Notification | None:
+        """Intenta enviar el Aviso de un Evento; ninguna falla sale de aquí (Req. 41.9).
+
+        Devuelve el Estado_del_Aviso que quedó escrito, o None si no hizo nada
+        (sin presupuesto, ya enviado u otro proceso lo tomó).
+        """
+        try:
+            return self._notice(event, source, deadline, now)
+        except Exception as exc:  # noqa: BLE001 - el Aviso nunca cambia el resultado del ciclo
+            self._log_notice("notice_error", event, error=repr(exc))
+            return None
+
+    def _log_notice(self, msg: str, event: Event, **extra: Any) -> None:
+        payload = {"msg": msg, "source_id": event.source_id, "event_id": event.event_id, **extra}
+        level = logging.ERROR if msg in ("notice_failed", "notice_error") else logging.INFO
+        log.log(level, json.dumps(payload, ensure_ascii=False))
+
+    def _notice(
+        self, event: Event, source: WatchSource | None, deadline: Deadline | None, now: datetime | None
+    ) -> Notification | None:
+        current = event.notification
+        if self.notifier is None or current is None:
+            return None
+        if deadline is not None and event.ingest_mode == "LIVE" and deadline.remaining() < notice_rules.MIN_NOTICE_BUDGET_S:
+            self._log_notice("notice_deferred", event)  # lo envía la vigilancia programada (Req. 41.13)
+            return None
+        now = now or utcnow()
+        if not notice_rules.claimable(current, now):
+            return None
+        sid, eid = event.source_id, event.event_id
+        claimed = notice_rules.next_notice_state(current, "claim", now)
+        stale_claim = current.claimed_at if current.status == "SENDING" else None
+        if not self.repo.set_event_notification(
+            sid, eid, claimed.model_dump(mode="json"), current.status, current.attempts, stale_claim
+        ):
+            return None  # otro proceso lo tomó (Req. 41.8)
+        event.notification = claimed
+
+        def settle(outcome: str, **info: Any) -> Notification:
+            new = notice_rules.next_notice_state(claimed, outcome, utcnow() if outcome == "sent" else now, **info)
+            self.repo.set_event_notification(
+                sid, eid, new.model_dump(mode="json"), "SENDING", claimed.attempts, claimed.claimed_at
+            )
+            event.notification = new
+            return new
+
+        source = source or self.repo.get_source(sid)
+        recipient = source.team_profile.owner_email.strip() if source else ""
+        if source is None or not recipient:
+            return settle("skipped", reason=notice_rules.NO_RECIPIENT)
+        if self.repo.incr_counter(f"notice_count#{now.date().isoformat()}") > self.notice_cap:
+            return settle("skipped", recipient=recipient, reason=notice_rules.DAILY_CAP)
+        notice = notice_rules.build_notice(event, source, self.app_url)
+        ctx = {"source_id": sid, "event_id": eid, "source_name": source.name}
+        try:
+            sent = self.notifier.send_notice(notice.subject, notice.body, recipient, ctx)
+        except Exception as exc:  # noqa: BLE001 - SES, permisos, red
+            reason = (exc.args[0] if exc.args and isinstance(exc.args[0], str) else exc.__class__.__name__)
+            new = settle("failed", recipient=recipient, reason=reason)
+            self._log_notice("notice_failed", event, attempts=new.attempts, status=new.status, error=repr(exc))
+            return new
+        new = settle(
+            "sent", recipient=recipient, message_id=sent.get("external_id"), artifact_key=sent.get("artifact_key")
+        )
+        self._log_notice("notice_sent", event)
+        return new
 

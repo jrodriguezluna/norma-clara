@@ -117,6 +117,7 @@ def test_backfill_real_bcn_versions(tmp_path):
     src = c.repo.get_source(SID)
     assert src.latest_critical_event_id == latest.event_id and src.current_status == "CRITICAL_CHANGE"
     assert c.repo.list_check_runs() == []  # Req. 32.3
+    assert all(e.notification is None for e in events)  # Req. 41.2: lo importado no avisa
 
     # Req. 30.6: una acción reemplazada no se puede aprobar ni descartar.
     client = TestClient(create_app(c))

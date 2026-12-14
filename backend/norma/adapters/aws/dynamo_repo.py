@@ -302,6 +302,43 @@ class DynamoRepository:
                 return False
             raise
 
+    def set_event_notification(
+        self,
+        source_id: str,
+        event_id: str,
+        patch: dict[str, Any],
+        expected_status: str,
+        expected_attempts: int,
+        expected_claimed_at: str | None = None,
+    ) -> bool:
+        if not patch:
+            return False
+        names = {"#n": "notification", "#st": "status", "#at": "attempts"}
+        values: dict[str, Any] = {":es": expected_status, ":ea": expected_attempts}
+        cond = "#n.#st = :es AND #n.#at = :ea"
+        if expected_claimed_at is not None:
+            names["#cl"] = "claimed_at"
+            values[":ec"] = expected_claimed_at
+            cond += " AND #n.#cl = :ec"
+        sets = []
+        for i, (k, v) in enumerate(patch.items()):
+            names[f"#p{i}"] = k
+            values[f":p{i}"] = to_dynamo(v)
+            sets.append(f"#n.#p{i} = :p{i}")
+        try:
+            self.events.update_item(
+                Key={"source_id": source_id, "event_id": event_id},
+                UpdateExpression="SET " + ", ".join(sets),
+                ConditionExpression=cond,
+                ExpressionAttributeNames=names,
+                ExpressionAttributeValues=values,
+            )
+            return True
+        except ClientError as exc:
+            if _conditional_failed(exc):
+                return False
+            raise
+
     # --------------------------------------------------------------- revisiones
     def put_check_run(self, run: CheckRun) -> None:
         item = to_dynamo(run.model_dump(mode="json"))

@@ -66,3 +66,16 @@ def test_makefile_fails_without_native_binaries(tmp_path: Path):
     )
     assert result.returncode != 0
     assert "pydantic_core" in result.stderr
+
+
+def test_both_functions_can_send_the_notice():
+    """Req. 41.14: variables del Aviso en Globals y ses:SendEmail también en la ingesta."""
+    template = yaml.load(TEMPLATE.read_text(), Loader=_CfnLoader)
+    env = template["Globals"]["Function"]["Environment"]["Variables"]
+    assert {"SES_SENDER", "DAILY_NOTICE_CAP", "APP_URL"} <= set(env)
+    assert template["Parameters"]["DailyNoticeCap"]["Default"] == 10
+    for name, fn in _functions().items():
+        statements = [s for p in fn["Properties"]["Policies"] if "Statement" in p for s in p["Statement"]]
+        ses = [s for s in statements if s.get("Action") == "ses:SendEmail"]
+        assert len(ses) == 1 and len(ses[0]["Resource"]) == 2, name  # solo remitente y OwnerEmail
+        assert any("S3CrudPolicy" in p for p in fn["Properties"]["Policies"]), name  # copia en outbox/

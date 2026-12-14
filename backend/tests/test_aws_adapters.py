@@ -240,3 +240,63 @@ def test_dynamo_check_runs_and_versions_list(aws):
     assert [r.started_at for r in repo.list_check_runs(before="2026-12-12T00:00:00Z")] == ["2026-12-11T06:00:00Z", "2026-12-10T06:00:00Z"]
     item = repo.check_runs.get_item(Key={"pk": "RUN", "sk": f"{runs[0].started_at}#{runs[0].run_id}"})["Item"]
     assert int(item["expires_at"]) > 0
+
+
+# ------------------------------------------------------------- Aviso por correo
+def test_dynamo_set_event_notification_is_conditional(aws):
+    """Paridad con SQLite (Req. 41.8): reclamo PENDING → SENDING una sola vez."""
+    from norma.models import Notification
+
+    from .test_notice import _event
+
+    repo, _ = aws
+    plain = _event()
+    repo.put_event(plain)
+    assert not repo.set_event_notification("s1", plain.event_id, {"status": "SENDING"}, "PENDING", 0)
+    e = _event(notification=Notification())
+    repo.put_event(e)
+    assert repo.get_event("s1", e.event_id).notification == Notification()  # round trip
+    assert not repo.set_event_notification("s1", e.event_id, {"status": "SENDING"}, "PENDING", 1)
+    # moto no serializa escrituras concurrentes; dos reclamos con la misma lectura, en secuencia.
+    claim = {"status": "SENDING", "claimed_at": "2026-12-13T15:00:00Z"}
+    assert repo.set_event_notification("s1", e.event_id, claim, "PENDING", 0)
+    assert not repo.set_event_notification("s1", e.event_id, claim, "PENDING", 0)
+    assert not repo.set_event_notification("s1", e.event_id, {"status": "SENT"}, "SENDING", 0, "otro")
+    assert repo.set_event_notification(
+        "s1", e.event_id, {"status": "SENT", "message_id": "m", "sent_at": "2026-12-13T15:00:01Z"},
+        "SENDING", 0, "2026-12-13T15:00:00Z",
+    )
+    got = repo.get_event("s1", e.event_id).notification
+    assert (got.status, got.message_id, got.attempts) == ("SENT", "m", 0)
+    listed = {ev.event_id: ev for ev in repo.list_events_by_type("CRITICAL")}
+    assert listed[e.event_id].notification == got and listed[plain.event_id].notification is None
+    assert not repo.set_event_notification("s1", "evt-20261213T120000Z-000000", {"status": "SENT"}, "PENDING", 0)
+
+
+def test_ses_notifier_sends_and_keeps_eml(aws):
+    from norma.adapters.aws.notifier import SesNotifier
+    from norma.ports import AdapterError
+
+    _, store = aws
+    ses = boto3.client("ses", region_name=REGION)
+    ses.verify_email_identity(EmailAddress="alertas@norma.cl")
+    ses.verify_email_identity(EmailAddress="owner@example.com")
+    notifier = SesNotifier(store, "alertas@norma.cl", ses_client=boto3.client("sesv2", region_name=REGION))
+    ctx = {"source_id": "s1", "event_id": "evt-20261213T000000Z-abcdef"}
+    r = notifier.send_notice("Norma Clara: cambio crítico en Ley", "Cuerpo con tildes: acción", "owner@example.com", ctx)
+    assert r["external_id"] and r["artifact_key"] == "outbox/s1/evt-20261213T000000Z-abcdef/notice.eml"
+    eml = store.get(r["artifact_key"])
+    assert b"X-Norma-Clara: aviso" in eml and f"<{r['external_id']}>".encode() in eml
+    with pytest.raises(AdapterError, match="SES_SENDER"):
+        SesNotifier(store, "", ses_client=boto3.client("sesv2", region_name=REGION)).send_notice("a", "b", "c", ctx)
+
+
+def test_aws_container_uses_ses_notifier(aws):
+    from norma.config import Settings
+    from norma.container import build_container
+
+    c = build_container(Settings(app_mode="aws", bedrock_mode="mock", bucket_name="norma-test",
+                                 ses_sender="alertas@norma.cl", app_url="https://app.example.cl",
+                                 daily_notice_cap=7))
+    assert type(c.notifier).__name__ == "SesNotifier" and c.pipeline.notifier is c.notifier
+    assert (c.pipeline.app_url, c.pipeline.notice_cap) == ("https://app.example.cl", 7)

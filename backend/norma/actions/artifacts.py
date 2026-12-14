@@ -10,14 +10,26 @@ def outbox_key(ctx: dict, ext: str) -> str:
     return f"outbox/{ctx['source_id']}/{ctx['event_id']}/{ctx['action_id']}.{ext}"
 
 
-def build_eml(sender: str, recipient: str, subject: str, body: str, message_id: str | None = None) -> bytes:
+def notice_key(ctx: dict) -> str:
+    """Copia del Aviso por correo; no choca con `{action_id}.eml` (Req. 41.11)."""
+    return f"outbox/{ctx['source_id']}/{ctx['event_id']}/notice.eml"
+
+
+def build_eml(
+    sender: str,
+    recipient: str,
+    subject: str,
+    body: str,
+    message_id: str | None = None,
+    kind: str = "accion-aprobada",
+) -> bytes:
     msg = EmailMessage()
     msg["From"] = sender
     msg["To"] = recipient
     msg["Subject"] = subject
     msg["Date"] = format_datetime(datetime.now(timezone.utc))
     msg["Message-ID"] = message_id or make_msgid(domain="norma-clara.local")
-    msg["X-Norma-Clara"] = "accion-aprobada"
+    msg["X-Norma-Clara"] = kind
     msg.set_content(body)
     return bytes(msg)
 

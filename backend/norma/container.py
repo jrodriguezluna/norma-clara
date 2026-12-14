@@ -13,7 +13,7 @@ from .connectors.demo_connector import DemoConnector
 from .connectors.http_connector import HttpConnector
 from .connectors.manual import ManualConnector
 from .core.pipeline import Pipeline
-from .ports import ActionAdapter, ObjectStore, OcrProvider, Repository
+from .ports import ActionAdapter, Notifier, ObjectStore, OcrProvider, Repository
 
 
 @dataclass
@@ -27,6 +27,7 @@ class Container:
     pipeline: Pipeline
     adapter: ActionAdapter
     dispatcher: Any
+    notifier: Notifier | None = None
 
 
 def build_analyzer(settings: Settings, store: ObjectStore) -> Any:
@@ -64,6 +65,9 @@ def build_container(settings: Settings | None = None, **overrides: Any) -> Conta
         repo = overrides.get("repo") or SqliteRepository(data_dir / "state.db")
         ocr = overrides.get("ocr") or StubOcr()
         adapter = overrides.get("adapter") or LocalActionAdapter(store, repo, settings.ses_sender)
+        from .adapters.local.notifier import LocalNotifier
+
+        notifier = overrides.get("notifier") or LocalNotifier(store, settings.ses_sender)
     elif settings.app_mode == "aws":
         from .adapters.aws.actions import AwsActionAdapter
         from .adapters.aws.dynamo_repo import DynamoRepository
@@ -87,6 +91,9 @@ def build_container(settings: Settings | None = None, **overrides: Any) -> Conta
             schedule_group=settings.schedule_group,
             region=settings.aws_region,
         )
+        from .adapters.aws.notifier import SesNotifier
+
+        notifier = overrides.get("notifier") or SesNotifier(store, settings.ses_sender, region=settings.aws_region)
     else:
         raise ValueError(f"APP_MODE no soportado: {settings.app_mode}")
 
@@ -107,8 +114,11 @@ def build_container(settings: Settings | None = None, **overrides: Any) -> Conta
         scheduled_budget_s=settings.scheduled_budget_s,
         backfill_budget_s=settings.backfill_budget_s,
         compute_label=overrides.get("compute_label") or compute_label(),
+        notifier=notifier,
+        app_url=settings.app_url,
+        notice_cap=settings.daily_notice_cap,
     )
     from .actions.dispatcher import ActionDispatcher
 
     dispatcher = ActionDispatcher(repo, adapter, daily_email_cap=settings.daily_email_cap)
-    return Container(settings, repo, store, ocr, analyzer, connectors, pipeline, adapter, dispatcher)
+    return Container(settings, repo, store, ocr, analyzer, connectors, pipeline, adapter, dispatcher, notifier)

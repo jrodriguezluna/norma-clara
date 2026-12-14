@@ -220,6 +220,9 @@ def create_app(container: Container | None = None) -> FastAPI:
             data[f"{side}_origin_note"] = v.origin_note if v else None
             data[f"{side}_processed_at"] = v.created_at if v else None
         data["noise_hunks"] = _noise_hunks(event)
+        if event.notification is not None:  # Estado_del_Aviso (Req. 42.4)
+            key = event.notification.artifact_key
+            data["notification"]["artifact_url"] = c.store.presigned_url(key, URL_TTL_S) if key else None
         data["source"] = (
             {
                 "source_id": source.source_id,

@@ -85,6 +85,17 @@ class Repository(Protocol):
         patch: dict[str, Any],
         expected_status: str = "PENDING_APPROVAL",
     ) -> bool: ...
+    # Estado_del_Aviso (Req. 41.8): escribe `patch` en `notification` solo si su estado e
+    # intentos son los esperados (y su `claimed_at`, si se indica). Devuelve si ganó.
+    def set_event_notification(
+        self,
+        source_id: str,
+        event_id: str,
+        patch: dict[str, Any],
+        expected_status: str,
+        expected_attempts: int,
+        expected_claimed_at: str | None = None,
+    ) -> bool: ...
     # Reinicio de demo
     def delete_source_data(self, source_id: str) -> None: ...
     # Borra la fuente completa: registro (con su checklist), versiones y eventos. Nunca `__meta__`.
@@ -101,6 +112,16 @@ class Connector(Protocol):
     def fetch(self, source: WatchSource, advance: bool = True) -> FetchResult:
         """Devuelve el PDF y su procedencia. Lanza ConnectorError si falla."""
         ...
+
+
+@runtime_checkable
+class Notifier(Protocol):
+    """Envía el Aviso por correo al dueño de la fuente (Req. 41.11). No es una Acción_Propuesta."""
+
+    service_label: str
+
+    # Devuelve {"external_id": str, "artifact_key": str}; lanza una excepción si no pudo enviarlo.
+    def send_notice(self, subject: str, body: str, recipient: str, ctx: dict[str, Any]) -> dict: ...
 
 
 @runtime_checkable

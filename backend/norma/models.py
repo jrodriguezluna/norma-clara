@@ -235,6 +235,22 @@ class HumanReview(BaseModel):
     discarded_actions: int = 0
 
 
+NoticeStatus = Literal["PENDING", "SENDING", "SENT", "FAILED", "SKIPPED"]
+
+
+class Notification(BaseModel):
+    """Estado_del_Aviso por correo de un Evento crítico detectado en vivo (Req. 41.8)."""
+
+    status: NoticeStatus = "PENDING"
+    attempts: int = 0  # intentos fallidos
+    recipient: str | None = None
+    claimed_at: str | None = None  # cuándo un proceso lo tomó (SENDING)
+    sent_at: str | None = None
+    message_id: str | None = None
+    artifact_key: str | None = None
+    reason: str | None = None  # NO_RECIPIENT | DAILY_CAP | texto corto del error
+
+
 class Event(BaseModel):
     source_id: str
     event_id: str
@@ -266,6 +282,7 @@ class Event(BaseModel):
     occurred_at: str | None = None  # orden de la actividad (Req. 33.3)
     trace: list[TraceStep] | None = None  # Recorrido (Req. 40.4); None en Eventos anteriores
     human_review: HumanReview | None = None  # Req. 30.10: reclasificado por una persona
+    notification: Notification | None = None  # Req. 41.8; None en importados y Eventos anteriores
 
     def has_pending_actions(self) -> bool:
         return any(a.status == "PENDING_APPROVAL" for a in self.proposed_actions)
