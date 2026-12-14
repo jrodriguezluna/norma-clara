@@ -69,12 +69,3 @@ sources:
     team_profile:
       company_role: Importador de sustancias controladas
       critical_focus: [formularios, plazos, certificados]
-  - source_id: manual-upload
-    name: Carga manual de PDF (cualquier organismo)
-    agency: Carga manual
-    domain: LICITACION
-    connector_type: MANUAL
-    source_url: upload://manual-upload
-    team_profile:
-      company_role: Equipo de cumplimiento
-      critical_focus: [plazos, garantias, multas]

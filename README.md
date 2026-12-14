@@ -50,7 +50,7 @@ Si Bedrock falla o se acaba el presupuesto de tiempo (25 s por ciclo manual), la
 
 ## Fuentes reales de la demo
 
-La demo pública vigila **7 fuentes** declaradas en [`config/sources.demo.yaml`](config/sources.demo.yaml). Todas son documentos oficiales reales; no hay PDFs inventados ni editados.
+La demo pública vigila **6 fuentes** declaradas en [`config/sources.demo.yaml`](config/sources.demo.yaml). Todas son documentos oficiales reales; no hay PDFs inventados ni editados.
 
 | Fuente | Organismo | Conector | Historial importado |
 | :-- | :-- | :-- | :-- |
@@ -60,7 +60,6 @@ La demo pública vigila **7 fuentes** declaradas en [`config/sources.demo.yaml`]
 | Código del Trabajo (edición DT) | Dirección del Trabajo | `CHILE_HTTP` | 4 ediciones: 01-09, 01-10, 07-10 y 02-11-2026 |
 | Bases Tipo "Ciencia de Datos" | Dirección ChileCompra | `CHILE_HTTP` | Ninguno: solo registra revisiones |
 | Apéndice X del Compendio, anexos 1 a 3 | Servicio Nacional de Aduanas | `CHILE_ADUANA` | Ninguno: solo registra revisiones |
-| Carga manual de PDF | Cualquier organismo | `MANUAL` | Ninguno: el equipo sube el PDF |
 
 ### Historial real y su procedencia
 
