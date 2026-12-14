@@ -1,5 +1,3 @@
-from dataclasses import replace
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -40,21 +38,6 @@ def test_check_response_shape_and_404(client):
         assert key in res
     assert client.post("/api/sources/no-existe/check").status_code == 404
     assert client.post("/api/sources/BAD ID/check").status_code in (404, 422)
-
-
-def test_aws_demo_blocks_writes_and_hides_private_email_data(seeded, critical):
-    seeded.settings = replace(seeded.settings, app_mode="aws", deployment_profile="demo")
-    client = TestClient(create_app(seeded))
-    assert client.get("/api/health").json()["read_only"] is True
-    detail = client.get(f"/api/events/demo-case-3/{critical}").json()
-    assert "owner_email" not in detail["source"]
-    assert detail["presigned_url_v2"]
-    assert all("external_url" not in action for action in detail["proposed_actions"])
-    assert all("team_profile" not in s for s in client.get("/api/radar").json()["sources"])
-    action = detail["proposed_actions"][0]["action_id"]
-    assert client.get(_actions_url(critical, action, "ics")).status_code == 403
-    for path in ("/api/demo/reset", "/api/sources/demo-case-3/check", _actions_url(critical, action, "dispatch")):
-        assert client.post(path).status_code == 403
 
 
 def test_event_detail_urls_and_pdf_headers(client, critical):

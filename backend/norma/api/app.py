@@ -51,7 +51,6 @@ class ApiError(Exception):
 
 def create_app(container: Container | None = None) -> FastAPI:
     c = container or build_container()
-    public_demo = c.settings.app_mode == "aws" and c.settings.is_demo
     app = FastAPI(title="Norma Clara API", version="1.0.0")
     app.state.container = c
     app.add_middleware(
@@ -62,17 +61,10 @@ def create_app(container: Container | None = None) -> FastAPI:
     )
 
     def _source_view(s: WatchSource) -> dict[str, Any]:
-        data = s.model_dump(mode="json", exclude={"checklist", "team_profile"} if public_demo else {"checklist"})
+        data = s.model_dump(mode="json", exclude={"checklist"})
         data["checklist_count"] = len(s.checklist)
-        if not public_demo:
-            data["owner_email"] = s.team_profile.owner_email
+        data["owner_email"] = s.team_profile.owner_email
         return data
-
-    @app.middleware("http")
-    async def _protect_public_demo(request: Request, call_next):
-        if public_demo and (request.method == "POST" or request.url.path.endswith("/ics")):
-            return JSONResponse(status_code=403, content={"detail": "La demo pública en AWS es de solo lectura"})
-        return await call_next(request)
 
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
@@ -123,10 +115,6 @@ def create_app(container: Container | None = None) -> FastAPI:
 
     def _action_view(a: Any, source_id: str, event_id: str) -> dict[str, Any]:
         data = a.model_dump(mode="json")
-        if public_demo:
-            for key in ("artifact_key", "external_id", "error_message"):
-                data.pop(key, None)
-            return data
         data["external_url"] = c.store.presigned_url(a.artifact_key, URL_TTL_S) if a.artifact_key else None
         if a.type == "CREATE_DEADLINE_EVENT" and a.status == "DISPATCHED":
             data["ics_path"] = f"/api/events/{source_id}/{event_id}/actions/{a.action_id}/ics"
@@ -143,7 +131,6 @@ def create_app(container: Container | None = None) -> FastAPI:
             "bedrock_mode": c.settings.bedrock_mode,
             "deployment_profile": c.settings.deployment_profile,
             "pymupdf": fitz.VersionBind,
-            "read_only": public_demo,
         }
 
     def _radar_row(s: WatchSource) -> dict[str, Any]:
@@ -239,22 +226,14 @@ def create_app(container: Container | None = None) -> FastAPI:
         data["noise_hunks"] = _noise_hunks(event)
         if event.notification is not None:  # Estado_del_Aviso (Req. 42.4)
             key = event.notification.artifact_key
-            if public_demo:
-                notice = data["notification"]
-                notice["accepted_by_ses"] = bool(notice["message_id"]) and notice["status"] == "SENT"
-                for field in ("recipient", "message_id", "artifact_key"):
-                    notice.pop(field, None)
-                if notice["reason"] not in ("NO_RECIPIENT", "DAILY_CAP"):
-                    notice["reason"] = None
-            else:
-                data["notification"]["artifact_url"] = c.store.presigned_url(key, URL_TTL_S) if key else None
+            data["notification"]["artifact_url"] = c.store.presigned_url(key, URL_TTL_S) if key else None
         data["source"] = (
             {
                 "source_id": source.source_id,
                 "name": source.name,
                 "agency": source.agency,
                 "source_url": source.source_url,
-                **({} if public_demo else {"owner_email": source.team_profile.owner_email}),
+                "owner_email": source.team_profile.owner_email,
             }
             if source
             else None

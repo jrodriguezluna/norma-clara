@@ -7,7 +7,7 @@ Diferencias con la demo pública (perfil `demo`):
 | | Perfil `demo` | Perfil `produccion` |
 | :-- | :-- | :-- |
 | Fuentes | 6 fuentes oficiales reales con historial importado (`config/sources.demo.yaml` y `config/history.demo.yaml`) | Las que declares en tu archivo de fuentes |
-| Botón y endpoint "Reiniciar demo" | Solo en local; en la demo pública de AWS el botón no se muestra y `POST /api/demo/reset` responde 403 | Desactivados (`POST /api/demo/reset` responde 404) |
+| Botón y endpoint "Reiniciar demo" | Activos | Desactivados (`POST /api/demo/reset` responde 404) |
 | Aviso "Demo pública" en la consola de acciones | Visible | Oculto |
 | Tope diario de correos (`DailyEmailCap`) | 20 | El que configures |
 | Tope diario de Avisos por correo (`DailyNoticeCap`) | 10 | El que configures |

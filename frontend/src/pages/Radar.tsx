@@ -70,10 +70,9 @@ interface RowProps {
   disabled: boolean;
   message: CheckMessage | null;
   onCheck: () => void;
-  onUpload: () => void;
 }
 
-function SourceRow({ s, selected, busy, disabled, message, onCheck, onUpload }: RowProps) {
+function SourceRow({ s, selected, busy, disabled, message, onCheck }: RowProps) {
   return (
     <li
       aria-current={selected ? "true" : undefined}
@@ -102,15 +101,9 @@ function SourceRow({ s, selected, busy, disabled, message, onCheck, onUpload }: 
       <div className="relative z-10 text-sm md:row-span-2 md:self-center md:text-right">
         <SourceStatus s={s} />
         <div className="mt-1.5">
-          {s.connector_type === "MANUAL" ? (
-            <button type="button" className="boton-chico" disabled={disabled} onClick={onUpload}>
-              {busy ? "Analizando…" : "Subir PDF"}
-            </button>
-          ) : (
-            <button type="button" className="boton-chico" disabled={disabled} onClick={onCheck}>
-              {busy ? "Revisando…" : "Revisar ahora"}
-            </button>
-          )}
+          <button type="button" className="boton-chico" disabled={disabled} onClick={onCheck}>
+            {busy ? "Revisando…" : "Revisar ahora"}
+          </button>
         </div>
       </div>
       <p className={`relative z-10 text-sm md:col-start-1 ${message ? MSG_CLS[message.tone] : ""}`} aria-live="polite">
@@ -138,7 +131,7 @@ interface LiveCheck {
 export default function Radar() {
   const { sourceId, label } = useParams();
   const navigate = useNavigate();
-  const { refresh: refreshNav, readOnly } = useNav();
+  const { refresh: refreshNav } = useNav();
   const [radar, setRadar] = useState<RadarResponse | null>(null);
   const [activity, setActivity] = useState<ActivityItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -150,8 +143,6 @@ export default function Radar() {
   const [checking, setChecking] = useState<string | null>(null);
   const [messages, setMessages] = useState<Record<string, CheckMessage>>({});
   const [live, setLive] = useState<LiveCheck | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const uploadTarget = useRef<string | null>(null);
   const historyRef = useRef<HTMLDivElement>(null);
   const scrollPending = useRef(false);
   const liveRef = useRef<HTMLElement>(null);
@@ -260,29 +251,6 @@ export default function Radar() {
     }
   };
 
-  const onFile = async (file: File | undefined) => {
-    const sid = uploadTarget.current;
-    if (!file || !sid) return;
-    const s = radar?.sources.find((x) => x.source_id === sid);
-    setLive(null);
-    setChecking(sid);
-    try {
-      const res = await api.upload(sid, file);
-      await afterRun(sid, res, checkMessage(res, s ?? {}));
-    } catch (e) {
-      await afterRun(sid, null, failMessage(e));
-    } finally {
-      setChecking(null);
-      uploadTarget.current = null;
-      if (fileInput.current) fileInput.current.value = "";
-    }
-  };
-
-  const startUpload = (sid: string) => {
-    uploadTarget.current = sid;
-    fileInput.current?.click();
-  };
-
   const onActionChange = async (updated: ProposedAction) => {
     if (event) {
       setEvent({
@@ -324,10 +292,9 @@ export default function Radar() {
                 s={s}
                 selected={s.source_id === sourceId}
                 busy={checking === s.source_id}
-                disabled={readOnly || checking !== null}
+                disabled={checking !== null}
                 message={messages[s.source_id] ?? null}
                 onCheck={() => runCheck(s)}
-                onUpload={() => startUpload(s.source_id)}
               />
             ))}
             {radar.sources.length === 0 && (
@@ -380,7 +347,7 @@ export default function Radar() {
             <section className="hoja px-6 py-5">
               <h2 className="font-ley text-[21px] font-[650]">Historia de {source.name}</h2>
               <p className="mt-2 text-grafito">
-                Todavía no hay versiones.{!readOnly && ` ${source.connector_type === "MANUAL" ? "Sube el PDF" : "Pulsa Revisar ahora"} para registrar la primera.`}
+                Todavía no hay versiones. Pulsa Revisar ahora para registrar la primera.
               </p>
             </section>
           )}
@@ -403,17 +370,10 @@ export default function Radar() {
                 showNext={source.connector_type !== "MANUAL"}
                 nextCheckAt={timeline!.next_check_at}
                 extra={
-                  readOnly ? undefined : source.connector_type === "MANUAL" ? (
-                    <button type="button" className="boton-chico mr-1.5 h-[34px]" disabled={checking !== null}
-                      onClick={() => startUpload(source.source_id)}>
-                      {checking === source.source_id ? "Analizando…" : "Subir PDF"}
-                    </button>
-                  ) : (
-                    <button type="button" className="boton-chico mr-1.5 h-[34px]" disabled={checking !== null}
-                      onClick={() => runCheck(source)}>
-                      {checking === source.source_id ? "Revisando…" : "Revisar ahora"}
-                    </button>
-                  )
+                  <button type="button" className="boton-chico mr-1.5 h-[34px]" disabled={checking !== null}
+                    onClick={() => runCheck(source)}>
+                    {checking === source.source_id ? "Revisando…" : "Revisar ahora"}
+                  </button>
                 }
               />
               <VersionDetail
@@ -440,13 +400,6 @@ export default function Radar() {
         </Link>
       </aside>
 
-      <input
-        ref={fileInput}
-        type="file"
-        accept="application/pdf"
-        className="hidden"
-        onChange={(e) => onFile(e.target.files?.[0])}
-      />
     </div>
   );
 }

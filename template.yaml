@@ -14,7 +14,7 @@ Parameters:
     Type: String
     Default: demo
     AllowedValues: [demo, produccion]
-    Description: demo = demo publica de solo lectura; produccion = instalacion de acceso restringido.
+    Description: demo = demo publica (reinicio habilitado); produccion = instalacion propia de una empresa.
   SesSender:
     Type: String
     Description: Direccion remitente de los correos (ej. alertas@normaclara.tudominio.cl).

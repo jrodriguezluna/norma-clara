@@ -314,7 +314,6 @@ export interface Health {
   app_mode: string;
   bedrock_mode: string;
   deployment_profile: DeploymentProfile;
-  read_only?: boolean;
 }
 
 export const api = {

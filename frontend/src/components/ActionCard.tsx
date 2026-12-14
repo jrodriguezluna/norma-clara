@@ -51,7 +51,7 @@ interface Props {
 }
 
 export function ActionCard({ action, sourceId, eventId, recipient, onChange }: Props) {
-  const { profile, readOnly } = useNav();
+  const { profile } = useNav();
   const fields = FIELDS[action.type];
   const [draft, setDraft] = useState<ActionPayload>(() =>
     Object.fromEntries(fields.map((f) => [f, action.payload[f] ?? ""])),
@@ -93,7 +93,7 @@ export function ActionCard({ action, sourceId, eventId, recipient, onChange }: P
   const dismissed = action.status === "DISMISSED";
   const superseded = action.status === "SUPERSEDED";
   const awaitingApproval = action.status === "PENDING_APPROVAL";
-  const pending = awaitingApproval && !readOnly;
+  const pending = awaitingApproval;
   const artifactUrl = action.ics_path ? absoluteApiUrl(action.ics_path) : action.external_url;
   const title = action.payload.subject || action.payload.title || action.payload.item_label || TYPE_LABEL[action.type];
   const fieldCls =
@@ -113,13 +113,12 @@ export function ActionCard({ action, sourceId, eventId, recipient, onChange }: P
           </span>
         )}
         {dismissed && <span className="text-sm font-bold text-grafito">Descartada</span>}
-        {awaitingApproval && readOnly && <span className="text-sm font-bold text-grafito">Por aprobar</span>}
         {superseded && <span className="text-sm font-bold text-grafito">Reemplazada por una versión posterior</span>}
       </header>
 
       {action.type !== "UPDATE_CHECKLIST" && (
         <p className="mt-2 text-[13px] text-grafito">
-          Destinatario: <span className="text-tinta">{noticeRecipient(recipient, profile) || (readOnly ? "no visible en la demo pública" : "sin destinatario")}</span>
+          Destinatario: <span className="text-tinta">{noticeRecipient(recipient, profile) || "sin destinatario"}</span>
         </p>
       )}
 

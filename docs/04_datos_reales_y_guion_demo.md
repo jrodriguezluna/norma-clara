@@ -66,10 +66,10 @@ El modelo suele citar la página donde empieza un cambio largo, y el texto sigue
 
 ## 3. Plan Anti-Fallos para la Demo en Vivo (Regla de Murphy)
 
-1. **Todo el historial ya está cargado.** Los eventos, citas y acciones guardados se pueden consultar sin depender de que un portal estatal responda en ese momento. La demo pública de AWS es de solo lectura.
-2. **Revisión y reinicio:** usar "Revisar ahora" en local o en un entorno aislado con acceso restringido. "Reiniciar demo" solo se ofrece en la demo local y vuelve a dejar acciones por aprobar sin borrar el historial.
-3. **Video de respaldo:** grabar el recorrido de lectura sobre la demo en línea. Identificar cualquier tramo grabado en local o en un entorno aislado.
-4. **Correos:** la demo pública no permite aprobar envíos ni abrir copias privadas. Si un evento muestra "Aceptado por SES", eso no acredita entrega.
+1. **Todo el historial ya está cargado.** La demo no depende de que un portal estatal responda ni de la latencia de Bedrock: los eventos, citas y acciones están guardados. Una revisión en vivo con "Revisar ahora" tiene un límite de una por minuto y debe terminar en "sin cambios".
+2. **Reiniciar la demo** (menú de la etiqueta "Demo pública") deja otra vez por aprobar las acciones del último crítico de cada documento. No borra el historial. Hacerlo un minuto antes de grabar.
+3. **Video de respaldo:** grabar el recorrido completo por si se cae internet en el auditorio. Grabarlo sobre la demo en línea.
+4. **Correos:** en la demo llegan a una casilla fija; verificar la identidad en SES (sandbox) antes de aprobar un correo. "Aceptado por SES" no acredita entrega.
 
 ---
 

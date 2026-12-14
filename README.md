@@ -26,15 +26,17 @@ flowchart TD
     FE -->|REST| APIGW
     APIL --> CORE[Núcleo de compliance<br/>SHA-256 · PyMuPDF · difflib · guardrail]
     ING --> CORE
+    CORE -->|descarga| EXT[Portales oficiales<br/>BCN, DT, ChileCompra, Aduanas]
     CORE --> S3[(Amazon S3<br/>versionado, SSE-S3)]
     CORE --> DDB[(Amazon DynamoDB<br/>4 tablas + StatusIndex)]
     CORE -->|solo PDFs escaneados| TXT[Amazon Textract]
     CORE -->|solo hunks| BDR[Amazon Bedrock<br/>Claude Sonnet 4.6, Tool Use]
-    APIL --> DISP[Action Dispatcher<br/>aprobación humana]
-    DISP --> SES[Amazon SES<br/>correo]
-    DISP --> SCH[EventBridge Scheduler<br/>recordatorio + .ics]
-    DISP --> DDB
-    BUD[AWS Budgets 10 USD] -.-> APIL
+    ING -->|Aviso al dueño| SES[Amazon SES]
+    APIL -->|acción aprobada| SES
+    APIL -->|acción aprobada| SCH[EventBridge Scheduler<br/>recordatorio, una ejecución]
+    SCH --> SES
+    APIL -->|checklist aprobado| DDB
+    BUD[AWS Budgets 10 USD]
 ```
 
 ### Embudo anti-ruido
@@ -204,7 +206,7 @@ Para eliminar todo después de la hackathon existe un script local de destrucci�
 - En reposo solo corre la ingesta cada 6 horas (milisegundos por fuente sin cambios).
 - El historial reutiliza el análisis de Bedrock guardado en `config/analysis_cache/` (mismo par de SHA-256, modelo, versión del prompt y mensaje). Importarlo de nuevo no gasta en Bedrock; la corrida original costó cerca de 1,7 a 1,9 USD.
 - Las fuentes `CHILE_BCN` consultan primero los metadatos de vigencia y descargan el PDF solo cuando aparece una vigencia nueva. Las `CHILE_HTTP`, `CHILE_ADUANA` y `CHILE_MP` descargan el PDF en cada revisión (con timeout de 10 s) y la Etapa 0 lo descarta si los bytes no cambiaron.
-- La demo pública en AWS es de solo lectura: no acepta revisiones manuales, cargas, reinicios ni aprobaciones desde Internet. El ciclo programado sigue activo. Prueba los controles en local o en un entorno aislado con acceso restringido. Los correos tienen un tope diario (`DAILY_EMAIL_CAP`, 20 por defecto) y el destinatario no se puede editar desde la UI.
+- `POST /api/demo/reset` admite un reinicio por minuto; los correos tienen un tope diario (`DAILY_EMAIL_CAP`, 20 por defecto) y el destinatario no se puede editar desde la UI.
 - El Aviso por correo de cada cambio crítico detectado en vivo va al `owner_email` de la fuente, con su propio tope diario (`DAILY_NOTICE_CAP`, parámetro `DailyNoticeCap`, 10 por defecto). Los eventos importados del historial no avisan. Costo: menos de 0,01 USD al mes en SES, sin llamadas a Bedrock.
 - Alarma de AWS Budgets a los 10 USD mensuales.
 

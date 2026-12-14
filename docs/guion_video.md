@@ -18,7 +18,7 @@ Duración objetivo: **4:30**, para dejar margen bajo el límite de 5:00 que desc
 ## Antes de grabar
 
 1. Abrir la demo en línea y confirmar que el Radar muestra las 6 fuentes.
-2. La demo pública es de solo lectura: muestra las acciones pendientes sin ejecutarlas. Para grabar una aprobación o revisión manual, usa un entorno aislado con acceso restringido y deja claro el cambio de entorno.
+2. Si hace falta, usar "Reiniciar demo" en el menú de la etiqueta "Demo pública": deja otra vez por aprobar las acciones del último cambio crítico de cada documento. No borra el historial. Esperar un minuto (límite de reinicios).
 3. Abrir los eventos que se van a mostrar y comprobar sus fechas (ver tabla).
 4. Revisar si algún cambio crítico detectado en vivo muestra «Aceptado por SES». Eso acredita aceptación, no entrega; la copia del correo no se expone en la demo pública. Si no hay un caso, explicar el aviso con «Cómo funciona» y el estado del historial.
 
