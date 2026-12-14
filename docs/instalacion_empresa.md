@@ -6,7 +6,7 @@ Diferencias con la demo pública (perfil `demo`):
 
 | | Perfil `demo` | Perfil `produccion` |
 | :-- | :-- | :-- |
-| Fuentes | 7 fuentes oficiales reales con historial importado (`config/sources.demo.yaml` y `config/history.demo.yaml`) | Las que declares en tu archivo de fuentes |
+| Fuentes | 6 fuentes oficiales reales con historial importado (`config/sources.demo.yaml` y `config/history.demo.yaml`) | Las que declares en tu archivo de fuentes |
 | Botón y endpoint "Reiniciar demo" | Activos | Desactivados (`POST /api/demo/reset` responde 404) |
 | Aviso "Demo pública" en la consola de acciones | Visible | Oculto |
 | Tope diario de correos (`DailyEmailCap`) | 20 | El que configures |

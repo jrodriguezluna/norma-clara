@@ -1,12 +1,12 @@
 # 04. Datos Reales, Guion de Demo y Defensa ante el Jurado
 
-> **Actualización (spec `.kiro/specs/norma-clara`)**: la demo pública vigila **7 fuentes oficiales reales** (`config/sources.demo.yaml`) y muestra su **historial real** (`config/history.demo.yaml`), analizado con la Carga_Historica. Los casos de `samples/` (resoluciones de Aduanas) son solo de prueba automática y no se cargan en la demo. El guion del video de menos de 5 minutos está en `docs/guion_video.md`. La evaluación del historial está en `docs/evaluacion_historial.md`.
+> **Actualización (spec `.kiro/specs/norma-clara`)**: la demo pública vigila **6 fuentes oficiales reales** (`config/sources.demo.yaml`) y muestra su **historial real** (`config/history.demo.yaml`), analizado con la Carga_Historica. Los casos de `samples/` (resoluciones de Aduanas) son solo de prueba automática y no se cargan en la demo. El guion del video de menos de 5 minutos está en `docs/guion_video.md`. La evaluación del historial está en `docs/evaluacion_historial.md`.
 
 ## 1. Estrategia de Datos Reales (Cero PDFs Inventados)
 
 La demo corre sobre **documentos oficiales reales de Chile y versiones realmente publicadas**. No se fabrican versiones ni se editan PDFs, y cada versión muestra su fecha real de vigencia o publicación, distinta de la fecha en que Norma Clara la procesó.
 
-### Fuentes de la demo (7)
+### Fuentes de la demo (6)
 
 | Fuente | Organismo | Conector | Historial |
 | :-- | :-- | :-- | :-- |
@@ -16,7 +16,6 @@ La demo corre sobre **documentos oficiales reales de Chile y versiones realmente
 | Código del Trabajo (edición DT) | Dirección del Trabajo | `CHILE_HTTP` | 4 ediciones (01-09, 01-10, 07-10 y 02-11-2026) |
 | Bases Tipo "Ciencia de Datos" | ChileCompra | `CHILE_HTTP` | Ninguno: solo registra revisiones sin cambios |
 | Apéndice X del Compendio, anexos 1 a 3 | Servicio Nacional de Aduanas | `CHILE_ADUANA` | Ninguno: solo registra revisiones sin cambios |
-| Carga manual de PDF | Cualquier organismo | `MANUAL` | Ninguno |
 
 ### Procedencia del historial
 
@@ -80,7 +79,7 @@ El guion completo, con lo que se dice en cada tramo, está en [`guion_video.md`]
 
 | Tiempo | Qué mostrar |
 | :--- | :--- |
-| 0:00 – 1:00 | El problema y el Radar con las 7 fuentes |
+| 0:00 – 1:00 | El problema y el Radar con las 6 fuentes |
 | 1:00 – 1:30 | Arquitectura |
 | 1:30 – 2:00 | Línea de tiempo de la Ordenanza, con la etiqueta "Historial importado" |
 | 2:00 – 3:00 | Evento crítico con citas verificadas y "Cómo se analizó" |
