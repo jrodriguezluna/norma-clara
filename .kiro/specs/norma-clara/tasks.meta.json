@@ -103,6 +103,37 @@
         "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
         "timestamp": 1797223305027
       }
+    ],
+    "24.3 Desplegar y cargar en AWS": [
+      {
+        "executionId": "6cf9ec01-6d9a-4f35-8f3a-f48b08296596",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797223781238
+      },
+      {
+        "executionId": "8d7dbdc3-def9-412e-9ada-191622582c93",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797225323604
+      }
+    ],
+    "24.4 Actualizar la documentación": [
+      {
+        "executionId": "6cf9ec01-6d9a-4f35-8f3a-f48b08296596",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797223781630
+      },
+      {
+        "executionId": "6cf9ec01-6d9a-4f35-8f3a-f48b08296596",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797224051266
+      }
+    ],
+    "24. Carga real, evaluación y despliegue (con autorización del usuario)": [
+      {
+        "executionId": "8d7dbdc3-def9-412e-9ada-191622582c93",
+        "chatSessionId": "sess_0626b17d-b12f-43f1-b84a-521663b438c3",
+        "timestamp": 1797225323656
+      }
     ]
   }
 }

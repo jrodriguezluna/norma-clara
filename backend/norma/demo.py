@@ -11,6 +11,8 @@ from .analysis.base import due_date_is_past
 from .models import WatchSource, utcnow
 
 DEMO_PREFIXES = ("raw", "parsed", "diffs", "outbox")
+# Prefijos por fuente que borra --prune (no incluye analysis_cache).
+PURGE_PREFIXES = ("raw", "parsed", "diffs", "outbox", "uploads")
 # Casos que el reinicio deja ya procesados como ruido (Req. 17.4).
 PRELOAD_NOISE_CASES = {"case_2_cosmetic_noise"}
 LAST_RESET_KEY = "last_demo_reset_at"
@@ -76,7 +78,38 @@ def reopen_latest_actions(container: Any, source: WatchSource) -> int:
     return reopened
 
 
+def find_orphan_sources(repo: Any, keep_ids: set[str] | list[str]) -> list[dict[str, Any]]:
+    """Fuentes de la base que no están en `keep_ids`, con sus conteos (`__meta__` nunca aparece)."""
+    keep = set(keep_ids)
+    return [
+        {
+            "source_id": s.source_id,
+            "name": s.name,
+            "versions": len(repo.list_versions(s.source_id)),
+            "events": len(repo.list_events_for_source(s.source_id)),
+        }
+        for s in repo.list_sources()
+        if s.source_id not in keep
+    ]
+
+
+def delete_source_completely(container: Any, source_id: str, keep_ids: set[str] | list[str] = ()) -> int:
+    """Borra la fuente (registro, versiones, eventos, checklist) y sus objetos; devuelve los objetos borrados.
+
+    Se niega a borrar una fuente de `keep_ids`. En S3 versionado deja marcadores de borrado
+    y no purga versiones antiguas. No toca `analysis_cache/`.
+    """
+    if source_id in set(keep_ids):
+        raise ValueError(f"La fuente {source_id} figura en el archivo; no se borra")
+    container.repo.delete_source(source_id)
+    return sum(container.store.delete_prefix(f"{p}/{source_id}/") for p in PURGE_PREFIXES)
+
+
 def reset_demo(container: Any, cooldown_s: int | None = None, now: float | None = None) -> dict[str, Any]:
+    """Reinicia las fuentes DEMO de prueba y reabre las acciones del último crítico de las demás.
+
+    Si no hay nada que reiniciar ni reabrir, no cambia nada y lo dice en `message`.
+    """
     repo, store, pipeline = container.repo, container.store, container.pipeline
     cooldown = container.settings.demo_reset_cooldown_s if cooldown_s is None else cooldown_s
     now = time.time() if now is None else now
@@ -116,4 +149,7 @@ def reset_demo(container: Any, cooldown_s: int | None = None, now: float | None 
         if _case_name(source) in PRELOAD_NOISE_CASES:
             cycles.append(pipeline.run(sid, mode="scheduled", advance=True).outcome)
         results[sid] = cycles
-    return {"reset": True, "sources": results}
+    out: dict[str, Any] = {"reset": True, "sources": results}
+    if not results:
+        out["message"] = "No hay fuentes DEMO ni acciones decididas que reabrir; no se cambió nada"
+    return out

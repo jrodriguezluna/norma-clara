@@ -328,3 +328,12 @@ class SqliteRepository:
         with self._tx() as con:
             con.execute("DELETE FROM document_versions WHERE source_id = ?", (source_id,))
             con.execute("DELETE FROM compliance_events WHERE source_id = ?", (source_id,))
+
+    def delete_source(self, source_id: str) -> None:
+        """Borra registro, checklist (vive en el registro), versiones y eventos. No toca `__meta__`."""
+        if source_id == META_ID:
+            raise ValueError("No se puede borrar el registro __meta__")
+        with self._tx() as con:
+            con.execute("DELETE FROM document_versions WHERE source_id = ?", (source_id,))
+            con.execute("DELETE FROM compliance_events WHERE source_id = ?", (source_id,))
+            con.execute("DELETE FROM watch_sources WHERE source_id = ?", (source_id,))

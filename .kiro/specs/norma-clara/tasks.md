@@ -374,17 +374,17 @@ Prerrequisito del entorno (lo instala el usuario, ver README): Python 3.13 en el
 - [x] 23. Checkpoint: demo local completa (pausa obligatoria antes de usar Bedrock y AWS)
   - Ejecutar la suite completa, `npm test`, el build del Frontend y la demo local con el historial; presentar al usuario las capturas y el costo estimado de la Carga_Historica con Bedrock real. No continuar sin su autorización.
 
-- [ ] 24. Carga real, evaluación y despliegue (con autorización del usuario)
+- [x] 24. Carga real, evaluación y despliegue (con autorización del usuario)
   - [x] 24.1 Ejecutar la Carga_Historica con Bedrock real en Modo_Local
     - `BEDROCK_MODE=aws`; versionar las entradas nuevas de `config/analysis_cache/`
     - _Requirements: 30.8, 31.3_
   - [x] 24.2 Escribir `docs/evaluacion_historial.md` y revisarlo con el usuario
     - Una fila por Evento con resultado, título, citas verificadas, truncado y conclusión; corregir o excluir lo que el usuario marque como incorrecto
     - _Requirements: 39.4, 39.5_
-  - [ ] 24.3 Desplegar y cargar en AWS
+  - [x] 24.3 Desplegar y cargar en AWS
     - `sam deploy` (tabla `CheckRuns`), `seed.py --sources config/sources.demo.yaml --reset` sobre las fuentes nuevas, `backfill.py` en Modo_AWS con la caché, `verify_deploy.py`; recorrer la demo en línea
     - _Requirements: 20.7, 26.1, 30.3_
-  - [ ] 24.4 Actualizar la documentación
+  - [x] 24.4 Actualizar la documentación
     - README (fuentes reales, historial, tabla de casos de prueba separada de la demo), `docs/04_datos_reales_y_guion_demo.md`, `docs/guion_video.md` e `docs/instalacion_empresa.md` (conectores `CHILE_BCN` y `CHILE_HTTP`, Carga_Historica)
     - _Requirements: 22.1, 22.6, 26.5_
 

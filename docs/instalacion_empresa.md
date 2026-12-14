@@ -6,7 +6,7 @@ Diferencias con la demo pública (perfil `demo`):
 
 | | Perfil `demo` | Perfil `produccion` |
 | :-- | :-- | :-- |
-| Fuentes | 3 casos de muestra de Aduanas | Las que declares en tu archivo de fuentes |
+| Fuentes | 7 fuentes oficiales reales con historial importado (`config/sources.demo.yaml` y `config/history.demo.yaml`) | Las que declares en tu archivo de fuentes |
 | Botón y endpoint "Reiniciar demo" | Activos | Desactivados (`POST /api/demo/reset` responde 404) |
 | Aviso "Demo pública" en la consola de acciones | Visible | Oculto |
 | Tope diario de correos (`DailyEmailCap`) | 20 | El que configures |
@@ -38,14 +38,27 @@ Copia la plantilla y edítala:
 cp config/sources.example.yaml config/sources.miempresa.yaml
 ```
 
-Cada fuente necesita `source_id`, `name`, `agency`, `domain` (`LICITACION` o `ADUANA`), `connector_type` y `source_url`:
+Cada fuente necesita `source_id`, `name`, `agency`, `domain` (`ADUANA`, `LICITACION` o `LABORAL`), `connector_type` y `source_url`. Se recomienda agregar `reference_url`, la página oficial que el usuario puede abrir:
 
-- `CHILE_ADUANA` o `CHILE_MP`: `source_url` es la URL directa del PDF oficial. Norma Clara lo descarga en cada ciclo, con timeout de 10 s y hasta 3 intentos.
+- `CHILE_BCN`: leyes y textos refundidos de la Biblioteca del Congreso Nacional (Ley Chile). `source_url` va en formato `bcn://{idNorma}` (por ejemplo `bcn://213004` para la Ley 19.886). El conector:
+  1. consulta primero los **metadatos** de la norma para saber desde qué fecha rige su vigencia más reciente;
+  2. **descarga el PDF solo si esa vigencia es nueva**. Si coincide con la versión base, reutiliza la copia guardada y la revisión termina sin cambios. Es necesario porque la exportación de BCN incluye la fecha de generación y sus bytes cambian cada día;
+  3. se identifica con un **User-Agent propio** (`NormaClara/1.0`), con timeout de 10 s y hasta 3 intentos.
+- `CHILE_HTTP`: cualquier PDF con URL estable (por ejemplo, el Código del Trabajo de la Dirección del Trabajo o unas Bases Tipo de ChileCompra). Descarga el PDF en cada revisión con las mismas reglas de timeout, reintentos y User-Agent. Si el servidor envía la cabecera `Last-Modified`, esa fecha se usa como fecha del documento; si no la envía, la versión queda sin fecha de publicación (Norma Clara no la inventa).
+- `CHILE_ADUANA` o `CHILE_MP`: `source_url` es la URL directa del PDF oficial. Mismas reglas que `CHILE_HTTP`.
 - `MANUAL`: el equipo sube el PDF desde el Radar ("Subir PDF", máximo 4 MB). Úsalo para portales sin URL estable.
+
+Si una descarga falla o el archivo no es un PDF, la revisión termina en `FETCH_FAILED` sin tocar el estado de la fuente. Si la versión nueva trae menos del 20% del texto de la anterior, se rechaza como documento vacío o truncado.
+
+> **Antes de aumentar la frecuencia o el número de normas de BCN**, una instalación propia debe pedir a la BCN la **API-KEY de los servicios web de Ley Chile**. La demo usa la exportación del sitio público y consulta solo los metadatos de 3 normas cada 6 horas. Esta solicitud sigue pendiente (ver `samples/README.md`). No hay en este repositorio información sobre el trámite ni sus plazos: consúltalos directamente con la BCN.
 
 En `team_profile` describes el contexto del equipo, que el modelo usa para evaluar el impacto, y `owner_email`, que es quien recibe los correos y recordatorios. Lo que pongas en `defaults.team_profile` se aplica a todas las fuentes y cada fuente puede sobrescribirlo.
 
+`seed.py` exige un `owner_email`: en el archivo, con `--owner-email` o con la variable `OWNER_EMAIL`. Si falta en alguna fuente, no registra ninguna.
+
 El archivo se valida completo antes de escribir nada. Si una entrada tiene un error, `seed.py` indica la posición y el campo, y no registra ninguna fuente. Volver a cargar el archivo actualiza los datos descriptivos sin perder el historial de cada fuente.
+
+`seed.py` nunca borra fuentes por sí solo. Si quitas una del archivo, sigue en la base hasta que corras `seed.py --sources <archivo> --prune`: muestra las fuentes que no figuran en el archivo con su número de versiones y eventos, pide escribir `s` (o usa `--yes`) y borra el registro, el checklist, las versiones, los eventos y los objetos `raw/`, `parsed/`, `diffs/`, `outbox/` y `uploads/` de cada una. Nunca borra una fuente del archivo ni `analysis_cache/`. Con el bucket versionado quedan marcadores de borrado y las versiones antiguas no se purgan. `--reset` es solo para fuentes `DEMO` de prueba y no debe usarse en una instalación real ni en la demo pública.
 
 ## 4. Despliegue
 
@@ -91,6 +104,42 @@ python3.13 -m venv .venv
 
 El primer ciclo de cada fuente guarda la versión base (`v1`) sin alertar. Desde ahí, la vigilancia corre sola cada 6 horas, y desde el Radar puedes ejecutar un ciclo manual.
 
+### Opcional: importar el historial (Carga_Historica)
+
+Si quieres que una fuente aparezca desde el primer día con sus versiones anteriores ya analizadas, declara su historial en un archivo propio (parte de `config/history.demo.yaml`):
+
+```yaml
+sources:
+  mi-fuente:                      # el source_id de tu archivo de fuentes
+    - published_at: "2025-07-11"  # fecha real de vigencia o publicación
+      file: history/mi-fuente/2025-07-11.pdf   # copia local, o bien:
+      # url: "https://web.archive.org/web/AAAAMMDDHHMMSSid_/https://..."
+      origin_url: "https://..."   # dónde se obtuvo
+      origin_note: "BCN Ley Chile, versión vigente desde 11-07-2025"
+      sha256: <SHA-256 del PDF>
+```
+
+- Declara solo versiones realmente publicadas, con su fecha real y su SHA-256. Antes de declarar una, comprueba que el PDF es válido y tiene texto (una exportación vacía de BCN ya ocurrió).
+- Para Wayback Machine usa capturas con sufijo `id_` y descarta las truncadas.
+- Una versión puede llevar `review: {decision: NOISE, reason: "...", reviewed_at: "AAAA-MM-DD"}` si una persona decide que el cambio no obliga a actuar. Queda como ruido por decisión humana, sin acciones propuestas, y conserva el análisis original del modelo marcado como tal.
+- Los cambios muy grandes no caben en un análisis (por ejemplo, una reforma que cambia más de 200.000 caracteres). Empieza el historial después de ese punto.
+
+Con las tablas y el bucket del paso 4 (y `TABLE_CHECK_RUNS`), ejecuta:
+
+```bash
+cd backend
+APP_MODE=aws BEDROCK_MODE=aws BUCKET_NAME=<BucketName> TABLE_SOURCES=<WatchSourcesTableName> \
+TABLE_VERSIONS=<DocumentVersionsTableName> TABLE_EVENTS=<ComplianceEventsTableName> \
+TABLE_CHECK_RUNS=<CheckRunsTableName> \
+../.venv/bin/python scripts/backfill.py --history ../config/history.miempresa.yaml
+```
+
+- El script verifica el SHA-256 de cada versión (si no coincide, omite esa fuente y lo informa), procesa las versiones por fecha de publicación y marca cada evento como **Historial importado**.
+- Antes de empezar muestra cuántos pares necesitan Bedrock y el costo estimado, y pide confirmación (`--yes` la omite). Una fuente que ya tiene versiones se rechaza salvo que uses `--replace`, que la borra y la recarga.
+- Cada análisis se guarda en la caché `config/analysis_cache/`, con clave por SHA-256 de ambas versiones, modelo, `PROMPT_VERSION` y el prompt enviado. Repetir la carga con la misma caché no llama a Bedrock. `--reanalyze mi-fuente:2025-07-11` fuerza un análisis nuevo del par que termina en esa fecha y exige `BEDROCK_MODE=aws`.
+- Cada par tiene un presupuesto de 600 s.
+- Al terminar, las acciones propuestas de los críticos importados quedan reemplazadas, salvo las del más reciente de cada fuente, que esperan la aprobación de una persona.
+
 ## 5. Costos estimados
 
 Precios de lista aproximados en `us-east-1`. Verifícalos en la [calculadora de precios de AWS](https://calculator.aws/) antes de decidir.
@@ -113,6 +162,13 @@ Total en reposo: **menos de 1 USD al mes**.
 - Supuestos: ~4.000 tokens de entrada (instrucciones, esquema y 3 bloques cambiados con contexto) y ~1.500 de salida.
 - Resultado: **unos 0,04 USD por análisis**, y hasta ~0,09 USD si hace falta el reintento de citas.
 - Los cambios cosméticos que se cortan en la Etapa 1 no llaman a Bedrock.
+
+**Por cambio grande en una ley o norma extensa** (como las de BCN), el análisis cuesta más:
+
+- Supuestos: ~12.000 tokens de entrada y ~8.000 de salida, con los precios de arriba.
+- Resultado: **unos 0,15 a 0,20 USD por análisis**, y hasta el doble con el reintento de citas.
+- Referencia real: importar el historial de la demo (15 eventos de 4 fuentes, con 2 reanálisis) costó **cerca de 1,7 a 1,9 USD**, es decir, unos 0,11 a 0,13 USD por evento en promedio. Es una estimación: el registro solo guardó los tokens de salida. Detalle en [`evaluacion_historial.md`](evaluacion_historial.md).
+- Las fuentes `CHILE_BCN` no suman costo en reposo: la consulta de metadatos es una solicitud HTTP corta, y el PDF se descarga solo con una vigencia nueva.
 
 Otros costos variables: Textract a ~1,50 USD por 1.000 páginas, solo para PDFs escaneados y con un máximo de 15 páginas por versión. SES cobra ~0,10 USD por 1.000 correos.
 

@@ -333,3 +333,10 @@ class DynamoRepository:
             with table.batch_writer() as batch:
                 for item in items:
                     batch.delete_item(Key={"source_id": item["source_id"], sk: item[sk]})
+
+    def delete_source(self, source_id: str) -> None:
+        """Borra versiones, eventos y el registro (con su checklist). No toca `__meta__`."""
+        if source_id == META_ID:
+            raise ValueError("No se puede borrar el registro __meta__")
+        self.delete_source_data(source_id)
+        self.sources.delete_item(Key={"source_id": source_id})

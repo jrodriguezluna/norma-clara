@@ -1,89 +1,114 @@
 # 04. Datos Reales, Guion de Demo y Defensa ante el Jurado
 
-> **Actualización (spec `.kiro/specs/norma-clara`)**: los casos usan resoluciones oficiales del Servicio Nacional de Aduanas (ver `samples/README.md`). La variante cosmética se genera con `backend/scripts/make_cosmetic_variant.py` y la crítica con `backend/scripts/make_critical_variant.py` + `replacements.json`. `POST /api/demo/reset` deja la demo repetible: v1 procesado en cada caso, caso 2 ya filtrado como ruido y el caso 3 listo para dispararse en vivo. El guion del video de 5 minutos está en `docs/guion_video.md`.
-
+> **Actualización (spec `.kiro/specs/norma-clara`)**: la demo pública vigila **7 fuentes oficiales reales** (`config/sources.demo.yaml`) y muestra su **historial real** (`config/history.demo.yaml`), analizado con la Carga_Historica. Los casos de `samples/` (resoluciones de Aduanas) son solo de prueba automática y no se cargan en la demo. El guion del video de menos de 5 minutos está en `docs/guion_video.md`. La evaluación del historial está en `docs/evaluacion_historial.md`.
 
 ## 1. Estrategia de Datos Reales (Cero PDFs Inventados)
 
-El error que más credibilidad resta en una hackathon es hacer la demo con dos archivos de Word creados a mano. Tu demo debe correr sobre **documentos oficiales reales de Chile** donde existan modificaciones verificables entre `v1` y `v2`.
+La demo corre sobre **documentos oficiales reales de Chile y versiones realmente publicadas**. No se fabrican versiones ni se editan PDFs, y cada versión muestra su fecha real de vigencia o publicación, distinta de la fecha en que Norma Clara la procesó.
 
-### Fuentes Oficiales Recomendadas (Sin CAPTCHAs)
-1. **Opción A — Licitaciones Públicas (Mercado Público / ChileCompra):**
-   * Busca licitaciones públicas recientes de rubros técnicos (TI, equipamiento, insumos médicos o infraestructura) que incluyan **Bases Administrativas Originales (`v1`)** y una **Resolución Modificatoria de Bases o Aclaración oficial (`v2`)** donde cambien plazos de cierre, porcentajes de boleta de garantía, multas por atraso o requisitos técnicos.
-2. **Opción B — Comercio Exterior (Servicio Nacional de Aduanas de Chile):**
-   * Utiliza **Resoluciones Exentas** o actualizaciones del *Compendio de Normas Aduaneras* publicadas en PDF directo, donde se modifiquen exigencias documentales, plazos de tramitación o procedimientos de importación.
+### Fuentes de la demo (7)
 
-### Estructura de la Carpeta `samples/` en GitHub (Reproducibilidad Total)
-Guarda los documentos reales en el repositorio para que cualquier juez pueda probar el sistema en local o en AWS sin depender de si un portal gubernamental está lento el día de la evaluación:
+| Fuente | Organismo | Conector | Historial |
+| :-- | :-- | :-- | :-- |
+| Ordenanza de Aduanas (DFL 30), `idNorma` 238919 | Hacienda · BCN Ley Chile | `CHILE_BCN` | 8 versiones (07-07-2023 a 01-11-2026) |
+| Ley 19.886 de Compras Públicas, `idNorma` 213004 | Hacienda · BCN Ley Chile | `CHILE_BCN` | 4 versiones (12-12-2024 a 01-11-2026) |
+| Ley 21.131 de Pago a 30 Días, `idNorma` 1127890 | Economía · BCN Ley Chile | `CHILE_BCN` | 3 versiones (17-05-2019 a 21-01-2020) |
+| Código del Trabajo (edición DT) | Dirección del Trabajo | `CHILE_HTTP` | 4 ediciones (01-09, 01-10, 07-10 y 02-11-2026) |
+| Bases Tipo "Ciencia de Datos" | ChileCompra | `CHILE_HTTP` | Ninguno: solo registra revisiones sin cambios |
+| Apéndice X del Compendio, anexos 1 a 3 | Servicio Nacional de Aduanas | `CHILE_ADUANA` | Ninguno: solo registra revisiones sin cambios |
+| Carga manual de PDF | Cualquier organismo | `MANUAL` | Ninguno |
 
-```text
-samples/
-├── case_1_no_change/
-│   ├── v1_official.pdf            # Documento oficial real
-│   └── v2_official_identical.pdf  # Copia exacta (mismo SHA-256)
-├── case_2_cosmetic_noise/
-│   ├── v1_official.pdf            # Documento oficial real
-│   └── v2_cosmetic_reupload.pdf   # Mismo documento con cambio de pie de página / fecha de impresión
-└── case_3_critical_change/
-    ├── v1_bases_originales.pdf    # Bases o resolución original real
-    └── v2_bases_modificadas.pdf   # Versión oficial modificada (cambio real de plazo/garantía/requisito)
-```
+### Procedencia del historial
+
+Cada versión declara en `config/history.demo.yaml` su organismo, URL de origen (`origin_url`), forma de obtención (`origin_note`), fecha real (`published_at`) y SHA-256. La Carga_Historica verifica el SHA-256 y, si no coincide, no carga esa fuente.
+
+- **BCN Ley Chile** (exportación PDF por fecha de vigencia, descargada el 13-12-2026, guardada en `history/` porque sus bytes cambian cada día). La Ley 19.886 parte el 12-12-2024 porque la reforma de la Ley 21.634 cambió más de 200.000 caracteres. Una exportación vacía de BCN (1 página, 0 caracteres) ya ocurrió con la vigencia 17-10-2026 de la Ley 19.886; esa fecha no figura en el historial.
+- **Dirección del Trabajo** (capturas de Wayback Machine con sufijo `id_`). La fecha de cada versión es la de la edición, no la de la captura. Se excluyeron las ediciones de junio y julio de 2026 porque cambian el formato de todo el documento.
+- La interfaz marca todo esto como **Historial importado**. Nada de esto se presenta como detectado en vivo.
+
+### Casos de prueba (no forman parte de la demo)
+
+La carpeta `samples/` conserva tres casos para las pruebas automáticas. Sus documentos base son oficiales (Servicio Nacional de Aduanas), pero la `v2` de los casos 2 y 3 es una **variante generada por script** (`make_cosmetic_variant.py`, `make_critical_variant.py` y `replacements.json`), no una versión publicada.
+
+| Caso | Entrada | Resultado esperado en las pruebas |
+| :-- | :-- | :-- |
+| `case_1_no_change` | Res. Exenta 98-2026-00393; `v2` es copia byte a byte | La Etapa 0 (`SHA-256`) termina en `NO_CHANGE`, 0 tokens |
+| `case_2_cosmetic_noise` | Res. Exenta 98-2026-01844; `v2` con otra fecha de impresión en el pie | `NOISE` en la Etapa 1, 0 alertas |
+| `case_3_critical_change` | Res. Exenta 98-2026-00599; `v2` con plazo, cuotas y postulación modificados | `CRITICAL` en la Etapa 3, 3 citas verificadas (100/100) |
 
 ---
 
-## 2. Los 3 Casos Obligatorios en la Demo
+## 2. Qué Demuestra la Demo en Línea
 
-| Caso | Entrada | Comportamiento Esperado en Vivo | Qué Demuestra al Jurado |
-| :--- | :--- | :--- | :--- |
-| **1. Sin cambios** | `case_1_no_change` | Etapa 0 (`SHA-256`) detiene el pipeline en $< 500\text{ ms}$. **$0$ tokens** enviados a Bedrock. | Eficiencia real y costo cercano a cero en reposo. |
-| **2. Ruido cosmético** | `case_2_cosmetic_noise` | Etapas 1 y 2 detectan cambio de bytes pero clasifican como `COSMETIC`. Se registra en **Registro de Ruido Descartado**. **$0$ alertas** al equipo. | Resuelve el problema #1 de los monitores en producción: la fatiga de alertas. |
-| **3. Cambio silencioso crítico** | `case_3_critical_change` | Etapa 1 aísla la cláusula → Bedrock clasifica impacto ($>85\%$ menos tokens) → Guardrail verifica citas (`100/100`) → UI muestra **Legal PR Diff** → Agente ejecuta acción real vía toolkit tras 1 clic. | Valor de negocio completo, cero alucinaciones y ejecución agéntica real (Reto 5). |
+| Qué se ve | Dónde | Qué demuestra al jurado |
+| :--- | :--- | :--- |
+| **Sin cambios** | Fuentes sin historial (Bases Tipo, Apéndice X) y revisiones del Radar | La Etapa 0 (`SHA-256`) termina en milisegundos con 0 tokens: costo cercano a cero en reposo. |
+| **Ruido descartado** | Código del Trabajo (ediciones 01-10 y 02-11-2026) | Cambios de portada, editor e ISBN sin impacto: 0 alertas, con el motivo registrado. Es el problema de la fatiga de alertas. |
+| **Evento crítico con citas verificadas** | Ordenanza de Aduanas, Ley 21.131 y Ley 19.886 (11 críticos en total) | El embudo aísla las cláusulas, Bedrock clasifica el impacto y el guardrail verifica cada cita contra el PDF y la página. |
+| **Reclasificación humana** | Ley 19.886, vigencias 11-07-2025 y 05-02-2026 | Dos eventos que el modelo marcó como críticos y una persona pasó a ruido, con su motivo y fecha. El análisis original del modelo se conserva, marcado como tal. |
+| **Acción que requiere aprobación** | Último crítico de cada fuente con historial | El agente propone correo, recordatorio y checklist. No sale nada sin aprobación humana. Las acciones de críticos anteriores quedan reemplazadas. |
+
+### Resultados de la Carga_Historica
+
+15 eventos: **11 críticos y 4 ruido** (2 cosméticos y 2 reclasificados por una persona). **58 de 61 citas verificadas.** Costo aproximado de Bedrock: **1,7 a 1,9 USD**. Detalle por evento en [`evaluacion_historial.md`](evaluacion_historial.md).
+
+### Limitaciones conocidas (se dicen, no se ocultan)
+
+- 3 citas sin verificar en la Ordenanza, vigencia 01-11-2024 (Art. 128 bis, Arts. 176 m), p) y q), y Art. 202 bis). La interfaz las marca como no verificadas.
+- Un error del modelo que se mantiene: la Ordenanza, vigencia 23-11-2023, dice "de 3 a 8" causales en el impacto y el texto oficial dice de 1 a 8. Se reanalizó y no se corrigió. No se edita el texto del modelo.
+- 11 de 15 títulos superan los 120 caracteres que pide el prompt (hasta 206). Se guardan completos.
+- Los impactos del modelo incluyen conjeturas que el texto no respalda. Las citas, no el impacto, son lo verificado.
+
+### Guardrail con página contigua
+
+El modelo suele citar la página donde empieza un cambio largo, y el texto sigue en la siguiente. El guardrail evalúa la página citada, la siguiente y ambas unidas (Req. 8.12), con el mismo umbral de 92 y números idénticos. No mira dos páginas más allá. Con ello, las citas verificadas pasaron de 37 a 56 de 60 en la primera revisión.
 
 ---
 
 ## 3. Plan Anti-Fallos para la Demo en Vivo (Regla de Murphy)
 
-En una presentación de 3 minutos no puedes arriesgarte a que el portal estatal tarde 20 segundos en responder o que el Wi-Fi falle:
-
-1. **Pre-carga de evidencia:** Ten `case_1` y `case_2` ya registrados en el Radar y en el *Registro de Ruido Descartado* antes de subir al escenario, y ejecuta en vivo el disparo de `case_3` (o usa un botón de modo demo que lee el PDF oficial desde S3 en lugar de depender de la latencia del portal externo).
-2. **Video de respaldo (Backup):** Graba una captura de pantalla limpia de 90 segundos ejecutando el flujo completo (incluyendo la creación real del borrador/evento en el toolkit externo) por si se cae internet en el auditorio.
-3. **Verificación de credenciales:** Prueba las credenciales del toolkit de integración 30 minutos antes de presentar (los tokens OAuth suelen expirar si no tienen *refresh token* configurado).
+1. **Todo el historial ya está cargado.** La demo no depende de que un portal estatal responda ni de la latencia de Bedrock: los eventos, citas y acciones están guardados. Una revisión en vivo con "Revisar ahora" tiene un límite de una por minuto y debe terminar en "sin cambios".
+2. **Reiniciar la demo** (menú de la etiqueta "Demo pública") deja otra vez por aprobar las acciones del último crítico de cada documento. No borra el historial. Hacerlo un minuto antes de grabar.
+3. **Video de respaldo:** grabar el recorrido completo por si se cae internet en el auditorio. Grabarlo sobre la demo en línea.
+4. **Correos:** en la demo llegan a una casilla fija; verificar la identidad en SES (sandbox) antes de aprobar un correo.
 
 ---
 
-## 4. Guion Cronometrado de Demo (3 Minutos / 180 Segundos)
+## 4. Guion Cronometrado (Resumen)
 
-| Tiempo | Qué Mostrar en Pantalla | Qué Decir (Sin Relleno) |
-| :--- | :--- | :--- |
-| **0:00 – 0:25** | Diapositiva limpia con el problema (o directamente el Radar). | *"Una licitación se pierde o una carga queda retenida en puerto por una sola línea cambiada silenciosamente en la página 14 de un anexo de 70 páginas. Hoy los equipos revisan esos PDFs a mano."* |
-| **0:25 – 0:45** | Vista 1: **Radar de Vigilancia**. | *"Construimos un 'GitHub Pull Request' autónomo para normativas y licitaciones sobre AWS. Vigila fuentes oficiales, filtra ruido cosmético y convierte cambios legales en acciones listas para aprobar."* |
-| **0:45 – 1:10** | Pestaña **Registro de Ruido Descartado**. | *"Primero, cero spam: cuando un organismo resube un PDF cambiando solo un pie de página o un formato, nuestro embudo lo descarta sin molestar al equipo y sin gastar alertas."* |
-| **1:10 – 1:55** | Disparo en vivo de `case_3` → *Stepper* del embudo → Vista 2: **Legal PR Diff**. | *"Ahora vemos un cambio silencioso real. El embudo aísla solo la cláusula modificada, ahorrando más del 85% de tokens en Bedrock. Aquí tenemos el diff exacto Antes vs. Después, el número de página con link directo al PDF oficial y el badge de verificación determinística que garantiza cero alucinaciones."* |
-| **1:55 – 2:35** | Vista 3: **Consola de Acciones** → Clic en **Aprobar y ejecutar** → Pestaña externa del toolkit. | *"Pero no nos quedamos en un dashboard pasivo. El agente ya redactó el correo de escalamiento y el evento de plazo límite. Con un clic lo aprobamos y, mediante el toolkit de integración, la acción queda ejecutada en la herramienta real del equipo."* |
-| **2:35 – 3:00** | Diagrama de arquitectura AWS + cierre. | *"Todo corre 100% serverless en AWS: SHA-256 para costo cero sin cambios, Textract solo si el PDF es escaneado, Bedrock solo sobre hunks y verificación determinística en Python antes de tocar la pantalla."* |
+El guion completo, con lo que se dice en cada tramo, está en [`guion_video.md`](guion_video.md). Es de **menos de 5 minutos (objetivo 4:30)** y sigue este orden:
+
+| Tiempo | Qué mostrar |
+| :--- | :--- |
+| 0:00 – 1:00 | El problema y el Radar con las 7 fuentes |
+| 1:00 – 1:30 | Arquitectura |
+| 1:30 – 2:00 | Línea de tiempo de la Ordenanza, con la etiqueta "Historial importado" |
+| 2:00 – 3:00 | Evento crítico con citas verificadas y "Cómo se analizó" |
+| 3:00 – 3:50 | Ruido descartado y reclasificación humana visible |
+| 3:50 – 4:20 | Acción por aprobar (aprobada solo por una persona) |
+| 4:20 – 4:30 | Resultados y limitaciones del README |
 
 ---
 
 ## 5. Defensa ante las 5 Preguntas Trampa del Jurado
 
-1. **"¿Por qué no simplemente subo los dos PDFs a ChatGPT o Claude y pregunto qué cambió?"**
-   * *Respuesta:* Tres razones: primero, nadie sabe *cuándo* hubo un cambio silencioso para ir a subir los archivos manualmente; segundo, enviar 80 páginas enteras a un chat genera omisiones y alucinaciones sin validación determinística; tercero, un chat no filtra ruido cosmético ni ejecuta acciones trazables en el correo, calendario y checklist del equipo.
+1. **"¿Por qué no subo los dos PDFs a ChatGPT o Claude y pregunto qué cambió?"**
+   * *Respuesta:* Primero, nadie sabe *cuándo* hubo un cambio silencioso para ir a subir los archivos. Segundo, enviar cientos de páginas a un chat genera omisiones y errores sin validación determinística. Tercero, un chat no filtra el ruido cosmético ni deja acciones trazables que una persona aprueba.
 2. **"¿Esto funciona en cualquier país de Latinoamérica o solo en Chile?"**
-   * *Respuesta honesta (sin humo):* Empezamos con Chile porque sus portales oficiales publican PDFs auditables sin CAPTCHAs agresivos. Como la realidad de scraping en LATAM varía mucho por país, desacoplamos la ingesta bajo una interfaz `BaseConnector` independiente del motor de compliance, e incluimos subida manual o reenvío por correo como respaldo universal para cualquier país.
-3. **"¿Cómo garantizan que Bedrock no invente un cambio que no existe?"**
-   * *Respuesta:* Bedrock nunca lee a ciegas buscando cambios: solo evalúa *hunks* previamente detectados por `difflib` en Python. Luego, un guardrail determinístico exige que `verbatim_before` y `verbatim_after` existan literalmente en los textos extraídos de `v1` y `v2` (con puntaje $\ge 92$). Si no empatan, la cita se marca explícitamente como no verificada.
-4. **"¿Qué pasa si un organismo sube un PDF escaneado como imagen?"**
-   * *Respuesta:* El extractor mide la densidad de texto con `PyMuPDF`. Si promedia menos de $100$ caracteres por página, activa automáticamente **Amazon Textract** como *fallback* OCR y registra `ocr_used = true` en DynamoDB. Así no pagamos OCR en PDFs digitales pero tampoco fallamos en documentos escaneados.
-5. **"¿Cuánto cuesta operar esto en producción?"**
-   * *Respuesta:* Cuando no hay cambios, el costo tiende a cero (una Lambda de milisegundos con `SHA-256`). Cuando hay cambios, al enviar únicamente los párrafos modificados a Bedrock en lugar de documentos completos, el análisis cuesta menos de $\$0.02\text{ USD}$ por evento.
+   * *Respuesta honesta:* Empezamos con Chile porque sus portales oficiales publican PDFs auditables. La ingesta está desacoplada del motor de compliance con una interfaz `BaseConnector` (hoy `CHILE_BCN`, `CHILE_HTTP`, `CHILE_ADUANA`, `CHILE_MP` y `MANUAL`), y la subida manual sirve de respaldo para cualquier otra fuente. No hay conectores de otros países.
+3. **"¿Cómo garantizan que Bedrock no invente un cambio?"**
+   * *Respuesta:* Bedrock solo evalúa los bloques que `difflib` detectó en Python. Luego un guardrail exige que cada cita exista en el texto extraído de la versión anterior y de la nueva, en la página citada o la siguiente (puntaje ≥ 92, números idénticos). Si no calza, la cita se marca como no verificada. En el historial real, 58 de 61 citas verificaron y las 3 restantes se muestran como no verificadas. Además, el impacto que escribe el modelo puede incluir conjeturas: lo verificado son las citas.
+4. **"¿Qué pasa si un organismo sube un PDF escaneado?"**
+   * *Respuesta:* El extractor mide la densidad de texto con PyMuPDF. Si promedia menos de 100 caracteres por página, usa Amazon Textract (hasta 15 páginas) y registra `ocr_used = true`. Un PDF vacío o truncado se rechaza en lugar de reportarse como una derogación.
+5. **"¿Cuánto cuesta operar esto?"**
+   * *Respuesta:* En reposo, casi nada: una Lambda de milisegundos con `SHA-256`, y las fuentes BCN consultan primero los metadatos y descargan solo con una vigencia nueva. Por cambio, depende del tamaño: unos 0,04 USD para un cambio pequeño y entre 0,15 y 0,20 USD para uno grande en una ley extensa (estimación con supuestos en `instalacion_empresa.md`). Importar el historial completo de la demo, 15 eventos, costó cerca de 1,7 a 1,9 USD, y la caché versionada evita repetir ese gasto.
 
 ---
 
-## 6. Checklist de Ejecución (Orden Recomendado de Construcción)
+## 6. Checklist de Ejecución
 
-1. [ ] **Datos reales primero:** Descargar los PDFs reales de Chile (`v1` y `v2`), crear la variante cosmética y poblar `samples/`.
-2. [ ] **Motor local en Python:** Implementar `extractor.py`, `diff_engine.py`, `bedrock_client.py` y `citation_guardrail.py`, y verificar que pasen los tests unitarios (`pytest`) con los 3 casos.
-3. [ ] **Infraestructura AWS (SAM):** Desplegar S3 (con versioning), las 3 tablas de DynamoDB, Lambdas, API Gateway y EventBridge mediante `template.yaml`.
-4. [ ] **Integración Reto 5:** Conectar `action_dispatcher.py` al toolkit oficial del reto y verificar al menos **2 acciones reales** de extremo a extremo.
-5. [ ] **Frontend "Legal PR Diff":** Construir las 3 vistas (Radar, Inspector PR Diff con resaltado por palabra y Consola de Acciones + Registro de Ruido).
-6. [ ] **GitHub y Ensayo:** Actualizar `README.md` con el diagrama Mermaid y capturas reales, grabar el video de respaldo y ensayar el guion de 3 minutos con cronómetro.
+1. [x] **Datos reales primero:** fuentes oficiales reales, historial con SHA-256 y procedencia, y casos de prueba separados.
+2. [x] **Motor local en Python:** extractor, diff, analizador y guardrail con pruebas (`pytest`).
+3. [x] **Infraestructura AWS (SAM):** S3 con versionado, 4 tablas de DynamoDB, Lambdas, API Gateway y EventBridge definidos en `template.yaml`.
+4. [x] **Frontend:** Radar, Línea de tiempo, detalle con Legal PR Diff y Consola de acciones.
+5. [ ] **Despliegue, demo en línea y video:** pendientes (tareas 24.3 y 25.1). Los enlaces finales los confirman esas tareas.

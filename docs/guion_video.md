@@ -1,21 +1,51 @@
-# Guion del video (máximo 5 minutos)
+# Guion del video (menos de 5 minutos)
 
-Duración objetivo: **4:30**, para dejar margen bajo el límite de 5:00 que descalifica. Grabar sobre la demo desplegada en AWS (Amplify + API Gateway), no sobre la local. Antes de grabar: ejecutar "Reiniciar demo" en el Radar y esperar un minuto (límite de reinicios).
+Duración objetivo: **4:30**, para dejar margen bajo el límite de 5:00 que descalifica. El video se graba sobre la **demo en línea desplegada en AWS** (Amplify + API Gateway), no sobre la local.
+
+- Demo en línea: _(pendiente: enlace final, lo completa la tarea 25.1; el dominio de Amplify es `https://main.d2qjbpaqafx8ss.amplifyapp.com`)_
+- Video publicado: _(pendiente: enlace)_
+
+## Reglas de honestidad al grabar
+
+- Todo lo que se muestra viene de documentos oficiales reales y versiones realmente publicadas. No se edita ningún PDF.
+- Lo importado del historial se dice como tal: lleva la etiqueta **Historial importado**. No se presenta como detectado en vivo. Si se hace una revisión en vivo, se dice que el resultado esperado es "sin cambios".
+- Cada evento muestra dos fechas distintas: la **vigencia del documento** y la fecha en que Norma Clara lo **procesó** (14-12-2026). Hay que nombrarlas bien.
+- La reclasificación a ruido es una decisión de una persona, no del modelo. El texto original del modelo se muestra marcado como tal.
+- No se simulan aprobaciones. Si se aprueba una acción en cámara, la aprueba una persona de verdad; si no, el video termina mostrando la acción "por aprobar".
+- Si se muestra una cita sin verificar, se dice. No se oculta.
+
+## Antes de grabar
+
+1. Abrir la demo en línea y confirmar que el Radar muestra las 7 fuentes.
+2. Si hace falta, usar "Reiniciar demo" en el menú de la etiqueta "Demo pública": deja otra vez por aprobar las acciones del último cambio crítico de cada documento. No borra el historial. Esperar un minuto (límite de reinicios).
+3. Abrir los eventos que se van a mostrar y comprobar sus fechas (ver tabla).
+
+## Guion
 
 | Tiempo | Pantalla | Qué decir |
 | :-- | :-- | :-- |
-| 0:00 – 0:30 | Radar vacío de alertas o portada con el problema | Un equipo de comercio exterior o licitaciones pierde una oportunidad, o queda con una carga retenida, por una línea que cambió en la página 12 de una resolución de 53 páginas. Hoy esos PDFs se revisan a mano y cada re-subida cosmética genera una falsa alarma. |
-| 0:30 – 1:00 | Radar: tres tarjetas y tabla de fuentes | Norma Clara funciona como un Pull Request de GitHub para normas. Vigila documentos oficiales del Servicio Nacional de Aduanas, descarta el ruido y convierte los cambios reales en acciones que el equipo aprueba. |
-| 1:00 – 1:40 | Diagrama de arquitectura del README | Componentes: EventBridge Scheduler revisa cada 6 horas; Lambda calcula SHA-256, extrae texto con PyMuPDF (Textract solo si el PDF es escaneado) y compara párrafos; Bedrock (Claude Sonnet 4.6, Tool Use forzado) recibe solo los bloques modificados; un guardrail en Python verifica cada cita; S3 guarda versiones inmutables y DynamoDB el historial; SES y EventBridge Scheduler ejecutan las acciones; el frontend vive en Amplify. |
-| 1:40 – 2:00 | Caso 1: "Ejecutar ciclo en vivo" | Sin cambios: el hash es idéntico y el ciclo termina en milisegundos, sin extraer texto ni gastar tokens. |
-| 2:00 – 2:30 | Registro de Ruido | Caso 2: Aduanas volvió a subir la resolución con otra fecha de impresión en el pie. El embudo la descartó en la etapa de diff: cero alertas, y queda auditado con el motivo. |
-| 2:30 – 3:30 | Caso 3: ciclo en vivo → Stepper → Legal PR Diff | Ahora un cambio silencioso real en la resolución de sustancias controladas: el plazo para subsanar baja de 5 a 2 días hábiles, la cuota de importadores históricos baja del 80% al 70% y la postulación 2027 cierra el 15 de marzo. Solo se enviaron los bloques cambiados: 97% menos tokens. Cada cita está verificada contra el PDF; el botón abre el PDF oficial en la página exacta. Si el modelo alterara un número, la cita se marca como no verificada. |
-| 3:30 – 4:15 | Consola de acciones → "Aprobar y ejecutar" → bandeja de correo | El agente propone tres acciones. Edito el asunto, apruebo el correo y llega por SES al responsable; el recordatorio queda programado en EventBridge Scheduler el día anterior al plazo y se descarga como `.ics`; el ítem entra al checklist. Nada se ejecuta sin aprobación humana. |
-| 4:15 – 4:30 | README / cierre | Todo es serverless y cuesta casi cero en reposo. Repositorio público con pruebas basadas en propiedades y despliegue con SAM. |
+| 0:00 – 0:25 | Radar o portada con el problema | Las leyes y normas cambian en los sitios del Estado sin aviso. Una pyme se entera cuando ya tiene la consecuencia encima: un plazo de reclamo, una multa, una notificación que ahora llega solo por correo. Revisar esos PDFs a mano no se puede, y cada re-subida cosmética es una falsa alarma. |
+| 0:25 – 1:00 | Radar: las 7 fuentes | Norma Clara vigila documentos oficiales: la Ordenanza de Aduanas y dos leyes de compras y pagos desde la Biblioteca del Congreso, el Código del Trabajo de la Dirección del Trabajo, bases de ChileCompra y un anexo de Aduanas. Descarta el ruido y explica en lenguaje simple qué cambió, desde cuándo y qué hay que hacer. Funciona como un Pull Request para normas. |
+| 1:00 – 1:30 | Diagrama de arquitectura del README | EventBridge Scheduler revisa cada 6 horas. Una Lambda compara el SHA-256, extrae el texto con PyMuPDF y aísla los párrafos que cambiaron. Bedrock (Claude Sonnet 4.6) solo recibe esos bloques. Un guardrail en Python verifica cada cita contra el PDF. S3 guarda versiones inmutables, DynamoDB el historial, SES y EventBridge ejecutan las acciones y el frontend vive en Amplify. |
+| 1:30 – 2:00 | Radar → Ordenanza de Aduanas → Línea de tiempo ("Historia de…") | Estas son las versiones reales de la Ordenanza, desde julio de 2023. Cada nodo muestra su fecha de vigencia y su resultado. Todo esto es **historial importado**, y lo marca la etiqueta: lo procesamos el 14 de diciembre de 2026 con los PDFs que la BCN publicó en su momento. No lo detectamos en vivo. |
+| 2:00 – 3:00 | Evento crítico de la Ordenanza, vigencia 01-11-2026 | El cambio de contrabando de tabaco: la incautación de vehículos pasa de "podrá solicitar" a "deberá solicitar", y se agrega un plazo de 15 días hábiles para el remate. Aquí está el antes y el después, con la página exacta. Cada cita dice "Cita verificada en el PDF" porque el guardrail la encontró literal en el documento (4 de 4). Lo que explica el modelo es una ayuda; lo que vale es la cita. Abrir "Cómo se analizó" y mostrar que solo se enviaron los bloques cambiados. |
+| 3:00 – 3:20 | Código del Trabajo, edición 01-10-2026 | Ruido descartado: la edición solo cambió el mes, el editor y el ISBN. No toca ningún artículo, no genera alerta y queda registrado con su motivo. |
+| 3:20 – 3:50 | Ley 19.886, vigencia 05-02-2026 | Aquí el modelo había marcado el cambio como crítico. Una persona lo revisó y lo reclasificó como ruido: es una remisión a un artículo que ya existía. Se ve la etiqueta "Reclasificado como ruido en revisión humana", quién y cuándo, y el análisis original del modelo, marcado como tal. La decisión es humana y no se presenta como del modelo. |
+| 3:50 – 4:20 | Consola de acciones del último crítico | El agente propone un correo, un recordatorio de plazo y un ítem de checklist. Quedan **por aprobar**: nada sale sin una persona. Si la fecha del documento ya pasó, la app lo avisa y pide corregirla. Aprobar una acción real (por ejemplo el correo) y mostrar que llega a la casilla fija de la demo. |
+| 4:20 – 4:30 | README, sección de resultados | De 15 eventos importados, 11 críticos y 4 ruido (2 por decisión humana). 58 de 61 citas verificadas; las 3 restantes quedan marcadas como no verificadas. Costo de Bedrock de toda la carga: entre 1,7 y 1,9 USD. Está documentado con sus límites. |
+
+## Frases que no hay que decir
+
+- "Detectó en vivo" para algo del historial.
+- "Verificó todas las citas": son 58 de 61.
+- "Sin errores": el impacto de un evento de la Ordenanza (23-11-2023) dice "de 3 a 8" causales y el texto oficial dice de 1 a 8. Si se pregunta, se reconoce.
 
 ## Lista de verificación antes de publicar
 
 - [ ] Duración final menor a 5:00 (medir el archivo exportado).
+- [ ] Grabado sobre la demo en línea, no sobre la local.
 - [ ] No aparecen credenciales, ARN de cuenta ni correos personales en pantalla.
-- [ ] El correo real de SES y el `.ics` se ven en pantalla.
-- [ ] Enlace del video agregado al `README.md`.
+- [ ] Se ve la etiqueta "Historial importado" y se distingue la fecha del documento de la fecha de procesamiento.
+- [ ] La reclasificación humana se ve con su motivo y fecha.
+- [ ] Si se aprobó una acción, la aprobó una persona; si no, se ve "por aprobar".
+- [ ] Enlace del video y de la demo agregados al `README.md` (tarea 25.1).
