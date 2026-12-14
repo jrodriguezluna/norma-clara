@@ -21,3 +21,12 @@ node_modules/
 frontend/dist/
 .build/
 *.tsbuildinfo
+
+# Kiro IDE y herramientas de desarrollo
+.kiro/
+
+# Skills y configuraciones de agentes
+.skills/
+agents/
+.ai/
+.coagents/
