@@ -63,11 +63,26 @@ export function buildNodes(versions: TimelineVersion[]): TimelineNode[] {
   });
 }
 
-/** Índice de la versión pedida; si no existe o no se pidió, la última. */
+const DOC_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Verdadero si el segmento de la URL es una Fecha_del_Documento (AAAA-MM-DD) y no una etiqueta. */
+export const isDocDate = (label: string | undefined): label is string => label != null && DOC_DATE.test(label);
+/**
+ * Índice de la versión pedida; si no existe o no se pidió, la última.
+ * `label` puede ser una etiqueta ("v8") o una Fecha_del_Documento ("2026-11-01"). La fecha
+ * no cambia si la Carga_Historica vuelve a numerar las versiones, por eso los enlaces fijos
+ * (Inicio, guion) la usan. Si dos versiones comparten fecha, gana la más reciente.
+ */
 export function selectedIndex(nodes: TimelineNode[], label: string | undefined): { index: number; found: boolean } {
   if (nodes.length === 0) return { index: -1, found: false };
   if (!label || label === "ultima") return { index: nodes.length - 1, found: true };
-  const i = nodes.findIndex((n) => n.label === label);
+  let i = -1;
+  if (isDocDate(label)) {
+    nodes.forEach((n, j) => {
+      if (n.version.published_at === label) i = j;
+    });
+  } else {
+    i = nodes.findIndex((n) => n.label === label);
+  }
   return i >= 0 ? { index: i, found: true } : { index: nodes.length - 1, found: false };
 }
 

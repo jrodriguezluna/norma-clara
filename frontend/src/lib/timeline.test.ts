@@ -71,6 +71,15 @@ describe("selectedIndex", () => {
     expect(selectedIndex(nodes, undefined)).toEqual({ index: 3, found: true });
     expect(selectedIndex(nodes, "ultima")).toEqual({ index: 3, found: true });
   });
+  it("acepta la fecha de vigencia en lugar de la etiqueta", () => {
+    expect(selectedIndex(nodes, "2023-11-23")).toEqual({ index: 1, found: true });
+    expect(selectedIndex(nodes, "2024-10-24")).toEqual({ index: 2, found: true });
+    expect(selectedIndex(nodes, "2030-01-01")).toEqual({ index: 3, found: false });
+  });
+  it("si dos versiones comparten fecha elige la más reciente", () => {
+    const twins = buildNodes([v("v1", "1", "2026-11-01"), v("v2", "2", "2026-11-01", "NOISE"), v("v3", "3", "2026-12-01")]);
+    expect(selectedIndex(twins, "2026-11-01")).toEqual({ index: 1, found: true });
+  });
   it("con una etiqueta inexistente cae en la última y lo informa", () => {
     expect(selectedIndex(nodes, "v99")).toEqual({ index: 3, found: false });
     expect(selectedIndex([], "v1")).toEqual({ index: -1, found: false });

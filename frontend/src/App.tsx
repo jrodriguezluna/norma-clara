@@ -7,6 +7,7 @@ import { longToday } from "./lib/dates";
 import { NavContext } from "./nav";
 import Activity from "./pages/Activity";
 import EventRedirect from "./pages/EventRedirect";
+import Home from "./pages/Home";
 import Radar from "./pages/Radar";
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
@@ -18,7 +19,7 @@ export default function App() {
   const [profile, setProfile] = useState<DeploymentProfile>("demo");
   const [resetCount, setResetCount] = useState(0);
   const location = useLocation();
-  const onRadar = location.pathname === "/" || location.pathname.startsWith("/fuentes");
+  const onRadar = location.pathname === "/radar" || location.pathname.startsWith("/fuentes");
 
   useEffect(() => {
     api
@@ -46,7 +47,10 @@ export default function App() {
             <p className="mt-1.5 text-[15px] text-grafito">Cambios silenciosos en normas chilenas, explicados</p>
           </div>
           <nav className="flex items-center gap-[22px] text-[15px]" aria-label="Principal">
-            <NavLink to="/" className={() => linkCls({ isActive: onRadar })} aria-current={onRadar ? "page" : undefined}>
+            <NavLink to="/" end className={linkCls}>
+              Inicio
+            </NavLink>
+            <NavLink to="/radar" className={() => linkCls({ isActive: onRadar })} aria-current={onRadar ? "page" : undefined}>
               Radar
             </NavLink>
             <NavLink to="/actividad" className={linkCls}>
@@ -65,13 +69,25 @@ export default function App() {
         </div>
         <main key={resetCount}>
           <Routes>
-            <Route path="/" element={<Radar />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/radar" element={<Radar />} />
+            <Route path="/inicio" element={<Navigate to="/" replace />} />
             <Route path="/fuentes/:sourceId" element={<Radar />} />
             <Route path="/fuentes/:sourceId/:label" element={<Radar />} />
             <Route path="/actividad" element={<Activity />} />
             <Route path="/eventos/:sourceId/:eventId" element={<EventRedirect />} />
             <Route path="/ruido" element={<Navigate to="/actividad?tipo=NOISE" replace />} />
-            <Route path="*" element={<p className="text-grafito">Esta página no existe. Vuelve al Radar.</p>} />
+            <Route
+              path="*"
+              element={
+                <p className="text-grafito">
+                  Esta página no existe.{" "}
+                  <NavLink to="/radar" className="enlace text-tinta">
+                    Ve al Radar
+                  </NavLink>
+                </p>
+              }
+            />
           </Routes>
         </main>
         <Footer />

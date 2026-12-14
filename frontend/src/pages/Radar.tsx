@@ -18,7 +18,7 @@ import { VersionDetail } from "../components/VersionDetail";
 import { VersionTimeline } from "../components/VersionTimeline";
 import { checkMessage, COOLDOWN_TEXT, type CheckMessage } from "../lib/checks";
 import { tableDay, timeAgo, timeHM } from "../lib/dates";
-import { buildNodes, selectedIndex } from "../lib/timeline";
+import { buildNodes, isDocDate, selectedIndex } from "../lib/timeline";
 import { useNav } from "../nav";
 
 const MSG_CLS: Record<CheckMessage["tone"], string> = {
@@ -355,7 +355,11 @@ export default function Radar() {
             <>
               {!found && (
                 <div className="mb-3">
-                  <Notice>No existe la versión {label}. Te mostramos la más reciente.</Notice>
+                  <Notice>
+                    {isDocDate(label)
+                      ? `No hay una versión vigente desde el ${tableDay(label)}. Te mostramos la más reciente.`
+                      : `No existe la versión ${label}. Te mostramos la más reciente.`}
+                  </Notice>
                 </div>
               )}
               <VersionTimeline

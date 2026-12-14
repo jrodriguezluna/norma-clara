@@ -80,6 +80,36 @@ body {
     -webkit-box-decoration-break: clone;
     text-decoration: none;
   }
+  /* Portada: "podrá" se tacha con una línea que se dibuja de izquierda a derecha.
+     Con movimiento reducido la regla global anula la animación y la línea queda entera. */
+  .tachar {
+    position: relative;
+  }
+  .tachar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56%;
+    height: 2px;
+    background: currentColor;
+    transform-origin: left;
+    animation: dibujar-tachado 0.45s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  }
+  .aparecer {
+    animation: aparecer 0.3s ease-out both;
+  }
+  .marca-animada {
+    animation: pasar-resaltador 0.45s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  }
+  .cursor-escritura {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 1px;
+    vertical-align: -0.12em;
+    background: var(--color-tinta);
+  }
   .tachado {
     text-decoration: line-through;
     text-decoration-thickness: 2px;
@@ -163,6 +193,30 @@ body {
   }
 }
 
+@keyframes dibujar-tachado {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes pasar-resaltador {
+  from {
+    background-size: 0% 78%;
+  }
+  to {
+    background-size: 100% 78%;
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
