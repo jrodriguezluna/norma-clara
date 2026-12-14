@@ -1,6 +1,6 @@
 # Norma Clara
 
-Norma Clara vigila documentos oficiales en PDF (leyes de la BCN, Código del Trabajo, bases de compras públicas, normas de Aduanas) y avisa solo cuando cambia algo que obliga a actuar.
+Norma Clara vigila documentos oficiales en PDF (leyes de la BCN, Código del Trabajo, bases de compras públicas, normas de Aduanas) y avisa por correo solo cuando cambia algo que obliga a actuar.
 Descarta las re-subidas cosméticas sin alertar, muestra cada cambio como un Pull Request legal con citas verificadas contra el PDF y página exacta.
 Propone correos, recordatorios de plazo e ítems de checklist que se ejecutan en AWS solo después de que una persona los aprueba.
 
@@ -204,6 +204,7 @@ Para eliminar todo después de la hackathon existe un script local de destrucci�
 - El historial reutiliza el análisis de Bedrock guardado en `config/analysis_cache/` (mismo par de SHA-256, modelo, versión del prompt y mensaje). Importarlo de nuevo no gasta en Bedrock; la corrida original costó cerca de 1,7 a 1,9 USD.
 - Las fuentes `CHILE_BCN` consultan primero los metadatos de vigencia y descargan el PDF solo cuando aparece una vigencia nueva. Las `CHILE_HTTP`, `CHILE_ADUANA` y `CHILE_MP` descargan el PDF en cada revisión (con timeout de 10 s) y la Etapa 0 lo descarta si los bytes no cambiaron.
 - `POST /api/demo/reset` admite un reinicio por minuto; los correos tienen un tope diario (`DAILY_EMAIL_CAP`, 20 por defecto) y el destinatario no se puede editar desde la UI.
+- El Aviso por correo de cada cambio crítico detectado en vivo va al `owner_email` de la fuente, con su propio tope diario (`DAILY_NOTICE_CAP`, parámetro `DailyNoticeCap`, 10 por defecto). Los eventos importados del historial no avisan. Costo: menos de 0,01 USD al mes en SES, sin llamadas a Bedrock.
 - Alarma de AWS Budgets a los 10 USD mensuales.
 
 ## Documentación

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Implementación en Python 3.13 (backend, Hypothesis y pytest) y TypeScript (frontend React + Vite + Tailwind). El orden es: datos de muestra, núcleo determinístico sin AWS, adaptadores locales, pipeline, API, adaptadores AWS (probados con moto), frontend, infraestructura y entregables. Hasta la tarea 14 todo es offline (Fase 1 del documento `05`): no se ejecutan comandos `aws` ni `sam deploy`. La tarea 13 agrega los perfiles de despliegue (`demo` y `produccion`) y la instalación para empresas. La tarea 14 es una pausa obligatoria para confirmar con el usuario antes de desplegar. Las tareas 16 a 24 implementan la segunda ampliación (fuentes reales, historial y línea de tiempo); la tarea 23 es otra pausa obligatoria antes de usar Bedrock real y AWS. Las tareas marcadas con `*` son opcionales (pruebas de propiedades y pruebas de ejemplo adicionales).
+Implementación en Python 3.13 (backend, Hypothesis y pytest) y TypeScript (frontend React + Vite + Tailwind). El orden es: datos de muestra, núcleo determinístico sin AWS, adaptadores locales, pipeline, API, adaptadores AWS (probados con moto), frontend, infraestructura y entregables. Hasta la tarea 14 todo es offline (Fase 1 del documento `05`): no se ejecutan comandos `aws` ni `sam deploy`. La tarea 13 agrega los perfiles de despliegue (`demo` y `produccion`) y la instalación para empresas. La tarea 14 es una pausa obligatoria para confirmar con el usuario antes de desplegar. Las tareas 16 a 24 implementan la segunda ampliación (fuentes reales, historial y línea de tiempo); la tarea 23 es otra pausa obligatoria antes de usar Bedrock real y AWS. Las tareas 27 a 30 implementan el aviso por correo de cambios críticos (Requirements 41 y 42); la tarea 29 es una pausa obligatoria antes de `sam deploy`, y el video (25.1) se graba después para mostrar el aviso. Las tareas marcadas con `*` son opcionales (pruebas de propiedades y pruebas de ejemplo adicionales).
 
 Prerrequisito del entorno (lo instala el usuario, ver README): Python 3.13 en el PATH, AWS SAM CLI, AWS CLI v2 y Node 22.
 
@@ -388,6 +388,65 @@ Prerrequisito del entorno (lo instala el usuario, ver README): Python 3.13 en el
     - README (fuentes reales, historial, tabla de casos de prueba separada de la demo), `docs/04_datos_reales_y_guion_demo.md`, `docs/guion_video.md` e `docs/instalacion_empresa.md` (conectores `CHILE_BCN` y `CHILE_HTTP`, Carga_Historica)
     - _Requirements: 22.1, 22.6, 26.5_
 
+- [x] 27. Aviso por correo: backend (offline)
+  - [x] 27.1 Modelo, configuración y puerto `Notifier`
+    - `Notification` y `Event.notification: Notification | None = None` en `models.py`; `Settings.app_url` (`APP_URL`) y `Settings.daily_notice_cap` (`DAILY_NOTICE_CAP`, por defecto 10)
+    - Puerto `Notifier.send_notice(subject, body, recipient, ctx)` con `service_label` en `ports.py`; `LocalNotifier` que escribe `outbox/{sid}/{eid}/notice.eml` con `build_eml`
+    - `.env.example` con `APP_URL` y `DAILY_NOTICE_CAP`
+    - _Requirements: 41.7, 41.8, 41.11, 41.12_
+  - [x] 27.2 Implementar `core/notice.py`
+    - `should_notify`, `build_notice` (asunto y cuerpo del diseño, fechas en `America/Santiago`, sin texto de `changes` ni `business_impact`) y `next_notice_state`
+    - _Requirements: 41.1, 41.2, 41.3, 41.4, 41.5, 41.6, 41.9_
+  - [x] 27.3 Escribir prueba de propiedad: solo los críticos en vivo avisan
+    - **Property 30: Solo los críticos detectados en vivo avisan**
+    - **Validates: Requirements 41.1, 41.2, 41.8**
+  - [x] 27.4 Escribir prueba de propiedad: el Aviso dice la verdad
+    - **Property 31: El Aviso dice la verdad sobre el Evento**
+    - **Validates: Requirements 41.3, 41.4, 41.5**
+  - [x] 27.5 Repositorio: `set_event_notification`
+    - Escritura condicionada a `status` y `attempts` en SQLite y DynamoDB; `notification` serializado en ambos; pruebas de ejemplo en los dos repositorios (moto), incluido el reclamo concurrente que solo gana una vez
+    - _Requirements: 41.8_
+  - [x] 27.6 Integrar el Aviso en el Pipeline y la vigilancia programada
+    - `Pipeline(notifier, app_url, notice_cap)`: `notification = PENDING` en el mismo `put_event` del crítico, `_try_notice` después de actualizar la fuente y fuera del Recorrido, regla de 3 s en modo `manual`, tope con `incr_counter("notice_count#…")`, `SKIPPED` sin destinatario, fallas solo al log
+    - `retry_pending_notices` al final de `run_scheduled` (48 h, `SENDING` con más de 15 min); `build_container` inyecta `LocalNotifier` o `SesNotifier`
+    - _Requirements: 41.1, 41.2, 41.7, 41.9, 41.10, 41.12, 41.13, 41.15_
+  - [x] 27.7 Escribir pruebas de ejemplo del Pipeline con el Aviso
+    - `Notifier` espía: crítico `LIVE` y `SCHEDULED` avisa una vez; ruido, `BACKFILL`, `human_review`, `NO_CHANGE`, `ANALYSIS_FAILED` y `DOCUMENT_REJECTED` no; falla → `PENDING` con el ciclo en `CRITICAL`; tercer fallo `FAILED`; tope `SKIPPED/DAILY_CAP`; sin presupuesto queda `PENDING`; reintento programado; la integración de la Carga_Historica afirma cero Avisos; `trace` y `latency_ms` sin cambios
+    - _Requirements: 41.1, 41.2, 41.9, 41.10, 41.12, 41.13, 41.15_
+  - [x] 27.8 Implementar `SesNotifier`
+    - SES v2 `send_email` (`Simple`, UTF-8) desde `SES_SENDER`, copia `.eml` en `outbox/`, error legible si falta el remitente; prueba con moto
+    - _Requirements: 41.11_
+  - [x] 27.9 Exponer el Estado_del_Aviso en la API
+    - `notification` en `GET /api/events/{sid}/{eid}` con `artifact_url` firmada de 15 min; prueba con TestClient (evento con aviso, sin aviso e importado)
+    - _Requirements: 42.4_
+  - [x] 27.10 Infraestructura y documentación
+    - `template.yaml`: parámetro `DailyNoticeCap`; `SES_SENDER`, `APP_URL: !Ref AllowedOrigin` y `DAILY_NOTICE_CAP` en ambas Lambdas; política `ses:SendEmail` de la API repetida en `IngestFunction`; confirmar que la ingesta puede escribir en `outbox/`
+    - `docs/instalacion_empresa.md` (qué es el Aviso, `DailyNoticeCap`, costo), README y aclarar en `.kiro/steering/product.md` que la regla 4 se aplica a las acciones propuestas y que el Aviso al dueño no es una acción
+    - _Requirements: 41.12, 41.14_
+
+- [x] 28. Aviso por correo: Frontend
+  - [x] 28.1 Actualizar el Inicio
+    - Texto principal con el aviso por correo; paso 3 "Te avisa por correo" y paso 4 "Tú decides qué se envía" con los textos del diseño
+    - _Requirements: 42.1, 42.2_
+  - [x] 28.2 Mostrar el Estado_del_Aviso en la Vista_de_Fuente
+    - `lib/notice.ts` (etiqueta, tono e icono por estado, importados) con Vitest; línea bajo las fechas del detalle crítico con "Ver el correo enviado" y "Casilla de la demo pública" en perfil `demo`
+    - _Requirements: 42.3, 42.4, 42.5_
+  - [x] 28.3 Verificación visual
+    - Capturas con Chrome headless del Inicio y del detalle crítico (con aviso enviado, pendiente e importado) en 1280 px y 390 px; revisar cortes de texto y contraste
+    - _Requirements: 42.1, 42.3_
+
+- [x] 29. Checkpoint: aviso por correo completo en local (pausa obligatoria antes de `sam deploy`)
+  - Ejecutar la suite completa, `npm test`, el build del Frontend y una revisión manual local con `BEDROCK_MODE=mock` que genere un crítico y su `notice.eml`.
+  - Presentar al usuario el diff del template, el costo estimado (menos de 0,01 USD al mes en SES, sin Bedrock ni descargas nuevas) y las identidades SES necesarias. No continuar sin su autorización.
+
+- [x] 30. Despliegue del aviso (con autorización del usuario)
+  - [x] 30.1 Desplegar y verificar
+    - `sam build` y `sam deploy` con `DailyNoticeCap`; sin `seed.py --reset` ni Carga_Historica (los Eventos existentes quedan sin aviso); `verify_deploy.py`; enviar un Aviso de prueba solo si el usuario lo pide
+    - _Requirements: 41.11, 41.14_
+  - [x] 30.2 Actualizar el guion del video
+    - Agregar a `docs/guion_video.md` el aviso por correo y la línea de estado en la Vista_de_Fuente
+    - _Requirements: 22.6, 42.1_
+
 - [ ] 25. Entregables finales
   - [ ] 25.1 Grabar el video y completar el README
     - El usuario graba el video (menos de 5 minutos) sobre la demo en línea siguiendo el guion; agregar al README los enlaces a la demo y al video, y capturas reales
@@ -433,8 +492,16 @@ Prerrequisito del entorno (lo instala el usuario, ver README): Python 3.13 en el
     { "id": 29, "tasks": ["24.1"] },
     { "id": 30, "tasks": ["24.2"] },
     { "id": 31, "tasks": ["24.3", "24.4"] },
-    { "id": 32, "tasks": ["25.1"] },
-    { "id": 33, "tasks": ["26"] }
+    { "id": 32, "tasks": ["27.1", "28.1"] },
+    { "id": 33, "tasks": ["27.2", "27.5", "27.8"] },
+    { "id": 34, "tasks": ["27.3", "27.4", "27.6", "27.9"] },
+    { "id": 35, "tasks": ["27.7", "27.10", "28.2"] },
+    { "id": 36, "tasks": ["28.3"] },
+    { "id": 37, "tasks": ["29"] },
+    { "id": 38, "tasks": ["30.1"] },
+    { "id": 39, "tasks": ["30.2"] },
+    { "id": 40, "tasks": ["25.1"] },
+    { "id": 41, "tasks": ["26"] }
   ]
 }
 ```

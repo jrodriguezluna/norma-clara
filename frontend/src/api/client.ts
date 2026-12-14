@@ -120,6 +120,18 @@ export interface HumanReview extends HumanReviewSummary {
   discarded_actions: number;
 }
 export type IngestMode = "LIVE" | "SCHEDULED" | "BACKFILL";
+/** Estado del Aviso por correo de un cambio crítico detectado en vivo (Req. 42.3). */
+export interface Notification {
+  status: "PENDING" | "SENDING" | "SENT" | "FAILED" | "SKIPPED";
+  attempts: number;
+  recipient: string | null;
+  claimed_at: string | null;
+  sent_at: string | null;
+  message_id: string | null;
+  artifact_key: string | null;
+  reason: string | null;
+  artifact_url: string | null;
+}
 export interface NoiseHunk {
   removed_text: string;
   added_text: string;
@@ -163,6 +175,7 @@ export interface EventDetail {
   hunks_total: number;
   noise_hunks: NoiseHunk[];
   human_review?: HumanReview | null;
+  notification?: Notification | null;
   trace: TraceStep[] | null;
   source: { source_id: string; name: string; agency: string; source_url: string; owner_email: string } | null;
 }

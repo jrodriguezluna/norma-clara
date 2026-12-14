@@ -23,7 +23,7 @@ Visión a futuro (fuera del alcance actual): que el usuario agregue sus propias 
 1. La demo pública muestra solo documentos oficiales reales y versiones realmente publicadas. No se fabrican versiones ni se editan PDFs.
 2. No se inventan fechas. Cada versión muestra su fecha real de publicación o vigencia, y cada evento distingue esa fecha de la fecha en que Norma Clara lo procesó.
 3. Lo importado del historial se marca como tal. No se presenta como detectado en vivo.
-4. Ninguna acción sale sin aprobación humana. No se simulan aprobaciones ni decisiones de personas.
+4. Ninguna acción sale sin aprobación humana. No se simulan aprobaciones ni decisiones de personas. La regla se aplica a las acciones propuestas (correos a terceros, recordatorios, checklist). El Aviso por correo al `owner_email` de la fuente no es una acción: solo le avisa al dueño que hay un cambio crítico que revisar, con texto fijo y sin ejecutar nada.
 5. Si el análisis fue parcial (bloques truncados) o una cita no verificó, la interfaz lo dice.
 
 ## Fuera de alcance

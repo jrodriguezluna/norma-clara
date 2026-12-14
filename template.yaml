@@ -40,6 +40,11 @@ Parameters:
     Type: Number
     Default: 20
     MinValue: 0
+  DailyNoticeCap:
+    Type: Number
+    Default: 10
+    MinValue: 0
+    Description: Avisos por correo de cambios criticos al dia (contador propio, aparte de DailyEmailCap).
 
 Conditions:
   HasSesIdentity: !Not [!Equals [!Ref SesIdentity, ""]]
@@ -64,6 +69,8 @@ Globals:
         SAMPLES_DIR: /var/task/samples
         DAILY_EMAIL_CAP: !Ref DailyEmailCap
         SES_SENDER: !Ref SesSender
+        DAILY_NOTICE_CAP: !Ref DailyNoticeCap
+        APP_URL: !Ref AllowedOrigin
         SCHEDULE_GROUP: !Ref ActionScheduleGroup
         SCHEDULER_ROLE_ARN: !GetAtt SchedulerSesRole.Arn
         ALLOWED_ORIGINS: !Sub "${AllowedOrigin},http://localhost:5173"
@@ -344,6 +351,16 @@ Resources:
               Effect: Allow
               Action: textract:DetectDocumentText
               Resource: "*"
+            # Aviso por correo de cambios criticos (Req. 41.14). La copia .eml va a outbox/
+            # con el S3CrudPolicy de arriba.
+            - Sid: SesSend
+              Effect: Allow
+              Action: ses:SendEmail
+              Resource:
+                - !Sub
+                  - "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${Identity}"
+                  - Identity: !If [HasSesIdentity, !Ref SesIdentity, !Ref SesSender]
+                - !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${OwnerEmail}"
 
   # ------------------------------------------------------------- Costos
   MonthlyBudget:

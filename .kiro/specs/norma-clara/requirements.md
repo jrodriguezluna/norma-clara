@@ -25,6 +25,8 @@ Segunda ampliación, posterior al despliegue (Requirements 26 a 39): la demo pú
 
 La ampliación también vuelve a la idea original del equipo: un monitor de "cambios silenciosos" en normas chilenas, porque los cambios se publican en sitios del Estado sin que nadie avise y la gente se entera por las consecuencias. Por eso se agrega el dominio `LABORAL` (Código del Trabajo) junto a `ADUANA` y `LICITACION`. Agregar fuentes desde la interfaz queda como trabajo futuro, porque requiere autenticación.
 
+Tercera ampliación (Requirements 41 y 42): aviso por correo de cambios críticos. La vigilancia ya corría cada 6 horas, pero un Evento crítico solo quedaba guardado con sus Acciones_Propuestas pendientes y el único correo salía cuando una persona aprobaba una acción dentro de la app. Como estas normas cambian cada varios meses, nadie abre el Radar a diario y el cambio pasaba igual de silencioso. El Aviso no es una Accion_Propuesta: no lo redacta el modelo, no actúa en nombre del usuario, solo va al `owner_email` de la fuente y lo trae de vuelta a revisar y aprobar. No se envía por Eventos_Importados ni por ruido, así que no hay que volver a cargar el historial ni analizar documentos de nuevo.
+
 Fuera de alcance: login multiusuario, chat abierto sobre PDFs, conectores para otros países, integración con Google Workspace, Ollama, LocalStack, WAF, X-Ray y dominios personalizados.
 
 ## Glossary
@@ -79,6 +81,8 @@ Fuera de alcance: login multiusuario, chat abierto sobre PDFs, conectores para o
 - **Linea_de_Tiempo**: Componente horizontal del Frontend que muestra las Versiones de una Fuente_Vigilada como puntos sobre una línea, con la Versión seleccionada al centro.
 - **Actividad_Reciente**: Lista vertical del Radar con los Eventos y Revisiones de todas las fuentes, de la más reciente a la más antigua.
 - **Vista_de_Fuente**: Vista del Frontend con la Linea_de_Tiempo de una Fuente_Vigilada y el detalle de la Versión seleccionada.
+- **Aviso**: Correo de sistema que Norma_Clara envía al `owner_email` de una Fuente_Vigilada cuando una Revision detecta un Evento `CRITICAL`. Su texto se arma de forma determinística con datos del Evento, no lo redacta el modelo y no es una Accion_Propuesta: no requiere aprobación porque no ejecuta nada en nombre del usuario.
+- **Estado_del_Aviso**: Registro `notification` del Evento con `status` (`PENDING`, `SENDING`, `SENT`, `FAILED` o `SKIPPED`), `attempts`, `recipient`, `sent_at`, `message_id`, `artifact_key` y `reason`.
 
 ## Requirements
 
@@ -649,3 +653,36 @@ _(Criterios 1 a 6 reemplazados por el Requirement 38. `samples/` y sus scripts s
 11. IF un Evento no tiene `trace`, THEN THE Vista_de_Fuente SHALL mostrar el Stepper derivado de `stage_stopped` sin animación y sin tiempos por paso.
 12. THE Recorrido SHALL construirse solo con datos ya medidos: mostrarlo o animarlo no SHALL generar llamadas a Bedrock, descargas de portales ni Revisiones.
 
+### Requirement 41: Aviso por Correo de Cambios Críticos
+
+**User Story:** Como responsable de compliance de una pyme, quiero recibir un correo cuando una norma que vigilo cambia de forma que me obliga a actuar, para enterarme sin tener que entrar a revisar la app.
+
+#### Acceptance Criteria
+
+1. WHEN el Pipeline_de_Vigilancia crea un Evento `CRITICAL` con `ingest_mode` igual a `LIVE` o `SCHEDULED` y sin `human_review`, THE Norma_Clara SHALL enviar un Aviso al `team_profile.owner_email` de la Fuente_Vigilada.
+2. THE Norma_Clara SHALL NOT enviar Avisos por Eventos `NOISE`, por Eventos_Importados (`ingest_mode = BACKFILL`) ni por resultados `NO_CHANGE`, `ANALYSIS_FAILED`, `DOCUMENT_REJECTED`, `FETCH_FAILED` o `CONCURRENT_UPDATE`.
+3. THE Aviso SHALL incluir el nombre de la Fuente_Vigilada, el organismo, `summary_title`, la severidad en lenguaje de usuario, la Fecha_del_Documento de la Versión nueva ("vigente desde" o "publicada el") y, por separado, la fecha en que Norma_Clara la procesó, la cantidad de Acciones_Propuestas pendientes y el enlace `{APP_URL}/fuentes/{source_id}/{version_label}`.
+4. WHEN el Evento tiene `hunks_truncated = true`, THE Aviso SHALL incluir "Análisis parcial: se analizaron N de M bloques modificados", y WHEN al menos un cambio tiene `citation_verified = false`, THE Aviso SHALL indicar que hay citas que no se pudieron verificar.
+5. THE Aviso SHALL indicar que no ejecuta ninguna acción y que las Acciones_Propuestas esperan aprobación en la app. THE Aviso SHALL NOT incluir texto de `changes` como cita.
+6. THE Norma_Clara SHALL armar el asunto y el cuerpo del Aviso con una función pura del núcleo a partir del Evento y la Fuente_Vigilada, sin llamar a Amazon Bedrock.
+7. THE Norma_Clara SHALL tomar el destinatario solo del `team_profile.owner_email` de la Fuente_Vigilada. IF la fuente no tiene `owner_email`, THEN THE Estado_del_Aviso SHALL quedar `SKIPPED` con `reason = NO_RECIPIENT`.
+8. THE Norma_Clara SHALL guardar el Estado_del_Aviso en el Evento, en SQLite y en DynamoDB. El Evento se crea con `status = PENDING`, y cada envío SHALL reclamarse con una escritura condicionada (`PENDING` → `SENDING`, con el mismo `attempts`), de modo que dos procesos no envíen a la vez el Aviso del mismo Evento.
+9. IF el envío falla, THEN THE Norma_Clara SHALL devolver el Estado_del_Aviso a `PENDING` con `attempts + 1`, o dejarlo `FAILED` al tercer intento fallido, sin cambiar el resultado del ciclo, el Evento ni la Fuente_Vigilada, y registrando el error en el log.
+10. WHEN corre la vigilancia programada, THE Norma_Clara SHALL reintentar los Avisos en `PENDING` de Eventos creados en las últimas 48 horas, y los que lleven más de 15 minutos en `SENDING` como si estuvieran en `PENDING`.
+11. WHILE la Norma_Clara opera en Modo_AWS, THE Aviso SHALL enviarse con Amazon SES desde la identidad configurada en `SES_SENDER`, con una copia `.eml` en `outbox/{source_id}/{event_id}/notice.eml`. WHILE opera en Modo_Local, THE Aviso SHALL escribirse solo como ese `.eml` en el ObjectStore local.
+12. IF ya se enviaron `DAILY_NOTICE_CAP` Avisos en el día UTC actual (por defecto 10, con contador atómico propio, separado de `DAILY_EMAIL_CAP`), THEN THE Estado_del_Aviso SHALL quedar `SKIPPED` con `reason = DAILY_CAP`. Los Avisos no consumen el tope de las Acciones_Propuestas.
+13. IF en un ciclo manual quedan menos de 3 segundos de Presupuesto_de_Tiempo al terminar el Evento, THEN THE Norma_Clara SHALL dejar el Aviso en `PENDING` para la vigilancia programada siguiente.
+14. THE Lambda de ingesta SHALL tener `ses:SendEmail` solo sobre la identidad SES del proyecto y la del `OwnerEmail`, y THE template SHALL pasar `SES_SENDER`, `DAILY_NOTICE_CAP` y `APP_URL` (por defecto el valor de `AllowedOrigin`) a ambas Lambdas.
+15. THE Aviso SHALL NOT agregar llamadas a Amazon Bedrock ni descargas de portales, y SHALL NOT medirse dentro del Recorrido del Requirement 40.
+
+### Requirement 42: El Aviso en la Interfaz
+
+**User Story:** Como usuario nuevo, quiero saber desde el inicio que la app me avisa por correo, y como usuario, quiero ver en cada cambio crítico si se envió el aviso, para confiar en que no tengo que revisar a mano.
+
+#### Acceptance Criteria
+
+1. THE sección "Cómo funciona" del Inicio SHALL incluir un paso que diga que, cuando un cambio obliga a actuar, Norma_Clara envía un correo con qué cambió, desde cuándo rige y el enlace para revisarlo, sin que el usuario tenga que entrar a la app.
+2. THE texto principal del Inicio SHALL mencionar el aviso por correo de los cambios que obligan a actuar.
+3. WHEN la Versión seleccionada tiene un Evento `CRITICAL`, THE Vista_de_Fuente SHALL mostrar una línea con el Estado_del_Aviso en lenguaje de usuario: "Aviso enviado por correo el {fecha y hora}" (`SENT`), "Aviso por enviar" (`PENDING` o `SENDING`), "No se pudo enviar el aviso" (`FAILED`), "Aviso no enviado: se alcanzó el tope diario" o "Aviso no enviado: la fuente no tiene destinatario" (`SKIPPED`), y "Sin aviso: evento importado del historial" para Eventos_Importados.
+4. THE `GET /api/events/{source_id}/{event_id}` SHALL incluir el Estado_del_Aviso con una URL firmada de 15 minutos para su `artifact_key`, y THE Vista_de_Fuente SHALL enlazar al `.eml` con el texto "Ver el correo enviado".
+5. WHERE el Perfil_de_Despliegue es `demo`, THE Vista_de_Fuente SHALL mostrar el destinatario del Aviso como "Casilla de la demo pública", igual que el criterio 2 del Requirement 38.

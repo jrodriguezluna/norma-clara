@@ -10,6 +10,7 @@ Diferencias con la demo pública (perfil `demo`):
 | Botón y endpoint "Reiniciar demo" | Activos | Desactivados (`POST /api/demo/reset` responde 404) |
 | Aviso "Demo pública" en la consola de acciones | Visible | Oculto |
 | Tope diario de correos (`DailyEmailCap`) | 20 | El que configures |
+| Tope diario de Avisos por correo (`DailyNoticeCap`) | 10 | El que configures |
 
 ## 1. Prerrequisitos
 
@@ -20,7 +21,7 @@ Diferencias con la demo pública (perfil `demo`):
 
 ## 2. Correo: dominio propio en Amazon SES
 
-Las acciones de correo y recordatorio se envían con Amazon SES desde tu dominio.
+Las acciones de correo y recordatorio, y el Aviso por correo de cambios críticos, se envían con Amazon SES desde tu dominio.
 
 1. **Verifica un subdominio para el proyecto** (recomendado, por ejemplo `normaclara.tuempresa.cl`). Así su reputación de envío queda separada del correo corporativo.
    - En la consola de SES: *Identities → Create identity → Domain*, escribe el subdominio y deja activado *Easy DKIM* (RSA 2048).
@@ -88,7 +89,8 @@ python3.13 -m venv .venv
    | `BudgetEmail` | Quién recibe la alarma de AWS Budgets (10 USD/mes) |
    | `AllowedOrigin` | Dominio del frontend en Amplify (CORS) |
    | `BedrockModelId` | Perfil de inferencia de Bedrock; por defecto `us.anthropic.claude-sonnet-4-6` |
-   | `DailyEmailCap` | Tope diario de correos y recordatorios |
+   | `DailyEmailCap` | Tope diario de correos y recordatorios aprobados |
+   | `DailyNoticeCap` | Tope diario de Avisos por correo de cambios críticos (por defecto 10). Es un contador aparte: los Avisos no consumen `DailyEmailCap` |
 
 2. **Frontend en AWS Amplify Hosting**: conecta tu fork del repositorio y define `AMPLIFY_MONOREPO_APP_ROOT=frontend` y `VITE_API_URL=<ApiUrl>`. Agrega la regla de reescritura SPA descrita en `amplify.yml`.
 3. **Cierra CORS**: ejecuta `sam deploy` otra vez con `AllowedOrigin=https://<rama>.<id>.amplifyapp.com`.
@@ -103,6 +105,17 @@ python3.13 -m venv .venv
 5. **Verifica**: `../.venv/bin/python scripts/verify_deploy.py --stack-name norma-clara` comprueba PyMuPDF en Lambda, Bedrock y las identidades SES.
 
 El primer ciclo de cada fuente guarda la versión base (`v1`) sin alertar. Desde ahí, la vigilancia corre sola cada 6 horas, y desde el Radar puedes ejecutar un ciclo manual.
+
+### El Aviso por correo
+
+Cuando la vigilancia (programada o manual) detecta un cambio crítico, Norma Clara envía un correo al `owner_email` de la fuente, sin que nadie tenga que entrar a la app. El correo dice qué fuente cambió, el título del cambio, la urgencia, la fecha del documento ("vigente desde" o "publicada el") y, por separado, cuándo lo procesó Norma Clara, cuántas acciones propuestas esperan aprobación y el enlace a la versión en la app (`APP_URL`, que por defecto es `AllowedOrigin`).
+
+- Es solo un aviso para el dueño de la fuente. No ejecuta nada: los correos, recordatorios y checklist propuestos siguen esperando la aprobación de una persona en la app.
+- No reenvía texto del modelo como cita. Si el análisis fue parcial o hay citas sin verificar, el correo lo dice.
+- No avisan los cambios cosméticos, los eventos importados del historial ni los que una persona reclasificó como ruido.
+- Si SES falla, se reintenta en las siguientes vigilancias programadas (hasta 3 intentos, durante 48 horas). Si se alcanza `DailyNoticeCap` o la fuente no tiene `owner_email`, el Aviso queda como no enviado y la app lo muestra.
+- Una copia de cada Aviso queda en S3 (`outbox/{fuente}/{evento}/notice.eml`) y la app la enlaza como "Ver el correo enviado".
+- Mientras SES esté en sandbox, el `owner_email` de cada fuente debe estar verificado.
 
 ### Opcional: importar el historial (Carga_Historica)
 
@@ -171,6 +184,8 @@ Total en reposo: **menos de 1 USD al mes**.
 - Las fuentes `CHILE_BCN` no suman costo en reposo: la consulta de metadatos es una solicitud HTTP corta, y el PDF se descarga solo con una vigencia nueva.
 
 Otros costos variables: Textract a ~1,50 USD por 1.000 páginas, solo para PDFs escaneados y con un máximo de 15 páginas por versión. SES cobra ~0,10 USD por 1.000 correos.
+
+**Aviso por correo**: uno por cambio crítico detectado, con el tope de `DailyNoticeCap` al día. Con 20 fuentes y cambios cada varios meses son pocas decenas de correos al mes: menos de 0,01 USD en SES. No agrega llamadas a Bedrock ni descargas de portales; suma una escritura en DynamoDB por Aviso y una lectura del índice de eventos críticos en cada vigilancia programada para los reintentos.
 
 ## 6. Limitación conocida: no hay login
 

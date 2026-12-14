@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { Change, EventDetail, ProposedAction, TimelineVersion } from "../api/client";
 import { processedAt, shortDay } from "../lib/dates";
+import { type NoticeTone, noticeLine } from "../lib/notice";
 import { HUMAN_REVIEW_LABEL, citedPages } from "../lib/review";
+import { useNav } from "../nav";
 import { ActionCard } from "./ActionCard";
 import { ProcessTrace, StageFallback } from "./ProcessTrace";
 import { ImportedTag, Loading, Notice } from "./ui";
@@ -17,25 +19,58 @@ function docDateLabel(note: string | null): string {
   return note && /vigente/i.test(note) ? "Vigente desde" : "Publicada el";
 }
 
+const NOTICE_TONE: Record<NoticeTone, string> = {
+  ok: "text-[#1f6f3a]",
+  pending: "text-alerta",
+  failed: "text-falla",
+  muted: "text-grafito",
+};
+
+/** Estado del Aviso por correo, bajo las fechas del detalle crítico (Req. 42.3 a 42.5). */
+function NoticeStatus({ event }: { event: EventDetail }) {
+  const { profile } = useNav();
+  const line = noticeLine(event.notification, event.ingest_mode, profile);
+  if (!line) return null;
+  return (
+    <p className="-mt-2 mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm" role="status">
+      <span className={`font-bold ${NOTICE_TONE[line.tone]}`}>
+        <span aria-hidden className="font-extrabold">
+          {line.icon}{" "}
+        </span>
+        {line.text}
+      </span>
+      {line.recipient && <span className="text-grafito">Para: {line.recipient}</span>}
+      {line.emlUrl && (
+        <a className="enlace" href={line.emlUrl} target="_blank" rel="noreferrer">
+          Ver el correo enviado
+        </a>
+      )}
+    </p>
+  );
+}
+
 function Meta({ v, event }: { v: TimelineVersion; event: EventDetail | null }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-7 gap-y-1.5 text-sm text-grafito">
-      <span>
-        <b className="text-tinta">{v.version_label}</b>
-        {event?.v1_label ? ` comparada con ${event.v1_label}` : ""}
-      </span>
-      <span>
-        {v.published_at ? (
-          <>
-            {docDateLabel(v.origin_note)} <b className="text-tinta">{shortDay(v.published_at)}</b>
-          </>
-        ) : (
-          "El portal no informa la fecha del documento"
-        )}
-      </span>
-      <span>Procesada por Norma Clara el {processedAt(v.processed_at)}</span>
-      {v.event?.ingest_mode === "BACKFILL" && <ImportedTag />}
-    </div>
+    <>
+      <div className="mb-4 flex flex-wrap items-center gap-x-7 gap-y-1.5 text-sm text-grafito">
+        <span>
+          <b className="text-tinta">{v.version_label}</b>
+          {event?.v1_label ? ` comparada con ${event.v1_label}` : ""}
+        </span>
+        <span>
+          {v.published_at ? (
+            <>
+              {docDateLabel(v.origin_note)} <b className="text-tinta">{shortDay(v.published_at)}</b>
+            </>
+          ) : (
+            "El portal no informa la fecha del documento"
+          )}
+        </span>
+        <span>Procesada por Norma Clara el {processedAt(v.processed_at)}</span>
+        {v.event?.ingest_mode === "BACKFILL" && <ImportedTag />}
+      </div>
+      {event?.event_type === "CRITICAL" && <NoticeStatus event={event} />}
+    </>
   );
 }
 

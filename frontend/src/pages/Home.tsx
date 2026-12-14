@@ -41,12 +41,12 @@ const STEPS = [
     text: "Compara con la versión anterior. Un cambio de portada, de ISBN o de formato queda registrado como ruido y no genera alerta.",
   },
   {
-    title: "Explica lo que te obliga a actuar",
-    text: "Te dice qué cambió, desde cuándo rige y qué hacer, con la cita exacta del documento. Si una cita no se pudo verificar, lo indica.",
+    title: "Te avisa por correo",
+    text: "Si un cambio te obliga a actuar, te llega un correo con qué cambió, desde cuándo rige y el enlace para revisarlo. No tienes que entrar a revisar.",
   },
   {
     title: "Tú decides qué se envía",
-    text: "Propone un correo, un recordatorio o un ítem de checklist. Nada sale hasta que una persona lo aprueba.",
+    text: "En la app ves la cita exacta del documento y las acciones propuestas: un correo, un recordatorio o un ítem de checklist. Nada sale hasta que una persona lo aprueba.",
   },
 ];
 const AUDIENCES = [
@@ -73,7 +73,7 @@ export default function Home() {
           </h1>
           <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-grafito">
             Norma Clara vigila leyes, normas aduaneras y bases de compras públicas en los sitios del Estado. Descarta los
-            cambios de forma y te explica en lenguaje simple los que te obligan a actuar.
+            cambios de forma y te avisa por correo cuando uno te obliga a actuar.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/radar" className="boton-primario">

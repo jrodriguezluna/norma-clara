@@ -571,3 +571,83 @@ Para toda fuente `CHILE_BCN` cuya Versión_Base tiene `published_at = f` y metad
 #### Property 29: El Recorrido es fiel a la ejecución
 Para toda ejecución del Pipeline con conectores, analizador y reloj falsos, `trace` tiene los 8 pasos en el orden de `TRACE_STEPS`; un paso tiene `ms` si y solo si no es `skipped` (salvo `fetch` cuando la Carga_Historica entrega el PDF); todo `ms ≥ 0`; la suma de `ms` es ≤ `latency_ms`; y ningún paso entre el paso de corte y `save` tiene `ms`.
 **Validates: Requirements 40.1, 40.2**
+
+## Ampliación: Aviso por correo (Requirements 41 y 42)
+
+### Decisiones
+
+| # | Decisión | Motivo | Requisitos |
+| :-- | :-- | :-- | :-- |
+| D28 | El Aviso es un correo de sistema, separado de las Acciones_Propuestas: texto determinístico, destinatario fijo (`owner_email`) y sin aprobación previa. | La regla 4 de `product.md` protege lo que actúa en nombre del usuario (correos a terceros, recordatorios, checklist). El Aviso solo le dice al dueño que hay algo que revisar, y sin él la app depende de que alguien entre a mirar. | 41.1, 41.5, 41.6 |
+| D29 | El Pipeline envía el Aviso justo después de guardar el Evento crítico, a través de un puerto `Notifier`. La decisión y el texto son funciones puras en `core/notice.py`. | Las tres entradas que crean Eventos en vivo (`POST /check`, `POST /upload`, vigilancia programada) pasan por `Pipeline.run`; ponerlo en cada una arriesga olvidar una. El núcleo sigue sin `boto3`. | 41.1, 41.6, 41.11 |
+| D30 | Estado del Aviso dentro del Evento (`notification`) con reclamo condicionado `PENDING` → `SENDING`. Sin tabla nueva. | Evita dos correos por el mismo Evento (dos Lambdas, reintento de Scheduler) con el mismo patrón que `transition_action`. | 41.8, 41.9 |
+| D31 | Tope propio `DAILY_NOTICE_CAP` (10 por día) con el contador `notice_count#{YYYY-MM-DD}` en `__meta__`. | Un Aviso no debe bloquear las aprobaciones del día, y la demo pública queda protegida igual. | 41.12 |
+| D32 | Los Eventos_Importados nunca avisan y su `notification` queda `None`. No se migran datos. | Regla 3 de `product.md`: lo importado no se presenta como detectado en vivo. Por eso no hay que recargar el historial ni la Cache_de_Analisis. | 41.2, 42.3 |
+
+### Componentes
+
+- **`core/notice.py`** (puro):
+  - `should_notify(event) -> bool`: `event_type == "CRITICAL"`, `ingest_mode in {"LIVE", "SCHEDULED"}` y `human_review is None`.
+  - `build_notice(event, source, app_url) -> Notice(subject, body)`. Asunto: `Norma Clara: cambio crítico en {source.name}`. Cuerpo en texto plano, en este orden: `summary_title`; organismo y severidad en lenguaje de usuario; "Vigente desde {dd-mm-aaaa}" (o "Publicada el", según la procedencia; se omite la línea si no hay `published_at_v2`) y "Procesada el {dd-mm-aaaa HH:MM} (hora de Chile)"; el aviso de análisis parcial si `hunks_truncated`; "Hay citas que no se pudieron verificar" si algún cambio tiene `citation_verified = false`; "{n} acciones propuestas esperan tu aprobación"; el enlace `{app_url}/fuentes/{source_id}/{v2_label}` (sin `app_url`, "Entra a Norma Clara para revisarlo"); y el cierre "Este correo es solo un aviso: no ejecuta ninguna acción." No incluye `business_impact` ni texto de `changes`, para no reenviar texto del modelo fuera del Guardrail_de_Citas.
+  - `next_notice_state(current, outcome, now) -> Notification`: transiciones `PENDING → SENDING → SENT`, `SENDING → PENDING (attempts+1)` y `→ FAILED` al tercer fallo.
+- **Puerto `Notifier`** (`ports.py`): `send_notice(subject, body, recipient, ctx) -> {"external_id", "artifact_key"}`, con `service_label`. `LocalNotifier` escribe `outbox/{sid}/{eid}/notice.eml` con `build_eml`. `SesNotifier` envía con SES v2 (`send_email`, contenido `Simple`, UTF-8) y guarda la misma copia `.eml`. Ambos reutilizan `actions/artifacts.py`.
+- **Repositorio** (SQLite y DynamoDB): `set_event_notification(source_id, event_id, patch, expected_status, expected_attempts) -> bool`, condicionada al estado y a los intentos actuales. En DynamoDB es un `UpdateItem` con `ConditionExpression` sobre `notification.#s` y `notification.attempts`. El contador diario reutiliza `incr_counter`.
+- **Pipeline**: `Pipeline(..., notifier=None, app_url="", notice_cap=10)`. Al crear un Evento crítico, si `should_notify`, el Evento se guarda con `notification = {status: PENDING, attempts: 0}` dentro del mismo `put_event` (sin escritura extra). Después de actualizar la fuente, `_try_notice(event, source, deadline)`:
+  1. En modo `manual`, si `deadline.remaining() < 3`, no hace nada (queda `PENDING`).
+  2. Reclama `PENDING → SENDING`; si la condición falla, otro proceso lo tomó y termina.
+  3. Sin `owner_email`: `SKIPPED/NO_RECIPIENT`. Con `incr_counter("notice_count#…") > notice_cap`: `SKIPPED/DAILY_CAP`.
+  4. Llama a `notifier.send_notice`; éxito → `SENT` con `sent_at`, `message_id` y `artifact_key`; excepción → `PENDING` o `FAILED` según `attempts`, con log JSON `notice_failed`.
+  Ninguna falla del Aviso cambia `CycleResult`. El Aviso corre después de cerrar el Recorrido, así `trace` y `latency_ms` no cambian y la Property 29 sigue valiendo.
+- **Vigilancia programada**: al final de `run_scheduled`, `retry_pending_notices(container, now)` recorre `list_events_by_type("CRITICAL")` filtrando en memoria los de `created_at` en las últimas 48 horas con `notification.status == PENDING`, o `SENDING` con `claimed_at` de más de 15 minutos, y llama al mismo `_try_notice`. Son pocos Eventos (decenas), así que no se justifica un índice.
+- **Configuración**: `Settings.app_url` (`APP_URL`, sin `/` final) y `Settings.daily_notice_cap` (`DAILY_NOTICE_CAP`, por defecto 10). `build_container` crea `LocalNotifier` o `SesNotifier` según `APP_MODE`.
+- **Template**: parámetro `DailyNoticeCap` (por defecto 10). En `Globals`/ambas funciones: `SES_SENDER`, `APP_URL: !Ref AllowedOrigin`, `DAILY_NOTICE_CAP`. La política `SesSend` actual de la Lambda de la API se repite en `IngestFunction` (mismas dos identidades). La Lambda de ingesta necesita además `s3:PutObject` en `outbox/*`, que ya tiene por el CRUD del bucket; se verifica al implementar.
+- **API**: `GET /api/events/...` agrega `notification` con `artifact_url` firmada (15 min) si hay `artifact_key`. `.env.example` agrega `APP_URL` y `DAILY_NOTICE_CAP`.
+
+### Modelo de datos (cambios)
+
+- `Notification` (Pydantic): `status` (`PENDING` | `SENDING` | `SENT` | `FAILED` | `SKIPPED`), `attempts: int = 0`, `recipient: str | None`, `claimed_at`, `sent_at`, `message_id`, `artifact_key`, `reason` (`NO_RECIPIENT` | `DAILY_CAP` | texto corto del error).
+- `Event.notification: Notification | None = None`. Los Eventos existentes y los importados quedan en `None`; no hay migración.
+- ObjectStore: `outbox/{source_id}/{event_id}/notice.eml`. No choca con `{action_id}.eml` porque los `action_id` tienen otro formato.
+
+### Interfaz
+
+- **Inicio** (`pages/Home.tsx`):
+  - Texto principal: "Descarta los cambios de forma y te avisa por correo cuando uno te obliga a actuar."
+  - "Cómo funciona", paso 3, reemplaza "Explica lo que te obliga a actuar" por **"Te avisa por correo"**: "Si un cambio te obliga a actuar, te llega un correo con qué cambió, desde cuándo rige y el enlace para revisarlo. No tienes que entrar a revisar." La explicación con cita pasa al paso 4, que queda **"Tú decides qué se envía"**: "En la app ves la cita exacta del documento y las acciones propuestas: un correo, un recordatorio o un ítem de checklist. Nada sale hasta que una persona lo aprueba." Se mantienen cuatro pasos para no cambiar la grilla.
+  - El primer paso ya dice "Cada 6 horas"; no cambia.
+- **Vista_de_Fuente**, detalle crítico: una línea bajo las fechas "vigente desde / procesada el", con icono y texto según 42.3 (verde con ✓ para `SENT`, ámbar para `PENDING`/`SENDING`/`SKIPPED`, rojo con ! para `FAILED`, gris para importados) y el enlace "Ver el correo enviado". En perfil `demo` el destinatario se muestra como "Casilla de la demo pública".
+- Lógica pura de etiquetas en `lib/notice.ts`, con Vitest.
+
+### Manejo de errores (agregados)
+
+| Situación | Resultado | Requisito |
+| :-- | :-- | :-- |
+| SES falla o `SES_SENDER` vacío | `PENDING` con `attempts + 1` (o `FAILED` al tercero); el ciclo termina igual en `CRITICAL` | 41.9 |
+| Dos procesos intentan el mismo Aviso | Solo uno gana el reclamo condicionado; el otro no envía | 41.8 |
+| Lambda muere durante el envío | `SENDING` con más de 15 min se reintenta en la siguiente vigilancia | 41.10 |
+| Tope diario de Avisos | `SKIPPED/DAILY_CAP`, sin reintento | 41.12 |
+| Fuente sin `owner_email` | `SKIPPED/NO_RECIPIENT` | 41.7 |
+| Ciclo manual sin presupuesto | `PENDING`, lo envía la vigilancia siguiente | 41.13 |
+
+Riesgo aceptado: si SES acepta el correo y la Lambda muere antes de escribir `SENT`, el reintento puede enviar un segundo Aviso. Es poco probable y menos grave que perder el Aviso.
+
+### Costo
+
+SES cobra 0,10 USD por cada 1.000 correos. Con 7 fuentes y cambios cada varios meses, se esperan menos de 10 Avisos al mes: menos de 0,01 USD. No agrega llamadas a Bedrock ni descargas de portales; agrega una escritura a DynamoDB por Aviso y una lectura del índice `StatusIndex` cada 6 horas para los reintentos. El despliegue requiere un `sam deploy` (nuevos parámetros y permisos), sin Carga_Historica ni análisis nuevos.
+
+### Estrategia de pruebas (agregados)
+
+- **Propiedades** (Hypothesis, 100 ejemplos): 30 y 31.
+- **Ejemplo**: pipeline en Modo_Local con un `Notifier` espía: crítico `LIVE` y `SCHEDULED` envía uno; ruido, `BACKFILL`, `human_review` y `NO_CHANGE` no envían; falla del notificador deja `PENDING` y el ciclo en `CRITICAL`; tercer fallo `FAILED`; tope diario `SKIPPED`; sin presupuesto queda `PENDING`; `retry_pending_notices` envía el pendiente y respeta la ventana de 48 h y los 15 min de `SENDING`.
+- **Repositorio**: `set_event_notification` condicionada en SQLite y DynamoDB (moto), incluido el reclamo concurrente.
+- **AWS**: `SesNotifier` con moto (correo verificado, `.eml` en `outbox/`).
+- **Carga_Historica**: la prueba de integración existente afirma además cero llamadas al `Notifier`.
+- **Frontend**: Vitest de `lib/notice.ts`; verificación visual del Inicio y del detalle crítico en 1280 px y 390 px.
+
+#### Property 30: Solo los críticos detectados en vivo avisan
+Para todo Evento generado (tipo, `ingest_mode`, `human_review` y resultado del ciclo arbitrarios), `should_notify` es verdadero si y solo si `event_type = CRITICAL`, `ingest_mode ∈ {LIVE, SCHEDULED}` y no hay `human_review`; y el Pipeline llama al `Notifier` como máximo una vez por Evento aunque `_try_notice` se invoque varias veces.
+**Validates: Requirements 41.1, 41.2, 41.8**
+
+#### Property 31: El Aviso dice la verdad sobre el Evento
+Para todo Evento crítico y Fuente_Vigilada válidos, `build_notice` produce un cuerpo que contiene el enlace a `/fuentes/{source_id}/{v2_label}` (si hay `app_url`), la Fecha_del_Documento si existe y la fecha de procesamiento como textos distintos, el aviso de análisis parcial si y solo si `hunks_truncated`, el aviso de citas no verificadas si y solo si algún cambio tiene `citation_verified = false`, y ningún `verbatim_before` ni `verbatim_after` no vacío de `changes`.
+**Validates: Requirements 41.3, 41.4, 41.5**
