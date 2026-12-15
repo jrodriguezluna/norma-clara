@@ -4,8 +4,8 @@ Norma Clara vigila documentos oficiales en PDF (leyes de la BCN, Código del Tra
 Descarta las re-subidas cosméticas sin alertar, muestra cada cambio como un Pull Request legal con citas verificadas contra el PDF y página exacta.
 Propone correos, recordatorios de plazo e ítems de checklist que se ejecutan en AWS solo después de que una persona los aprueba.
 
-- **Demo en línea:** _(pendiente: enlace final, lo confirma el despliegue; el dominio de Amplify es `https://main.d2qjbpaqafx8ss.amplifyapp.com`)_
-- **Video (< 5 min):** _(pendiente: enlace al video)_
+- **Demo en línea:** https://main.d2qjbpaqafx8ss.amplifyapp.com/
+- **Video (< 5 min):** https://youtu.be/Lsxg0f2prq8
 - **¿Lo quieres para tu empresa?** Se instala en tu propia cuenta AWS con el perfil `produccion`: [guía de instalación](docs/instalacion_empresa.md).
 - Reto 5 (Productividad laboral) — hackathon de AWS.
 

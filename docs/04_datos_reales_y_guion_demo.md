@@ -75,18 +75,18 @@ El modelo suele citar la página donde empieza un cambio largo, y el texto sigue
 
 ## 4. Guion Cronometrado (Resumen)
 
-El video dura **menos de 5 minutos (objetivo 4:10)** y sigue este orden:
+El video dura **menos de 5 minutos (objetivo 4:25)** y sigue este orden:
 
 | Tiempo | Qué mostrar |
 | :--- | :--- |
 | 0:00 – 0:25 | El problema, con un cambio real de la Ordenanza de Aduanas |
 | 0:25 – 1:00 | El Radar y la línea de tiempo de la Ordenanza, con la etiqueta "Historial importado" |
-| 1:00 – 1:45 | Evento crítico: antes y después, cita verificada y "Qué hacer" |
-| 1:45 – 2:25 | Arquitectura: el recorrido de un PDF por el embudo anti-ruido |
-| 2:25 – 2:40 | Ruido descartado |
-| 2:40 – 3:00 | Una revisión en vivo |
-| 3:00 – 3:35 | Acciones por aprobar (aprobadas solo por una persona) |
-| 3:35 – 4:10 | Resultados y limitaciones del README |
+| 1:00 – 2:00 | Evento crítico: antes y después, cita verificada, "Qué hacer" y acciones propuestas |
+| 2:00 – 2:40 | Arquitectura: el recorrido de un PDF por el embudo anti-ruido |
+| 2:40 – 2:55 | Ruido descartado |
+| 2:55 – 3:15 | Una revisión en vivo |
+| 3:15 – 3:50 | Acciones por aprobar (aprobadas solo por una persona) |
+| 3:50 – 4:25 | Resultados y limitaciones del README |
 
 ---
 
