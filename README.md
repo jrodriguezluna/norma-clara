@@ -215,7 +215,6 @@ Para eliminar todo después de la hackathon existe un script local de destrucci�
 - [`docs/`](docs/): arquitectura, contratos de datos y prompts, UX, datos y guion, guía del agente (actualizados con las decisiones del spec).
 - [`docs/evaluacion_historial.md`](docs/evaluacion_historial.md): revisión de los 15 eventos importados, citas verificadas, costo y limitaciones.
 - [`samples/README.md`](samples/README.md): procedencia de los PDFs de prueba y del historial.
-- [`docs/guion_video.md`](docs/guion_video.md): guion del video de menos de 5 minutos.
 - [`docs/instalacion_empresa.md`](docs/instalacion_empresa.md): instalación propia para una empresa (perfil `produccion`), costos estimados y limitaciones.
 - [`.kiro/specs/norma-clara/`](.kiro/specs/norma-clara/): requisitos, diseño y plan de implementación.
 

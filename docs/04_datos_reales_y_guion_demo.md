@@ -1,6 +1,6 @@
 # 04. Datos Reales, Guion de Demo y Defensa ante el Jurado
 
-> **Actualización (spec `.kiro/specs/norma-clara`)**: la demo pública vigila **6 fuentes oficiales reales** (`config/sources.demo.yaml`) y muestra su **historial real** (`config/history.demo.yaml`), analizado con la Carga_Historica. Los casos de `samples/` (resoluciones de Aduanas) son solo de prueba automática y no se cargan en la demo. El guion del video de menos de 5 minutos está en `docs/guion_video.md`. La evaluación del historial está en `docs/evaluacion_historial.md`.
+> **Actualización (spec `.kiro/specs/norma-clara`)**: la demo pública vigila **6 fuentes oficiales reales** (`config/sources.demo.yaml`) y muestra su **historial real** (`config/history.demo.yaml`), analizado con la Carga_Historica. Los casos de `samples/` (resoluciones de Aduanas) son solo de prueba automática y no se cargan en la demo. La evaluación del historial está en `docs/evaluacion_historial.md`.
 
 ## 1. Estrategia de Datos Reales (Cero PDFs Inventados)
 
@@ -75,17 +75,18 @@ El modelo suele citar la página donde empieza un cambio largo, y el texto sigue
 
 ## 4. Guion Cronometrado (Resumen)
 
-El guion completo, con lo que se dice en cada tramo, está en [`guion_video.md`](guion_video.md). Es de **menos de 5 minutos (objetivo 4:30)** y sigue este orden:
+El video dura **menos de 5 minutos (objetivo 4:30)** y sigue este orden:
 
 | Tiempo | Qué mostrar |
 | :--- | :--- |
-| 0:00 – 1:00 | El problema y el Radar con las 6 fuentes |
-| 1:00 – 1:30 | Arquitectura |
-| 1:30 – 2:00 | Línea de tiempo de la Ordenanza, con la etiqueta "Historial importado" |
-| 2:00 – 3:00 | Evento crítico con citas verificadas y "Recorrido guardado del evento" |
-| 3:00 – 3:50 | Ruido descartado y reclasificación humana visible |
-| 3:50 – 4:20 | Acción por aprobar (aprobada solo por una persona) |
-| 4:20 – 4:30 | Resultados y limitaciones del README |
+| 0:00 – 0:25 | El problema, con un cambio real de la Ordenanza de Aduanas |
+| 0:25 – 1:00 | El Radar y la línea de tiempo de la Ordenanza, con la etiqueta "Historial importado" |
+| 1:00 – 1:45 | Evento crítico: antes y después, cita verificada y "Qué hacer" |
+| 1:45 – 2:25 | Arquitectura: el recorrido de un PDF por el embudo anti-ruido |
+| 2:25 – 3:00 | Ruido descartado y reclasificación humana |
+| 3:00 – 3:20 | Una revisión en vivo |
+| 3:20 – 3:55 | Acciones por aprobar (aprobadas solo por una persona) |
+| 3:55 – 4:30 | Resultados y limitaciones del README |
 
 ---
 
