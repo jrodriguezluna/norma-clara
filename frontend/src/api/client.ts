@@ -1,3 +1,4 @@
+import { hideManualSources } from "../lib/radar";
 // Cliente de la API REST de Norma Clara. La URL base viene de VITE_API_URL (Req. 18.5).
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
@@ -318,7 +319,7 @@ export interface Health {
 
 export const api = {
   health: () => request<Health>("/api/health"),
-  radar: () => request<RadarResponse>("/api/radar"),
+  radar: () => request<RadarResponse>("/api/radar").then(hideManualSources),
   check: (sourceId: string) => request<CycleResult>(`/api/sources/${sourceId}/check`, { method: "POST" }),
   upload: (sourceId: string, file: File) => {
     const form = new FormData();
