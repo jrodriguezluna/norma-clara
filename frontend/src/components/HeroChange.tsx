@@ -136,9 +136,10 @@ export function HeroChange() {
                   </span>
                   <div>
                     <p>
-                      En un contrabando de mercancías con impuestos especiales, la Fiscalía ya no elige: tiene que pedir que
-                      se incauten los vehículos usados, y quedan retenidos mientras dure la investigación. Revisa qué
-                      vehículos de tu operación transportan esas mercancías.
+                      Si se investiga un contrabando de mercancías con impuestos especiales, como el tabaco, la Fiscalía
+                      ahora tiene que pedir que se incauten los vehículos usados, y quedan retenidos mientras dure la
+                      investigación. Si tu carga viaja en vehículos propios o de un transportista, revisa con tu asesor qué
+                      pasa con ellos en ese caso.
                     </p>
                     <p className="mt-2 text-sm text-grafito">Vigente desde el 01-11-2026.</p>
                   </div>
